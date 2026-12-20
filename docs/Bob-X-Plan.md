@@ -1,6 +1,13 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-calibre`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
+Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-sculpt`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
+
+## Nhánh tạo hình · [Sculpt S0.1](../tools/atlas/SCULPT.md)
+
+- [x] Cọ Grab, Inflate, Pinch, Crease, Smooth, mặt nạ và đối xứng X bằng Python/NumPy.
+- [x] Thử Catmull-Clark, hai morph target và đối chiếu ba góc đầu người trên lưới MakeHuman CC0.
+- [x] Kiểm tra dùng chung trên tấm phù điêu do Bob render. Ảnh chân dung dùng Blender Cycles.
+- [ ] S0.2 · Nạp mesh đa giác trực tiếp vào Bob, đối chiếu pháp tuyến và thử cọ theo khoảng cách trên bề mặt.
 
 ## Bước tiếp theo · P1.2
 
@@ -45,6 +52,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 20/12/2026 | [Sculpt S0.1](../tools/atlas/sculpt.py) | 30/30 kiểm thử Python đạt. Đầu người 17.489 đỉnh, 17.432 mặt tứ giác | Chưa có rig. P1.2 vẫn mở |
 | 20/12/2026 | [Meridian 04 · d881eff](https://github.com/hungtvb/bob/commit/d881eff4f0d8597034d7dd30a3cd7e9aaaac409f) | 25/25 kiểm thử Python đạt khi rà soát. Lượt render trước ở 1080 × 1080, 14 mẫu/pixel, 9 luồng | Hero 19,3 giây, macro 33,3 giây. Đo lại có kiểm soát trước P1.2 |
 
 Chạy `python -m unittest discover -s tools/atlas -p 'test_*.py'` từ gốc repo. Các phép đo Meridian phía trên cộng thời gian BVH, truy vết và khử nhiễu của một lượt. Khi so sánh, giữ nguyên máy, số luồng, góc máy, độ phân giải, ánh sáng và số mẫu trừ biến cần thử. Chạy nóng rồi đo xen kẽ ít nhất năm lượt mỗi bản. Báo trung vị và tách thời gian toàn tiến trình khỏi thời gian render.
