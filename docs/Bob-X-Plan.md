@@ -1,4 +1,59 @@
-# Bob X · Kế hoạch mở rộng Bob cho phim 3D
+# Bob X · Theo dõi phát triển
+
+Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-calibre`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
+
+## Bước tiếp theo · P1.2
+
+- [ ] Xác nhận phiên bản Bazel và Rattle theo [MODULE.bazel](../MODULE.bazel), biên dịch `//:bob` và lưu lệnh cùng phiên bản công cụ. Lần trước mới chạy được binary 0.1.8 có sẵn.
+- [ ] Dùng [Meridian 04](../tools/atlas/CALIBRE.md) làm cảnh đối chứng, lưu hai góc hero và macro trên bản gốc và bản tự biên dịch.
+- [ ] Rà soát [renderer](../src/render.rt) và [tham số vật liệu](../src/lang.rt) cho vàng hồng, thép và phản xạ có hướng. Ghi rõ phần đã có, lỗi tái hiện được và phần cần sửa.
+- [ ] Thử thay đổi đầu tiên trong lõi, kiểm tra hồi quy và ghi kết quả vào nhật ký trước khi đánh dấu hoàn thành.
+
+## Lộ trình renderer
+
+Các mục đều đang ở trạng thái đề xuất. Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm thử trước khi đánh dấu xong.
+
+| Mốc | Trạng thái | Nội dung | Tiêu chí nghiệm thu đề xuất |
+|---|---|---|---|
+| P1.2 | Chưa bắt đầu | Vật liệu PBR | Build từ nguồn, đối chiếu hướng vân thép và độ nhám vàng hồng dưới cùng nguồn sáng, lưu ảnh và thời gian |
+| P1.3 | Chờ P1.2 | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
+| P1.4 | Chờ P1.3 | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
+| P1.5 | Chờ P1.4 | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
+| P1.6 | Chờ P1.5 | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
+| P2.0 | Chờ P1.6 | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
+
+Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
+
+## Kết quả đã có trên nhánh phát triển
+
+Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi renderer vẫn dùng bản dựng sẵn. Mốc hoàn thành thử nghiệm không đồng nghĩa với hoàn thành tính năng native.
+
+| Mốc | Kết quả và bằng chứng | Giới hạn còn mở |
+|---|---|---|
+| P0.1 | [Mốc đo CPU và GLB dùng chung mesh](../bench/atlas/README.md) | Chưa có BVH hai cấp trong renderer |
+| P0.2 | [Máy ảnh Atlas 35](../tools/atlas/STUDIO.md) | Đối chiếu sản phẩm mẫu |
+| P0.3–P0.5 | [Mai vàng](../tools/atlas/MAI.md), [vật liệu](../tools/atlas/botanical.py) | GLB chưa thể hiện đầy đủ shader của Bob |
+| P0.6–P0.8 | [Atlas GT và API Hypercar](../tools/atlas/MODELING.md) | API giới hạn trong họ Atlas GT, chế độ Fast giảm số mẫu |
+| P0.9 | [NURBS, Sora và Kestrel](../tools/atlas/FREEFORM.md) | Chưa tự ghép biên bất kỳ |
+| P1.0 | [G0, G1, G2](../tools/atlas/CONTINUITY.md) | Yêu cầu biên tương thích |
+| P1.1 | [Chia lưới thích ứng](../tools/atlas/ADAPTIVE.md) | Mẫu G2 giảm từ 33.644 còn 17.004 tam giác, thời gian giảm ít |
+| Meridian 04 | [85 chi tiết, 8 nhóm chuyển động](../tools/atlas/CALIBRE.md) | Kim và bộ cân bằng được điều khiển riêng, chưa có bộ thoát |
+
+## Nhật ký và cách cập nhật
+
+Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
+
+| Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+|---|---|---|---|
+| 20/12/2026 | [Meridian 04 · d881eff](https://github.com/hungtvb/bob/commit/d881eff4f0d8597034d7dd30a3cd7e9aaaac409f) | 25/25 kiểm thử Python đạt khi rà soát. Lượt render trước ở 1080 × 1080, 14 mẫu/pixel, 9 luồng | Hero 19,3 giây, macro 33,3 giây. Đo lại có kiểm soát trước P1.2 |
+
+Chạy `python -m unittest discover -s tools/atlas -p 'test_*.py'` từ gốc repo. Các phép đo Meridian phía trên cộng thời gian BVH, truy vết và khử nhiễu của một lượt. Khi so sánh, giữ nguyên máy, số luồng, góc máy, độ phân giải, ánh sáng và số mẫu trừ biến cần thử. Chạy nóng rồi đo xen kẽ ít nhất năm lượt mỗi bản. Báo trung vị và tách thời gian toàn tiến trình khỏi thời gian render.
+
+---
+
+## Kế hoạch gốc và số liệu ban đầu
+
+Phần dưới giữ nguyên các ưu tiên ban đầu để đối chiếu. Ký hiệu P0/P1/P2 ở đây là nhóm ưu tiên cũ. Trạng thái hiện hành nằm ở các bảng phía trên.
 
 Mục tiêu đầu tiên là dựng cảnh cây và thành phố nhiều chi tiết với chi phí thấp hơn, giữ tương thích Bob-Pipe và bản CPU gọn nhẹ. Blender tiếp tục phụ trách biên tập, rig và các cảnh cần mô phỏng phức tạp.
 
