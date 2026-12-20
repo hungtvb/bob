@@ -39,3 +39,21 @@ steps per span in full mode, 48 and two in draft. It assumes an ascending
 trunk with horizontal sections and root pairs (azimuth in radians, fade
 height in metres) above 0.2 m. The flare profile is tuned to this pot.
 Surface relief and grit use a separate random stream to preserve the canopy.
+
+## Botanical light and materials
+
+The default studio uses a warm rear area light, side key and cool fill.
+Petals combine procedural pigment with 9% transmission and subsurface
+scattering tuned for 0.28 mm sheets. Bark and glaze use Bob's wear
+variation. Dirt adds short-range crevice shading to the bark and floor.
+
+```sh
+python tools/atlas/mai.py --view flower --fast > fast.pipe
+$B eval --preview --render fast.png fast.pipe
+python -m unittest discover -s tools/atlas -p 'test_botanical.py'
+```
+
+Use --fast to disable petal transmission and scattering at full tessellation.
+Draft already does this. Use the Pipe scene for the studio look. GLB viewers
+need KHR_materials_transmission for transmission and do not reproduce Bob's
+procedural pigment, wear, crevice shading or random-walk scattering.

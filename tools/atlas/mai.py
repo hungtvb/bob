@@ -1,5 +1,6 @@
 """A flowering Vietnamese yellow mai. Emit a self-contained Bob-Pipe scene."""
 import argparse
+from botanical import BARK, GLAZE, STUDIO, petal_material
 import random
 import sys
 import math
@@ -10,13 +11,14 @@ ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--seed',type=int,default=71)
 ap.add_argument('--view',choices=['tree','flower','root','asset'],default='tree')
 ap.add_argument('--draft',action='store_true')
+ap.add_argument('--fast', action='store_true', help='Skip petal scattering and transmission')
 args=ap.parse_args()
 rng=random.Random(args.seed)
 u=rng.uniform
-bark='color=(.065,.024,.009),roughness=.8,shader=noise,color2=(.24,.132,.045),scale=142,bump=.31'
+bark=BARK
 green='color=(.19,.29,.018),roughness=.45'
 gold='color=(.91,.46,.082),metallic=.88,roughness=.28'
-jar='color=(.022,.086,.084),metallic=.2,clearcoat=.62,roughness=.235'
+jar=GLAZE
 print('smooth(46)')
 profile=[(.001,0),(.184,0),(.19,.004),(.19,.023),(.177,.03),(.187,.043),(.232,.059),(.261,.091),(.292,.157),(.298,.188),(.286,.201),(.31,.207),(.311,.222),(.307,.227),(.282,.227),(.28,.207),(.252,.145),(.001,.145),(.001,0)]
 print(f'jade = revolve({profile},96) | mat({jar})')
@@ -70,7 +72,7 @@ if args.draft:
     petal=blade(.027,.0104,.0052,[.07,.65,1,.82,.16],3)
 print('_petal = '+petal)
 petals='[_petal | rot(8+(i%2)*4,-5+(i%3)*5,i*72) for i in range(5)]'
-copies('petals',petals,flowers,'color=(1,.55,.002),roughness=.48,sheen=.16')
+copies('petals',petals,flowers,petal_material(args.fast or args.draft))
 copies('heart','sphere(.0048,10,rings=5) | scale(1,1,.72) | move(0,0,.002)',flowers,'color=(.94,.24,.001)')
 if not args.draft:
     whiskers=[];pollen=[]
@@ -87,12 +89,8 @@ copies('sprouts',blade(.078,.012,-.009,[.01,.6,.94,1,.84,.43,.01]),leaves,'color
 print(len(flowers),'flowers',len(buds),'buds',len(leaves),'leaves',file=sys.stderr)
 if args.view=='asset':
     sys.exit()
-print('''backdrop = box(20,.02,14,at=(0,2,7)) | mat(color=(.009,.032,.038),roughness=.98)
-world(color=(.046,.123,.137),strength=.44)
-light("area",at=(-1.4,-1.6,2.9),look=(0,0,1),power=106,size=1.6,color=(1,.94,.83))
-light("area",at=(1.2,.8,2.4),look=(0,0,1),power=118,size=1.1,color=(1,.85,.55))
-light("area",at=(1.9,-1,.91),look=(0,0,.8),power=28,size=1.4,color=(.65,.84,1))
-ground(color=(.022,.058,.062),roughness=.49)''')
+print('backdrop = box(20,.02,14,at=(0,2,7)) | mat(color=(.009,.032,.038),roughness=.98)')
+print(STUDIO)
 if args.view=='tree':
     print('camera((.62,-3.85,1.47),(0,0,.864),fov=30)')
 elif args.view=='root':
