@@ -1,0 +1,179 @@
+{
+  "binary": "bob 0.1.8",
+  "cases": {
+    "bench/atlas/grove.pipe": {
+      "median_ms_except_counts": {
+        "spp": 8.0,
+        "tris": 270336.0,
+        "threads": 9.0,
+        "bvh": 269.2,
+        "trace": 210.3,
+        "denoise": 53.1,
+        "wall": 591.5
+      },
+      "samples": [
+        {
+          "spp": 8.0,
+          "tris": 270336.0,
+          "threads": 9.0,
+          "bvh": 360.5,
+          "trace": 221.1,
+          "denoise": 48.5,
+          "wall": 691.36
+        },
+        {
+          "spp": 8.0,
+          "tris": 270336.0,
+          "threads": 9.0,
+          "bvh": 232.7,
+          "trace": 196.6,
+          "denoise": 73.5,
+          "wall": 561.62
+        },
+        {
+          "spp": 8.0,
+          "tris": 270336.0,
+          "threads": 9.0,
+          "bvh": 280.1,
+          "trace": 214.8,
+          "denoise": 64.5,
+          "wall": 620.31
+        },
+        {
+          "spp": 8.0,
+          "tris": 270336.0,
+          "threads": 9.0,
+          "bvh": 269.2,
+          "trace": 210.3,
+          "denoise": 49.1,
+          "wall": 591.5
+        },
+        {
+          "spp": 8.0,
+          "tris": 270336.0,
+          "threads": 9.0,
+          "bvh": 233.2,
+          "trace": 201.0,
+          "denoise": 53.1,
+          "wall": 545.48
+        }
+      ]
+    },
+    "examples/bicycle.pipe": {
+      "median_ms_except_counts": {
+        "spp": 8.0,
+        "tris": 25356.0,
+        "threads": 9.0,
+        "bvh": 30.4,
+        "trace": 478.1,
+        "denoise": 73.3,
+        "wall": 873.55
+      },
+      "samples": [
+        {
+          "spp": 8.0,
+          "tris": 25356.0,
+          "threads": 9.0,
+          "bvh": 30.4,
+          "trace": 566.7,
+          "denoise": 80.4,
+          "wall": 925.41
+        },
+        {
+          "spp": 8.0,
+          "tris": 25356.0,
+          "threads": 9.0,
+          "bvh": 38.8,
+          "trace": 478.1,
+          "denoise": 69.0,
+          "wall": 873.55
+        },
+        {
+          "spp": 8.0,
+          "tris": 25356.0,
+          "threads": 9.0,
+          "bvh": 35.4,
+          "trace": 466.7,
+          "denoise": 71.5,
+          "wall": 833.68
+        },
+        {
+          "spp": 8.0,
+          "tris": 25356.0,
+          "threads": 9.0,
+          "bvh": 26.9,
+          "trace": 528.8,
+          "denoise": 74.3,
+          "wall": 910.22
+        },
+        {
+          "spp": 8.0,
+          "tris": 25356.0,
+          "threads": 9.0,
+          "bvh": 27.5,
+          "trace": 392.1,
+          "denoise": 73.3,
+          "wall": 781.59
+        }
+      ]
+    },
+    "examples/emissive_lights.pipe": {
+      "median_ms_except_counts": {
+        "spp": 8.0,
+        "tris": 6636.0,
+        "threads": 9.0,
+        "bvh": 7.2,
+        "trace": 451.5,
+        "denoise": 64.2,
+        "wall": 587.25
+      },
+      "samples": [
+        {
+          "spp": 8.0,
+          "tris": 6636.0,
+          "threads": 9.0,
+          "bvh": 6.3,
+          "trace": 488.5,
+          "denoise": 64.2,
+          "wall": 631.59
+        },
+        {
+          "spp": 8.0,
+          "tris": 6636.0,
+          "threads": 9.0,
+          "bvh": 6.7,
+          "trace": 442.9,
+          "denoise": 43.0,
+          "wall": 557.71
+        },
+        {
+          "spp": 8.0,
+          "tris": 6636.0,
+          "threads": 9.0,
+          "bvh": 9.1,
+          "trace": 360.3,
+          "denoise": 45.7,
+          "wall": 474.83
+        },
+        {
+          "spp": 8.0,
+          "tris": 6636.0,
+          "threads": 9.0,
+          "bvh": 8.5,
+          "trace": 458.5,
+          "denoise": 71.9,
+          "wall": 615.87
+        },
+        {
+          "spp": 8.0,
+          "tris": 6636.0,
+          "threads": 9.0,
+          "bvh": 7.2,
+          "trace": 451.5,
+          "denoise": 66.7,
+          "wall": 587.25
+        }
+      ]
+    }
+  }
+}
