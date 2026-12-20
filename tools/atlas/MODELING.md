@@ -41,3 +41,32 @@ rig or mechanical tolerance certification is included. Door outlines
 follow the side profile as dark tubes. The doors are fixed.
 The lamps use emissive cores inside bezels with an accent strip. The studio
 adds a fourth area light to pick up the side panels and machined faces.
+
+## Hypercar API
+
+From tools/atlas or with that directory on PYTHONPATH, run
+
+```python
+from hypercar import Hypercar
+
+car = Hypercar(length=4.6, width=2.05, style="aggressive",
+               paint="ocean", detail="fast")
+car.write("Atlas-Ocean.pipe")
+car.write("Ocean-asset.pipe", "asset")
+```
+
+Render and export with Bob 0.1.8 on PATH.
+
+```sh
+bob eval --render Atlas-Ocean.png Atlas-Ocean.pipe
+bob eval --scene --out Atlas-Ocean.glb Ocean-asset.pipe
+```
+
+Nominal shell dimensions in metres are length 4.25–4.8 and width
+1.94–2.15. Mirrors, trim, flares and aero parts may extend beyond them.
+Wheel centres and arch cuts follow the shell, preserving tyre diameter.
+Choose gt or aggressive, and ember, ocean or frost. Views are hero, nose,
+wheel and asset. The Python API defaults to fast (14 samples). The CLI
+retains cinematic (32 hero, 16 close-up). Draft simplifies geometry and
+uses 8 samples. Fast trades sample count for time and can show more noise
+in reflections. Use --detail fast on the CLI to match the API.
