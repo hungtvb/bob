@@ -1,0 +1,96 @@
+name: Bob X native
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/atlas-native]
+    paths:
+      - .github/workflows/atlas-native.yml
+      - tools/atlas/ci_rattle.sh
+      - tools/atlas/build_native.sh
+      - src/**
+permissions:
+  contents: read
+concurrency:
+  group: atlas-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  antt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tools/atlas/ci_rattle.sh antt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antt-bin
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            antt-bin
+  stage1:
+    needs: antt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: antt-bin
+      - run: bash tools/atlas/ci_rattle.sh stage1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-bin
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            bootstrap-bin
+  compiler:
+    needs: stage1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: antt-bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: bootstrap-bin
+      - run: bash tools/atlas/ci_rattle.sh compiler
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rattle-bin
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            rattle-bin
+  bob:
+    needs: compiler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rattle-bin
+      - run: bash tools/atlas/ci_rattle.sh bob
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bob-native
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            bob-linux-x86_64
+            SHA256SUMS

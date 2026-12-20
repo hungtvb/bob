@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-toolchain`. P1.2 đang chuẩn bị môi trường build. S0.2 còn chờ thử nghiệm native. Chưa phát hành trên `main`.
+Cập nhật ngày 20/12/2026 trên nhánh `ci/atlas-native`. P1.2 đang chuẩn bị môi trường build. S0.2 còn chờ thử nghiệm native. Chưa phát hành trên `main`.
 
 ## Nhánh tạo hình · [Sculpt S0.1](../tools/atlas/SCULPT.md)
 
@@ -57,6 +57,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 20/12/2026 | [GitHub Actions](../.github/workflows/atlas-native.yml) | Tách AnTT, stage 1, compiler và Bob thành bốn job Ubuntu, giữ artifact 3 ngày | Chờ xác minh lần chạy đầu. Xem [Actions](https://github.com/hungtvb/bob/actions/workflows/atlas-native.yml) |
 |---|---|---|---|
 | 20/12/2026 | [Môi trường native](../tools/atlas/MESH.md) | Bazel --nobuild đạt, 32/32 kiểm thử Python đạt | AnTT bị SIGKILL. Máy 9,7 GiB không swap, bước std cần khoảng 17 GB. Chưa đo render native |
 | 20/12/2026 | [Sculpt S0.2](../tools/atlas/MESH.md) | 32/32 kiểm thử Python đạt. Preview bằng loft ở 720 × 810, 20 mẫu, 5,08 giây cho BVH, truy vết và khử nhiễu | Chưa xác nhận cờ native |
