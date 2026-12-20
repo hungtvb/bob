@@ -15,11 +15,11 @@ python bench/check_glb.py mai.glb
 Views are tree (default), flower, root and asset (no studio). Pass the same
 --seed to both generators for matching geometry. Draft keeps all placements,
 reduces petal tessellation and omits filaments and anthers. Seed 71 has
-591,760 draft triangles and 1,315,982 full triangles with the backdrop.
+604,594 draft triangles including the backdrop.
 
 The exporter uses ordinary glTF nodes sharing meshes. This saves storage
 and leaves the native Pipe renderer unchanged. Procedural bark and studio
-lighting are best viewed in Bob. Branch and root joints overlap and are
+lighting are best viewed in Bob. The trunk and root flare form one closed loft. Branch joints still overlap and are
 unsuitable for solid printing without remeshing.
 
 Optional regression test with NumPy and SciPy, allowing 10 micrometres
@@ -30,3 +30,12 @@ python tools/atlas/mai.py --view asset > asset.pipe
 $B eval --scene --out raw.glb asset.pipe
 python tools/atlas/check_plant.py raw.glb mai.glb
 ```
+
+## Surface modeling
+
+Run `python tools/atlas/test_surface.py` to check spline interpolation,
+section spacing and winding. The loft uses 112 samples per ring and four
+steps per span in full mode, 48 and two in draft. It assumes an ascending
+trunk with horizontal sections and root pairs (azimuth in radians, fade
+height in metres) above 0.2 m. The flare profile is tuned to this pot.
+Surface relief and grit use a separate random stream to preserve the canopy.

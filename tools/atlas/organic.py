@@ -55,3 +55,39 @@ def shoot(rng,start,heading,length,radius,steps=7,lift=.09):
         path.append(add(path[-1],mul(heading,length/steps)))
         radii.append(radius*(1-.88*i/steps))
     return path,tube(path,radii+[radius*.105],10 if radius>.01 else 6)
+
+
+def spline(rows, steps):
+    """Catmull-Rom samples through position and radius control points."""
+    for i in range(len(rows)-1):
+        controls = rows[max(i-1, 0)], rows[i], rows[i+1], rows[min(i+2, len(rows)-1)]
+        for j in range(steps):
+            t = j / steps
+            yield tuple(b + .5*t*(c-a + t*(2*a-5*b+4*c-d + t*(3*(b-c)+d-a)))
+                        for a,b,c,d in zip(*controls))
+    yield rows[-1]
+
+
+def fluted_trunk(points, radii, roots, draft=False):
+    """One closed loft. Root ridges fade into shallow twisting bark flutes."""
+    from math import exp, tau
+    sides = 48 if draft else 112
+    controls = [(*p,r) for p,r in zip(points, radii)]
+    rings = []
+    for x,y,z,r in spline(controls, 2 if draft else 4):
+        ring = []
+        h = max(0, z-.207)
+        for j in range(sides):
+            a = tau*j/sides
+            t = a + .13*sin(14*z) + z
+            grain = .048*sin(7*t) + .026*cos(13*t+7*z) + .015*sin(23*t)
+            flare = 0
+            for az, height in roots:
+                phase = a-az-.17*sin(27*h+az)
+                width = .102 + .051*sin(az*4)**2 + .45*h
+                flare += (.094+.025*cos(az*3))*exp((cos(phase)-1)/width**2
+                                                   -h*2.4/(height-.2))
+            radius = r*(1+grain) + flare
+            ring.append(fmt((x+radius*cos(a), y+radius*sin(a), z)))
+        rings.append(ring)
+    return f'loft({rings})'

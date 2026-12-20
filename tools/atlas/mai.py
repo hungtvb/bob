@@ -4,7 +4,7 @@ import random
 import sys
 import math
 from math import pi,sin,cos,degrees
-from organic import add, mul, direction, tube, blade, copies, shoot, fmt
+from organic import fluted_trunk, add, mul, direction, tube, blade, copies, shoot, fmt
 
 ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--seed',type=int,default=71)
@@ -13,7 +13,7 @@ ap.add_argument('--draft',action='store_true')
 args=ap.parse_args()
 rng=random.Random(args.seed)
 u=rng.uniform
-bark='color=(.065,.024,.009),roughness=.8,shader=noise,color2=(.24,.132,.045),scale=76,bump=.54'
+bark='color=(.065,.024,.009),roughness=.8,shader=noise,color2=(.24,.132,.045),scale=142,bump=.31'
 green='color=(.19,.29,.018),roughness=.45'
 gold='color=(.91,.46,.082),metallic=.88,roughness=.28'
 jar='color=(.022,.086,.084),metallic=.2,clearcoat=.62,roughness=.235'
@@ -24,11 +24,19 @@ for i,(r,z,w) in enumerate([(.19,.018,.0028),(.247,.075,.002),(.294,.165,.002),(
     print(f'band{i} = torus({r},{w},96,rings=8) | move(0,0,{z}) | mat({gold})')
 print('earth = sphere(1,64,rings=24) | scale(.281,.281,.052) | move(0,0,.177) | mat(color=(.057,.024,.006),shader=noise,color2=(.112,.084,.018),scale=120,bump=3)')
 trunk=[(-.04,0,.191),(-.045,0,.241),(-.027,.01,.309),(.023,.018,.393),(.032,.02,.448),(.006,.026,.52),(-.058,.041,.592),(-.096,.028,.662),(-.091,.014,.734),(-.056,.011,.795),(.038,0,.872),(.098,-.015,.953),(.107,.01,1.018),(.067,.02,1.092),(.023,.013,1.15),(.004,.01,1.24),(.022,.023,1.306)]
-print('wood = '+tube(trunk,[.115,.082,.063,.056,.053,.052,.046,.043,.041,.037,.031,.026,.02,.017,.014,.011,.004],22)+f' | mat({bark})')
-for i in range(8):
-    a=i*2.4
-    pts=[add((-.04,0,z),mul(direction(a+.12*sin(j*1.6)),r)) for j,(r,z) in enumerate([(.035,u(.291,.34)),(.056,.265),(.085,.232),(.117,.226),(.163,.21),(.19,.196)])]
-    print(f'root{i} = '+tube(pts,[.017,.024,.028,.016,.008,.002],10)+f' | mat({bark})')
+radii=[.115,.082,.063,.056,.053,.052,.046,.043,.041,.037,.031,.026,.02,.017,.014,.011,.004]
+roots=[(i*2.4,u(.291,.34)) for i in range(8)]
+surface=fluted_trunk(trunk,radii,roots,args.draft)
+print(f'wood = {surface} | smooth(68) | mat({bark})')
+soil_rng=random.Random(args.seed+1)
+for layer,tone in enumerate(['.105,.052,.018','.195,.122,.049','.083,.103,.014']):
+    chips=[]
+    for _ in range(160):
+        a=soil_rng.uniform(0,2*pi)
+        r=soil_rng.uniform(.086,.255)
+        z=.177+.052*math.sqrt(1-(r/.281)**2)
+        chips.append(((r*cos(a),r*sin(a),z), (0,0,degrees(a)), soil_rng.uniform(.31,1.24)))
+    copies(f'grit{layer}','sphere(.004,6,rings=4) | scale(1.4,1,.53)',chips,f'color=({tone}),roughness=.96')
 wood=[];stems=[];flowers=[];buds=[];leaves=[]
 for i,(index,az,length,up) in enumerate([(5,3.35,.585,.1),(6,-.24,.61,.16),(7,1.43,.51,.34),(8,2.84,.55,.43),(9,-1.54,.39,.44),(10,.24,.47,.25),(11,2.05,.42,.65),(12,3.53,.4,.46),(13,-.48,.38,.68),(14,2.86,.32,.72),(15,.42,.294,1.34),(16,4.9,.225,2.65)]):
     path,limb=shoot(rng,trunk[index],direction(az,up),length,.039*length,10,.046)
@@ -57,11 +65,11 @@ for i,(index,az,length,up) in enumerate([(5,3.35,.585,.1),(6,-.24,.61,.16),(7,1.
 for key,shapes,m in [('branches',wood,bark),('stems',stems,green)]:
     for i in range(0,len(shapes),24):
         print(f'{key}{i} = ['+','.join(shapes[i:i+24])+f'] | smooth(48) | mat({m})')
-petal=blade(.027,.0104,.0052,[.07,.32,.65,.91,1,.82,.16],5)
+petal=blade(.027,.0104,.0052,[.09,.31,.57,.81,.96,1,.91,.68,.19],5)
 if args.draft:
     petal=blade(.027,.0104,.0052,[.07,.65,1,.82,.16],3)
 print('_petal = '+petal)
-petals='[_petal | rot(6,-2+(i%3)*3,i*72) for i in range(5)]'
+petals='[_petal | rot(8+(i%2)*4,-5+(i%3)*5,i*72) for i in range(5)]'
 copies('petals',petals,flowers,'color=(1,.55,.002),roughness=.48,sheen=.16')
 copies('heart','sphere(.0048,10,rings=5) | scale(1,1,.72) | move(0,0,.002)',flowers,'color=(.94,.24,.001)')
 if not args.draft:
