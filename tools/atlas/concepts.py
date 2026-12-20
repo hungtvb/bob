@@ -1,12 +1,14 @@
 """Two independent body designs sharing wheels, surface math and lighting."""
 import argparse
 from freeform import Patch, Curve, rounded
+from adaptive import adaptive
 from hard_surface import wheel_parts, rotor
 
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument('design', choices=['sora','kestrel'])
 ap.add_argument('--asset', action='store_true')
 ap.add_argument('--draft', action='store_true')
+ap.add_argument('--tolerance', type=float, help='adaptive body and canopy tolerance in metres')
 args = ap.parse_args()
 dark='color=(.012,.017,.023),metallic=.56,roughness=.29'
 glass='color=(.009,.023,.033),metallic=.54,roughness=.13,clearcoat=.9'
@@ -20,7 +22,10 @@ def part(name, shape, mat):
 
 
 def solid(patch, count=80):
-    rows=patch.grid(count//2 if args.draft else count,12 if args.draft else 26)
+    if args.tolerance is None:
+        rows=patch.grid(count//2 if args.draft else count,12 if args.draft else 26)
+    else:
+        rows=adaptive([patch],args.tolerance)[0][2]
     rings=[row+[(x,-y,z) for x,y,z in row[-1:0:-1]] for row in rows]
     return f'loft({rounded(rings)})'
 

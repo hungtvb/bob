@@ -3,6 +3,7 @@ from freeform import Patch
 from continuity import joined_sheet, join
 from math import dist, atan2, degrees
 import sys
+from adaptive import adaptive_sheet
 
 
 def panel():
@@ -37,7 +38,12 @@ if __name__=='__main__':
     order=int(sys.argv[1])
     print('max gap (m), tangent (deg), section curvature (1/m)',
           measure(a,join(a,b,order)),file=sys.stderr)
-    print('panel = '+joined_sheet(a,b,64,64,.024,order)+
+    if '--tolerance' in sys.argv:
+        tol=float(sys.argv[sys.argv.index('--tolerance')+1])
+        shape=adaptive_sheet(a,b,.024,tol,order)
+    else:
+        shape=joined_sheet(a,b,64,64,.024,order)
+    print('panel = '+shape+
           ' | smooth(22) | mat(color=(.025,.183,.243),metallic=.83,roughness=.045,clearcoat=.16)')
     if '--asset' not in sys.argv:
         for i in range(9):
