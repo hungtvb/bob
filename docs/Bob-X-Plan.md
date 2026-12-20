@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-mesh`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
+Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-toolchain`. P1.2 đang chuẩn bị môi trường build. S0.2 còn chờ thử nghiệm native. Chưa phát hành trên `main`.
 
 ## Nhánh tạo hình · [Sculpt S0.1](../tools/atlas/SCULPT.md)
 
@@ -12,11 +12,12 @@ Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-mesh`. Mốc gần nhất
 - [x] Cọ theo đường đi trên cạnh lưới, kiểm thử hai lớp sát nhau.
 - [x] Bob 0.1.8 đọc OBJ qua inspect và render qua loft gần đúng. Python xuất GLB có hai morph target.
 - [x] Đối chiếu GLB với lưới NumPy tại Structure 1, Smile 0,8. Sai lệch vị trí lớn nhất 0,000015 mm. Pháp tuyến sau trộn lệch tối đa 2,28 độ.
-- [ ] Build và kiểm thử cờ `--mesh` trên bản native. Bazel gặp lỗi TLS khi tải phụ thuộc, chưa có compiler Rattle. Cần đối chiếu trực tiếp pháp tuyến bản native.
+- [ ] Build và kiểm thử `--mesh`, đối chiếu pháp tuyến trên chân dung. Đã xử lý TLS. Bootstrap dừng ở antt-refiner (SIGKILL).
 
 ## Bước tiếp theo · P1.2
 
-- [ ] Xác nhận phiên bản Bazel và Rattle theo [MODULE.bazel](../MODULE.bazel), biên dịch `//:bob` và lưu lệnh cùng phiên bản công cụ. Lần trước mới chạy được binary 0.1.8 có sẵn.
+- [x] Ghi lại Bazel 9.3.1, ghim mã nguồn Rattle trong [script build](../tools/atlas/build_native.sh) và chạy phân tích phụ thuộc.
+- [ ] Build `//:bob` trên máy đủ RAM hoặc với compiler đã bootstrap từ nguồn tin cậy.
 - [ ] Dùng [Meridian 04](../tools/atlas/CALIBRE.md) làm cảnh đối chứng, lưu hai góc hero và macro trên bản gốc và bản tự biên dịch.
 - [ ] Rà soát [renderer](../src/render.rt) và [tham số vật liệu](../src/lang.rt) cho vàng hồng, thép và phản xạ có hướng. Ghi rõ phần đã có, lỗi tái hiện được và phần cần sửa.
 - [ ] Thử thay đổi đầu tiên trong lõi, kiểm tra hồi quy và ghi kết quả vào nhật ký trước khi đánh dấu hoàn thành.
@@ -57,6 +58,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 20/12/2026 | [Môi trường native](../tools/atlas/MESH.md) | Bazel --nobuild đạt, 32/32 kiểm thử Python đạt | AnTT bị SIGKILL. Máy 9,7 GiB không swap, bước std cần khoảng 17 GB. Chưa đo render native |
 | 20/12/2026 | [Sculpt S0.2](../tools/atlas/MESH.md) | 32/32 kiểm thử Python đạt. Preview bằng loft ở 720 × 810, 20 mẫu, 5,08 giây cho BVH, truy vết và khử nhiễu | Chưa xác nhận cờ native |
 | 20/12/2026 | [Sculpt S0.1](../tools/atlas/sculpt.py) | 30/30 kiểm thử Python đạt. Đầu người 17.489 đỉnh, 17.432 mặt tứ giác | Chưa có rig. P1.2 vẫn mở |
 | 20/12/2026 | [Meridian 04 · d881eff](https://github.com/hungtvb/bob/commit/d881eff4f0d8597034d7dd30a3cd7e9aaaac409f) | 25/25 kiểm thử Python đạt khi rà soát. Lượt render trước ở 1080 × 1080, 14 mẫu/pixel, 9 luồng | Hero 19,3 giây, macro 33,3 giây. Đo lại có kiểm soát trước P1.2 |

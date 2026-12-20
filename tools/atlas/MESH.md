@@ -14,8 +14,35 @@ sh tools/atlas/test_native_input.sh bazel-bin/bob
 bazel-bin/bob eval --mesh Portrait.obj --render direct.png native.pipe
 ```
 
-Build and smoke test are pending. Bazel failed to load registry dependencies
-with a TLS certificate error. No bootstrapped Rattle binary was available.
+## Reproducing the native build
+
+Use Linux x86-64, Git, rustup and Bazel 9.3.1. Allow 32 GiB RAM for a
+fresh bootstrap. The wrapper pins Rattle to
+`3237c1496bb7566637d2bacf51c67d8c984d4e56` and installs Rust nightly
+2026-08-15 with the musl target. Use a dedicated checkout. Upstream
+bootstrap clears stage directories, so the wrapper stops if they exist.
+After a failed attempt, preserve the old checkout and retry in a fresh one.
+
+```sh
+bash tools/atlas/build_native.sh bootstrap
+```
+
+With a trusted matching compiler at third_party/rattle/rattle/build/rattle,
+use `bash tools/atlas/build_native.sh build` to skip bootstrap and run the
+build and smoke test. Set PORTRAIT_DIR to the directory containing
+Portrait.obj and native.pipe to also render direct.png.
+
+With the Rattle sources present, `bash tools/atlas/build_native.sh resolve`
+only analyzes //:bob. Set BAZEL for a custom executable. If SSL_CERT_FILE
+is set, install keytool and provide a trusted PEM bundle. The wrapper
+copies JAVA_CACERTS (default /etc/ssl/certs/java/cacerts) into a temporary
+store and adds those certificates for this Bazel invocation.
+
+On 2026-12-20 dependency analysis passed. Rust compilation of antt-refiner
+ended with SIGKILL, cause unconfirmed. The host had 9.7 GiB RAM without
+swap. The [stage 0 notes](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/reference/stage0/README.md)
+estimate 17 GB for std name resolution even with lower JOB_MEMORY.
+Native build, smoke test and direct portrait render remain unverified.
 
 ## Working demo on stock 0.1.8
 
