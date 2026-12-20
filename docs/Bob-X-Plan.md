@@ -2,6 +2,17 @@
 
 Cập nhật ngày 20/12/2026 trên nhánh `ci/atlas-native`. P1.2 đang chuẩn bị môi trường build. S0.2 còn chờ thử nghiệm native. Chưa phát hành trên `main`.
 
+## Nguyên tắc phát triển Bob X
+
+Chọn những khả năng của Blender giúp dựng hình nhanh hơn hoặc đẹp hơn và giữ tốc độ render của Bob. Pino là một cảnh thử nhân vật trong bộ đo gồm cả xe, cây và kiến trúc.
+
+- Tạo hình trước. Thử modifier có thể chỉnh lại, subdivision theo khoảng cách và tái sử dụng mesh. Đo riêng thời gian cập nhật khi sửa một tham số và bộ nhớ đỉnh.
+- Vật liệu và ánh sáng. So ảnh cận và toàn cảnh dưới cùng ánh sáng. Cho phép bật riêng hiệu ứng tốn chi phí theo vật liệu. Đo cả cảnh không dùng hiệu ứng để phát hiện chi phí phát sinh.
+- Chuyển động. Thử biến dạng khuôn mặt và khớp, kiểm tra độ ổn định qua nhiều khung và thời gian mỗi khung. Tách chi phí chuẩn bị khỏi chi phí lặp lại.
+- Trước khi đổi mặc định, so hai bản Bob trên cùng máy, số luồng, cảnh, camera, độ phân giải, seed, số mẫu và khử nhiễu. Đo riêng preview và ảnh cuối. Báo trung vị thời gian từ lúc chạy đến lúc ghi ảnh, RAM đỉnh và ảnh đối chiếu. Đề xuất áp dụng ngưỡng tăng tối đa 5% sau 20 lượt trên cảnh đối chứng. Nếu vượt, giữ đường render cũ và tối ưu tiếp.
+
+Pino trên Bob 0.1.8 có 187.220 tam giác, 960 × 1080, 28 mẫu, 9 luồng. Một lượt mất 10,70 giây cho BVH, truy vết và khử nhiễu. Chưa đo tổng thời gian hay so tốc độ với Blender trong cùng điều kiện.
+
 ## Nhánh tạo hình · [Sculpt S0.1](../tools/atlas/SCULPT.md)
 
 - [x] Cọ Grab, Inflate, Pinch, Crease, Smooth, mặt nạ và đối xứng X bằng Python/NumPy.
@@ -57,6 +68,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 20/12/2026 | [Định hướng](#nguyên-tắc-phát-triển-bob-x) | Ghi mốc thử Pino và tiêu chí tốc độ | Cần đo lặp lại trên nhiều loại cảnh |
 | 20/12/2026 | [GitHub Actions](../.github/workflows/atlas-native.yml) | Tách AnTT, stage 1, compiler và Bob thành bốn job Ubuntu, giữ artifact 3 ngày | Chờ xác minh lần chạy đầu. Xem [Actions](https://github.com/hungtvb/bob/actions/workflows/atlas-native.yml) |
 |---|---|---|---|
 | 20/12/2026 | [Môi trường native](../tools/atlas/MESH.md) | Bazel --nobuild đạt, 32/32 kiểm thử Python đạt | AnTT bị SIGKILL. Máy 9,7 GiB không swap, bước std cần khoảng 17 GB. Chưa đo render native |
