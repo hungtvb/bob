@@ -1,13 +1,18 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-sculpt`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
+Cập nhật ngày 20/12/2026 trên nhánh `feat/atlas-mesh`. Mốc gần nhất là P1.1 và bài thử Meridian 04. **Tiếp theo là P1.2, chưa bắt đầu.** Các mốc dưới đây mô tả tính năng trên nhánh phát triển. Chưa phát hành trên `main`.
 
 ## Nhánh tạo hình · [Sculpt S0.1](../tools/atlas/SCULPT.md)
 
 - [x] Cọ Grab, Inflate, Pinch, Crease, Smooth, mặt nạ và đối xứng X bằng Python/NumPy.
 - [x] Thử Catmull-Clark, hai morph target và đối chiếu ba góc đầu người trên lưới MakeHuman CC0.
 - [x] Kiểm tra dùng chung trên tấm phù điêu do Bob render. Ảnh chân dung dùng Blender Cycles.
-- [ ] S0.2 · Nạp mesh đa giác trực tiếp vào Bob, đối chiếu pháp tuyến và thử cọ theo khoảng cách trên bề mặt.
+### [S0.2 · Đang kiểm tra](../tools/atlas/MESH.md)
+
+- [x] Cọ theo đường đi trên cạnh lưới, kiểm thử hai lớp sát nhau.
+- [x] Bob 0.1.8 đọc OBJ qua inspect và render qua loft gần đúng. Python xuất GLB có hai morph target.
+- [x] Đối chiếu GLB với lưới NumPy tại Structure 1, Smile 0,8. Sai lệch vị trí lớn nhất 0,000015 mm. Pháp tuyến sau trộn lệch tối đa 2,28 độ.
+- [ ] Build và kiểm thử cờ `--mesh` trên bản native. Bazel gặp lỗi TLS khi tải phụ thuộc, chưa có compiler Rattle. Cần đối chiếu trực tiếp pháp tuyến bản native.
 
 ## Bước tiếp theo · P1.2
 
@@ -52,6 +57,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 20/12/2026 | [Sculpt S0.2](../tools/atlas/MESH.md) | 32/32 kiểm thử Python đạt. Preview bằng loft ở 720 × 810, 20 mẫu, 5,08 giây cho BVH, truy vết và khử nhiễu | Chưa xác nhận cờ native |
 | 20/12/2026 | [Sculpt S0.1](../tools/atlas/sculpt.py) | 30/30 kiểm thử Python đạt. Đầu người 17.489 đỉnh, 17.432 mặt tứ giác | Chưa có rig. P1.2 vẫn mở |
 | 20/12/2026 | [Meridian 04 · d881eff](https://github.com/hungtvb/bob/commit/d881eff4f0d8597034d7dd30a3cd7e9aaaac409f) | 25/25 kiểm thử Python đạt khi rà soát. Lượt render trước ở 1080 × 1080, 14 mẫu/pixel, 9 luồng | Hero 19,3 giây, macro 33,3 giây. Đo lại có kiểm soát trước P1.2 |
 

@@ -1500,6 +1500,11 @@ impl Interp {
         Interp { scene: Scene::new(), vars: Vec::new(), funcs: Vec::new(), depth: 0, eval_depth: 0, line: 0, loose: None, err_at: None, time: [rl(0.0), rl(1.0), rl(30.0)] }
     }
 
+    /// Bind a CLI-supplied mesh without exposing filesystem access to scripts.
+    pub fn bind_input_mesh(&mut self, mesh: &Mesh) {
+        self.set_var("_input", mesh_val(mesh.clone()));
+    }
+
     fn lookup(&self, name: &str) -> Option<Value> {
         let mut i = self.vars.len();
         while i > 0 {
@@ -3428,8 +3433,9 @@ sheet([[(x,y,z),...],...],t=0.02,wrap_u=false): a grid of points thickened t (cl
 sweep frames the profile as Sculta does (x along d x Z, y along d x x); scale and twist act at path points, so give a dense path
 Sculta's names work too: cube cylinder uvsphere tube_cyl lathe prism ngon translate rotate chamfer hollow subdivide union subtract difference material lamp sky settings
 @cli
-bob eval [--json|--full] [--out f.glb|.stl|.obj]... [--render f.png|.gif|.y4m] [--preview] [--scene] [--spp N] [--size WxH] [--frames N] [--fps F] [script|-]
+bob eval [--mesh input.obj|input.stl] [--json|--full] [--out f.glb|.stl|.obj]... [--render f.png|.gif|.y4m] [--preview] [--scene] [--spp N] [--size WxH] [--frames N] [--fps F] [script|-]
 bob render --out f.png|.gif|.y4m [options] script   bob inspect f.stl|f.obj   bob spec [topic]   bob version
+ --mesh binds _input for each frame (geometry only, same loader as inspect).
  --json: {"ok","elapsed_ms","parts":{name:{faces,watertight,components,genus,volume,bbox_min,bbox_max}},"lights"} to 4 digits; a part adds
   material if set, boundary_edges, non_manifold_edges, open_at if leaky; then warnings, log, written, render if any. Error: {"ok":false,"error":"line L col C: ..."}
  --full: all fields (verts tris surface_area eval_ms), exact. --out writes the last part, --scene all (GLB keeps lights, camera). --preview: 400 px, 8 spp"#;

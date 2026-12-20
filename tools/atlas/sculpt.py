@@ -38,7 +38,31 @@ class Sculpt:
             np.add.at(out,col,n)
         return out/np.maximum(np.linalg.norm(out,axis=1,keepdims=True),1e-15)
 
-    def stroke(self,tool,center,radius,value,mirror=False):
+    def surface_distances(self,center,radius):
+        """Truncated shortest paths on the current edge graph, seeded at nearest vertex."""
+        import heapq
+        nearest=np.linalg.norm(self.v-center,axis=1)
+        seed=int(nearest.argmin())
+        result=np.full(len(self.v),np.inf)
+        result[seed]=nearest[seed]
+        weights=np.linalg.norm(self.v[self.edges[:,0]]-self.v[self.edges[:,1]],axis=1)
+        graph=[[] for _ in self.v]
+        for (a,b),w in zip(self.edges,weights):
+            graph[a].append((b,w))
+            graph[b].append((a,w))
+        todo=[(result[seed],seed)]
+        while todo:
+            cost,i=heapq.heappop(todo)
+            if cost>result[i]:
+                continue
+            for j,w in graph[i]:
+                candidate=cost+w
+                if candidate<radius and candidate<result[j]:
+                    result[j]=candidate
+                    heapq.heappush(todo,(candidate,j))
+        return result
+
+    def stroke(self,tool,center,radius,value,mirror=False,surface=False):
         c=np.asarray(center,dtype=float)
         if c.shape!=(3,) or not np.isfinite(c).all() or not np.isfinite(radius) or radius<=0:
             raise ValueError('invalid brush')
@@ -62,7 +86,8 @@ class Sculpt:
         for sign in ([1,-1] if mirror and c[0] else [1]):
             flip=np.array([sign,1,1])
             d=c*flip-self.v
-            t=np.clip(1-np.linalg.norm(d,axis=1)/radius,0,1)
+            distance=self.surface_distances(c*flip,radius) if surface else np.linalg.norm(d,axis=1)
+            t=np.clip(1-distance/radius,0,1)
             w=t*t*(3-2*t)
             total+=w
             if tool=='mask':
