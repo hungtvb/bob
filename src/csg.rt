@@ -2901,3 +2901,216 @@ fn chain_region(edges: Vec<(V3, V3)>, np: V3, eps: Real, tol: Real) -> Option<Ve
     }
     triangulate_loops(loops, np, eps)
 }
+
+pub fn point_tri_dist(p: V3, a: V3, b: V3, c: V3) -> Real {
+    let ab = b.sub(a);
+    let ac = c.sub(a);
+    let ap = p.sub(a);
+    let d1 = ab.dot(ap);
+    let d2 = ac.dot(ap);
+    if d1 <= rl(0.0) && d2 <= rl(0.0) {
+        return ap.len();
+    }
+    let bp = p.sub(b);
+    let d3 = ab.dot(bp);
+    let d4 = ac.dot(bp);
+    if d3 >= rl(0.0) && d4 <= d3 {
+        return bp.len();
+    }
+    let vc = d1 * d4 - d3 * d2;
+    if vc <= rl(0.0) && d1 >= rl(0.0) && d3 <= rl(0.0) {
+        let v = d1 / (d1 - d3);
+        return p.sub(a.add(ab.mul(v))).len();
+    }
+    let cp = p.sub(c);
+    let d5 = ab.dot(cp);
+    let d6 = ac.dot(cp);
+    if d6 >= rl(0.0) && d5 <= d6 {
+        return cp.len();
+    }
+    let vb = d5 * d2 - d1 * d6;
+    if vb <= rl(0.0) && d2 >= rl(0.0) && d6 <= rl(0.0) {
+        let w = d2 / (d2 - d6);
+        return p.sub(a.add(ac.mul(w))).len();
+    }
+    let va = d3 * d6 - d5 * d4;
+    if va <= rl(0.0) && (d4 - d3) >= rl(0.0) && (d5 - d6) >= rl(0.0) {
+        let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+        return p.sub(b.add(c.sub(b).mul(w))).len();
+    }
+    let denom = 1.0 / (va + vb + vc);
+    let v = vb * denom;
+    let w = vc * denom;
+    p.sub(a.add(ab.mul(v)).add(ac.mul(w))).len()
+}
+
+// Smooth union. A bounded lattice and surface nets are used only on request.
+// Cell indices run fastest along X. Distances beyond the blend band can
+// saturate because only their sign can affect the extracted surface.
+fn sdf_pos(i: usize, n: usize, lo: V3, h: Real) -> V3 {
+    lo.add(vf(i.modulo(n).f64(), i.over(n).modulo(n).f64(), i.over(n.times(n)).f64()).mul(h))
+}
+
+fn sdf_sample(m: &Mesh, n: usize, lo: V3, h: Real, band: Real) -> Vec<Real> {
+    let grid = RayGrid::new(m);
+    let plane = n.times(n);
+    let mut field = vec![band; plane.times(n)];
+    let pad = V3::splat(band);
+    for (a, b, c) in &grid.tris {
+        if b.sub(*a).cross(c.sub(*a)).len2() == rl(0.0) {
+            continue;
+        }
+        let normal = b.sub(*a).cross(c.sub(*a)).norm();
+        let lower = a.min(*b).min(*c);
+        let upper = a.max(*b).max(*c);
+        let p = lower.sub(pad);
+        let q = upper.add(pad);
+        let x0 = cell_of(p.x, lo.x, h, n);
+        let y0 = cell_of(p.y, lo.y, h, n);
+        let x1 = cell_of(q.x, lo.x, h, n);
+        let y1 = cell_of(q.y, lo.y, h, n);
+        let z1 = cell_of(q.z, lo.z, h, n);
+        let mut z = cell_of(p.z, lo.z, h, n);
+        while z <= z1 {
+            let mut y = y0;
+            while y <= y1 {
+                let row = z.times(plane).plus(y.times(n));
+                let origin = sdf_pos(row, n, lo, h);
+                let dy = fmax(rl(0.0), fmax(lower.y - origin.y, origin.y - upper.y));
+                let dz = fmax(rl(0.0), fmax(lower.z - origin.z, origin.z - upper.z));
+                let yz = dy * dy + dz * dz;
+                let mut x = x0;
+                while x <= x1 {
+                    let i = row.plus(x);
+                    let best = *field.at(i);
+                    let px = origin.x + h * x.f64();
+                    let dx = fmax(rl(0.0), fmax(lower.x - px, px - upper.x));
+                    // Both the bounding box and the infinite plane are lower bounds.
+                    if yz + dx * dx < best * best {
+                        let at = v3(px, origin.y, origin.z);
+                        if at.sub(*a).dot(normal).abs() < best {
+                            let d = point_tri_dist(at, *a, *b, *c);
+                            if d < best { *field.at_mut(i) = d; }
+                        }
+                    }
+                    x += 1;
+                }
+                y += 1;
+            }
+            z += 1;
+        }
+    }
+    let mut i = 0;
+    while i < field.len() {
+        if grid.inside(sdf_pos(i, n, lo, h)) {
+            let d = *field.at(i);
+            *field.at_mut(i) = -d;
+        }
+        i += 1;
+    }
+    field
+}
+
+// One vertex for each mixed cell, at the mean of its edge crossings.
+// The four incident cells of a crossing edge are visited in cyclic order.
+fn sdf_surface(f: &Vec<Real>, n: usize, lo: V3, h: Real) -> Mesh {
+    let mut out = Mesh::new();
+    let plane = n.times(n);
+    let steps = vec![1usize, n, plane];
+    let mut ids = vec![0u32; f.len()];
+    let mut i = 0;
+    while i < f.len().minus(plane) {
+        if i.modulo(n) < n.minus(1) && i.over(n).modulo(n) < n.minus(1) {
+            let mut sum = V3::zero();
+            let mut count = 0usize;
+            let mut k = 0;
+            while k < 3 {
+                let d = *steps.at(k);
+                let u = *steps.at(k.plus(1).modulo(3));
+                let v = *steps.at(k.plus(2).modulo(3));
+                let mut j = 0;
+                while j < 4 {
+                    let a = i.plus(u.times(j.modulo(2))).plus(v.times(j.over(2)));
+                    let b = a.plus(d);
+                    let x = *f.at(a);
+                    let y = *f.at(b);
+                    if (x < rl(0.0)) != (y < rl(0.0)) {
+                        let p = sdf_pos(a, n, lo, h);
+                        sum = sum.add(p.lerp(sdf_pos(b, n, lo, h), x / (x - y)));
+                        count += 1;
+                    }
+                    j += 1;
+                }
+                k += 1;
+            }
+            if count > 0 {
+                *ids.at_mut(i) = out.add_vert(sum.mul(rl(1.0) / count.f64()));
+                if i >= plane && i.modulo(n) > 0 && i.over(n).modulo(n) > 0 {
+                    k = 0;
+                    while k < 3 {
+                        let d = *steps.at(k);
+                        let inside = *f.at(i) < rl(0.0);
+                        if inside != (*f.at(i.plus(d)) < rl(0.0)) {
+                            let u = *steps.at(k.plus(1).modulo(3));
+                            let v = *steps.at(k.plus(2).modulo(3));
+                            let a = *ids.at(i);
+                            let b = *ids.at(i.minus(u));
+                            let c = *ids.at(i.minus(u).minus(v));
+                            let e = *ids.at(i.minus(v));
+                            if inside { out.quad(a,b,c,e); } else { out.quad(a,e,c,b); }
+                        }
+                        k += 1;
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
+pub fn smooth_add(a: &Mesh, b: &Mesh, radius: Real, res: usize) -> Result<Mesh, String> {
+    if !radius.is_finite() || radius < rl(0.0) {
+        return Err(cat!("smooth_add: radius must be finite and nonnegative"));
+    }
+    if radius == rl(0.0) {
+        return Ok(boolean(a, b, Op::Union));
+    }
+    if a.faces.is_empty() || b.faces.is_empty() || !is_watertight(a) || !is_watertight(b) {
+        return Err(cat!("smooth_add: expected two closed solids"));
+    }
+    let (al, ah) = a.bbox();
+    let (bl, bh) = b.bbox();
+    let start = al.min(bl);
+    let extent = ah.max(bh).sub(start).max_comp();
+    if !extent.is_finite() || extent <= EPS || radius > extent {
+        return Err(cat!("smooth_add: expected a nondegenerate domain and radius <= longest span"));
+    }
+    // Even the largest possible offset (radius/4 per side) cannot close this gap.
+    if !boxes_overlap(al, ah, bl, bh, radius * 0.5) {
+        let mut result = a.clone();
+        result.append(b);
+        return Ok(result);
+    }
+    let h = (extent + radius * 0.5) / res.f64();
+    let lo = start.sub(V3::splat(radius * 0.25 + h * 2.37));
+    let n = res.plus(6);
+    let band = radius + h * 2.0;
+    let mut f = sdf_sample(a, n, lo, h, band);
+    let g = sdf_sample(b, n, lo, h, band);
+    let mut i = 0;
+    while i < f.len() {
+        let x = *f.at(i);
+        let y = *g.at(i);
+        let w = fmax(rl(0.0), radius - (x - y).abs());
+        *f.at_mut(i) = fmin(x,y) - w * 0.25 * (w / radius);
+        i += 1;
+    }
+    let mut out = sdf_surface(&f, n, lo, h);
+    if out.faces.is_empty() || !is_watertight(&out) {
+        return Err(cat!("smooth_add: unresolved surface, adjust res or radius"));
+    }
+    out.mat = a.mat.clone();
+    out.smooth = rl(75.0);
+    Ok(out)
+}

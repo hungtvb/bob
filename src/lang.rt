@@ -1871,6 +1871,16 @@ impl Interp {
             return Ok(mesh_val(m));
         }
         match name {
+            "smooth_add" => {
+                let base = a.mesh(0, "base")?;
+                let tool = self.tool(&a)?;
+                let r = a.req(2, "radius")?;
+                let n = a.num(3, "res", rl(48.0))?;
+                if !n.is_finite() || n < rl(16.0) || n > rl(96.0) || n.floor() != n {
+                    return Err(cat!("smooth_add: res must be an integer from 16 to 96"));
+                }
+                Ok(mesh_val(smooth_add(&base, &tool, r, n.to_usize())?))
+            }
             "add" | "union" => {
                 if a.pos.len() == 1 && a.kw("at").is_none() {
                     return Ok(mesh_val(a.mesh(0, "parts")?));
@@ -2645,48 +2655,6 @@ fn clearance(a: &Mesh, b: &Mesh, cap: Real) -> Real {
     best
 }
 
-pub fn point_tri_dist(p: V3, a: V3, b: V3, c: V3) -> Real {
-    let ab = b.sub(a);
-    let ac = c.sub(a);
-    let ap = p.sub(a);
-    let d1 = ab.dot(ap);
-    let d2 = ac.dot(ap);
-    if d1 <= rl(0.0) && d2 <= rl(0.0) {
-        return ap.len();
-    }
-    let bp = p.sub(b);
-    let d3 = ab.dot(bp);
-    let d4 = ac.dot(bp);
-    if d3 >= rl(0.0) && d4 <= d3 {
-        return bp.len();
-    }
-    let vc = d1 * d4 - d3 * d2;
-    if vc <= rl(0.0) && d1 >= rl(0.0) && d3 <= rl(0.0) {
-        let v = d1 / (d1 - d3);
-        return p.sub(a.add(ab.mul(v))).len();
-    }
-    let cp = p.sub(c);
-    let d5 = ab.dot(cp);
-    let d6 = ac.dot(cp);
-    if d6 >= rl(0.0) && d5 <= d6 {
-        return cp.len();
-    }
-    let vb = d5 * d2 - d1 * d6;
-    if vb <= rl(0.0) && d2 >= rl(0.0) && d6 <= rl(0.0) {
-        let w = d2 / (d2 - d6);
-        return p.sub(a.add(ac.mul(w))).len();
-    }
-    let va = d3 * d6 - d5 * d4;
-    if va <= rl(0.0) && (d4 - d3) >= rl(0.0) && (d5 - d6) >= rl(0.0) {
-        let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-        return p.sub(b.add(c.sub(b).mul(w))).len();
-    }
-    let denom = 1.0 / (va + vb + vc);
-    let v = vb * denom;
-    let w = vc * denom;
-    p.sub(a.add(ab.mul(v)).add(ac.mul(w))).len()
-}
-
 fn binop(op: u8, a: Value, b: Value) -> Result<Value, String> {
     match (a, b) {
         (Value::Num(x), Value::Num(y)) => {
@@ -3380,7 +3348,7 @@ Shapes are centred on the origin; each takes at=(x,y,z) or a list (a copy at eac
  tube([(x,y,z),...],r=0.08|[r,...],segs=12) arc_tube(center,rx,rz=rx,start=-90,end=90,r=0.08,segs=24) sweep(profile2d,path3d,scale_end=1|scale=[...],twist=deg,closed=false)
  gear(teeth,module=1,h=1,pressure_angle=20,bore=0) (involute spur gear on z=0, tooth 0 on +x; two mesh at module*(z1+z2)/2)
  text3d("TEXT",size=0.5,depth=0.1) (block letters A-Z 0-9 - . _ : on z=0) loft(sections) sheet(rows,t=0.02,wrap_u=false) terrain(sx,sy,height): see sculta, scene
-Ops: add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
+Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])

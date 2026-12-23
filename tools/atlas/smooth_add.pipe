@@ -1,0 +1,11 @@
+# Left: exact CSG. Right: rounded transition. Same inputs and finish.
+_a = sphere(1,32)
+_b = sphere(.79,32) | move(1.20,0,.54)
+hard = _a | add(_b) | smooth(55) | move(-2.21,0,1) | mat(color=(.036,.38,.41),roughness=.27,clearcoat=.27)
+soft = _a | smooth_add(_b,radius=.55,res=48) | move(1.22,0,1) | mat(color=(.036,.38,.41),roughness=.27,clearcoat=.27)
+camera((0,-11,4.7),(0,0,1.13),fov=17.6)
+world(color=(.72,.86,1),strength=.5)
+ground(color=(.4,.49,.54),roughness=.75)
+light("area",at=(-3,-3,6),look=(0,0,1),size=3,power=445)
+light("area",at=(2,2,4),look=(0,0,1),size=2,power=315,color=(1,.85,.69))
+render(size=(1280,560),spp=24,bounces=4,denoise=true,tonemap=aces)

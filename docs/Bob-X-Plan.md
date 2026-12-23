@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 20/12/2026 trên nhánh `ci/atlas-native`. P1.2 đang chuẩn bị môi trường build. S0.2 còn chờ thử nghiệm native. Chưa phát hành trên `main`.
+Cập nhật ngày 23/12/2026 trên nhánh `feat/atlas-smooth-add`. S0.3 đã thử nghiệm nối mềm. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -23,12 +23,18 @@ Pino trên Bob 0.1.8 có 187.220 tam giác, 960 × 1080, 28 mẫu, 9 luồng. M�
 - [x] Cọ theo đường đi trên cạnh lưới, kiểm thử hai lớp sát nhau.
 - [x] Bob 0.1.8 đọc OBJ qua inspect và render qua loft gần đúng. Python xuất GLB có hai morph target.
 - [x] Đối chiếu GLB với lưới NumPy tại Structure 1, Smile 0,8. Sai lệch vị trí lớn nhất 0,000015 mm. Pháp tuyến sau trộn lệch tối đa 2,28 độ.
-- [ ] Build và kiểm thử `--mesh`, đối chiếu pháp tuyến trên chân dung. Đã xử lý TLS. Bootstrap dừng ở antt-refiner (SIGKILL).
+- [x] Build và kiểm thử `--mesh` trên [CI](https://github.com/hungtvb/bob/actions/runs/50611959227) và máy cục bộ.
+- [ ] Đối chiếu pháp tuyến bản native trên chân dung.
+
+### [S0.3 · Nối mềm](../tools/atlas/SMOOTH_ADD.md)
+
+- [x] `smooth_add` tùy chọn, kiểm tra lưới kín, đo thời gian và xuất GLB.
+- [ ] Bảo toàn chi tiết nhỏ, giảm vùng lấy mẫu và tái sử dụng hình học qua các khung.
 
 ## Bước tiếp theo · P1.2
 
 - [x] Ghi lại Bazel 9.3.1, ghim mã nguồn Rattle trong [script build](../tools/atlas/build_native.sh) và chạy phân tích phụ thuộc.
-- [ ] Build `//:bob` trên máy đủ RAM hoặc với compiler đã bootstrap từ nguồn tin cậy.
+- [x] Build `//:bob` với Rattle đã lưu từ CI.
 - [ ] Dùng [Meridian 04](../tools/atlas/CALIBRE.md) làm cảnh đối chứng, lưu hai góc hero và macro trên bản gốc và bản tự biên dịch.
 - [ ] Rà soát [renderer](../src/render.rt) và [tham số vật liệu](../src/lang.rt) cho vàng hồng, thép và phản xạ có hướng. Ghi rõ phần đã có, lỗi tái hiện được và phần cần sửa.
 - [ ] Thử thay đổi đầu tiên trong lõi, kiểm tra hồi quy và ghi kết quả vào nhật ký trước khi đánh dấu hoàn thành.
@@ -69,6 +75,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 | 20/12/2026 | [Định hướng](#nguyên-tắc-phát-triển-bob-x) | Ghi mốc thử Pino và tiêu chí tốc độ | Cần đo lặp lại trên nhiều loại cảnh |
+| 23/12/2026 | [S0.3](../tools/atlas/SMOOTH_ADD.md) | Bazel, kiểm thử native, 32/32 Python đạt | Trung vị dựng 5 lượt ở res 48 là 240 ms. Cần tối ưu trước khi áp dụng cho animation |
 | 20/12/2026 | [GitHub Actions](../.github/workflows/atlas-native.yml) | Tách AnTT, stage 1, compiler và Bob thành bốn job Ubuntu, giữ artifact 3 ngày | Chờ xác minh lần chạy đầu. Xem [Actions](https://github.com/hungtvb/bob/actions/workflows/atlas-native.yml) |
 |---|---|---|---|
 | 20/12/2026 | [Môi trường native](../tools/atlas/MESH.md) | Bazel --nobuild đạt, 32/32 kiểm thử Python đạt | AnTT bị SIGKILL. Máy 9,7 GiB không swap, bước std cần khoảng 17 GB. Chưa đo render native |

@@ -42,7 +42,7 @@ On 2026-12-20 dependency analysis passed. Rust compilation of antt-refiner
 ended with SIGKILL, cause unconfirmed. The host had 9.7 GiB RAM without
 swap. The [stage 0 notes](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/reference/stage0/README.md)
 estimate 17 GB for std name resolution even with lower JOB_MEMORY.
-Native build, smoke test and direct portrait render remain unverified.
+The [Actions build](https://github.com/hungtvb/bob/actions/runs/50611959227) and native smoke test succeeded. The compiler was reused locally on 2026-12-23. Portrait normals still need verification.
 
 ## Working demo on stock 0.1.8
 
