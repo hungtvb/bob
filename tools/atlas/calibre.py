@@ -105,7 +105,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--time',type=float,default=0)
     parser.add_argument('--view',choices=['hero','macro','asset'],default='hero')
+    parser.add_argument('--brushed', action='store_true', help='Bob X directional steel and rose gold')
     args=parser.parse_args()
+    if args.brushed:
+        steel += ",aniso=.82,brush_angle=90"
+        rose += ",aniso=.65,brush_angle=35"
     build(args.time)
     if args.view!='asset':
         print("""ground(color=(.016,.026,.037),roughness=.55)

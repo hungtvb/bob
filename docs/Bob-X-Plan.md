@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 23/12/2026 trên nhánh `feat/atlas-smooth-add`. S0.3 đã thử nghiệm nối mềm. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-brush-angle`. Đã kiểm tra P1.2 trên Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -31,22 +31,22 @@ Pino trên Bob 0.1.8 có 187.220 tam giác, 960 × 1080, 28 mẫu, 9 luồng. M�
 - [x] `smooth_add` tùy chọn, kiểm tra lưới kín, đo thời gian và xuất GLB.
 - [ ] Bảo toàn chi tiết nhỏ, giảm vùng lấy mẫu và tái sử dụng hình học qua các khung.
 
-## Bước tiếp theo · P1.2
+## Kiểm tra P1.2 · [Báo cáo vật liệu](../tools/atlas/BRUSH.md)
 
 - [x] Ghi lại Bazel 9.3.1, ghim mã nguồn Rattle trong [script build](../tools/atlas/build_native.sh) và chạy phân tích phụ thuộc.
 - [x] Build `//:bob` với Rattle đã lưu từ CI.
-- [ ] Dùng [Meridian 04](../tools/atlas/CALIBRE.md) làm cảnh đối chứng, lưu hai góc hero và macro trên bản gốc và bản tự biên dịch.
-- [ ] Rà soát [renderer](../src/render.rt) và [tham số vật liệu](../src/lang.rt) cho vàng hồng, thép và phản xạ có hướng. Ghi rõ phần đã có, lỗi tái hiện được và phần cần sửa.
-- [ ] Thử thay đổi đầu tiên trong lõi, kiểm tra hồi quy và ghi kết quả vào nhật ký trước khi đánh dấu hoàn thành.
+- [x] Dùng [Meridian 04](../tools/atlas/CALIBRE.md) làm cảnh đối chứng, lưu hai góc hero và macro trên bản gốc và bản tự biên dịch.
+- [x] Rà soát [renderer](../src/render.rt) và [tham số vật liệu](../src/lang.rt) cho vàng hồng, thép và phản xạ có hướng. Ghi rõ phần đã có, lỗi tái hiện được và phần cần sửa.
+- [x] Thử thay đổi đầu tiên trong lõi, kiểm tra hồi quy và ghi kết quả vào nhật ký trước khi đánh dấu hoàn thành.
 
 ## Lộ trình renderer
 
-Các mục đều đang ở trạng thái đề xuất. Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm thử trước khi đánh dấu xong.
+Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm thử trước khi đánh dấu xong.
 
 | Mốc | Trạng thái | Nội dung | Tiêu chí nghiệm thu đề xuất |
 |---|---|---|---|
-| P1.2 | Chưa bắt đầu | Vật liệu PBR | Build từ nguồn, đối chiếu hướng vân thép và độ nhám vàng hồng dưới cùng nguồn sáng, lưu ảnh và thời gian |
-| P1.3 | Chờ P1.2 | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
+| P1.2 | Đạt thử nghiệm Linux | Vật liệu PBR | Build từ nguồn, đối chiếu hướng vân thép và độ nhám vàng hồng dưới cùng nguồn sáng, lưu ảnh và thời gian |
+| P1.3 | Tiếp theo | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
 | P1.4 | Chờ P1.3 | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
 | P1.5 | Chờ P1.4 | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
 | P1.6 | Chờ P1.5 | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
@@ -74,6 +74,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 27/12/2026 | [P1.2](../tools/atlas/BRUSH.md) | 32/32 Python, native input và smooth_add đạt. Hai góc cũ giữ nguyên ảnh | Preview hero 692 ms, macro 845 ms. Còn đo RAM và ảnh cuối. Tiếp theo P1.3 |
 | 20/12/2026 | [Định hướng](#nguyên-tắc-phát-triển-bob-x) | Ghi mốc thử Pino và tiêu chí tốc độ | Cần đo lặp lại trên nhiều loại cảnh |
 | 23/12/2026 | [S0.3](../tools/atlas/SMOOTH_ADD.md) | Bazel, kiểm thử native, 32/32 Python đạt | Trung vị dựng 5 lượt ở res 48 là 240 ms. Cần tối ưu trước khi áp dụng cho animation |
 | 20/12/2026 | [GitHub Actions](../.github/workflows/atlas-native.yml) | Tách AnTT, stage 1, compiler và Bob thành bốn job Ubuntu, giữ artifact 3 ngày | Chờ xác minh lần chạy đầu. Xem [Actions](https://github.com/hungtvb/bob/actions/workflows/atlas-native.yml) |

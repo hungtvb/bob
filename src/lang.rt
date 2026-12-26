@@ -2445,6 +2445,14 @@ fn apply_material(m: &mut Material, a: &Args, first: usize, tex: &mut Vec<String
     m.lit = a.num(99, "lit", m.lit)?;
     m.fx = v3(a.num(99, "round", m.fx.x)?, a.num(99, "wear", m.fx.y)?, a.num(99, "dirt", m.fx.z)?);
     m.aniso = a.num(99, "aniso", m.aniso)?;
+    if a.kw("brush_angle").is_some() {
+        let angle = a.num(99, "brush_angle", rl(0.0))?;
+        if !angle.is_finite() {
+            return Err(st("brush_angle must be finite"));
+        }
+        let turn = deg(angle % rl(180.0));
+        m.brush = (turn.cos(), turn.sin());
+    }
     m.snow = a.num(99, "plank", m.snow)?;
     m.edge = a.vec3(99, "edge", m.edge)?;
     m.sss = a.num(99, "subsurface", m.sss)?;
@@ -3378,7 +3386,7 @@ mat(name, color=(r,g,b[,a]), metallic=, roughness=, transmission=, ior=, depth=,
  round=m: hard edges shade as if rounded over m metres (no geometry change); render(round=) sets it for every material
  wear=0..1: smudges and wiped patches; dirt=0..1: grime darkens crevices and inside corners
  subsurface=0..1, sss_radius=m|(r,g,b), sss_color=: light scatters inside (porcelain, marble, wax, skin); ceramic and marble use it
- aniso=0..1: brushed metal; edge=(r,g,b): metal colour at grazing angles; plank=m: the wood shader as floor boards m wide
+ aniso=0..1: brushed metal; brush_angle=0: rotate brush in degrees around the shading normal; edge=(r,g,b): metal colour at grazing angles; plank=m: the wood shader as floor boards m wide
  mat("windows", scale=bays/m, lit=0.5): lit office floors, glass color2 over slabs color (emissive=, emission=); lit=1 with another shader: its light parts emit. mat("alpine", snow=z): grass (color), rock (color2) on steep faces, snow above z
 @scene
 light(kind, at=, dir=|look=, color=, power=W, radius=, angle=deg, blend=, size=) sun(dir, strength=); camera(at, look, fov=40, aperture=, focus=)
