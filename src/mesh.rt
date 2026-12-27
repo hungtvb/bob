@@ -115,9 +115,12 @@ pub const SH_STRIPES: u8 = 9;
 pub const SH_ALPINE: u8 = 10;
 pub const SH_WINDOWS: u8 = 11;
 pub const SH_RIPPLE: u8 = 12;
-pub const SH_OTHER: u8 = 13;
+pub const SH_MILLED: u8 = 13;
+pub const SH_SCRATCHES: u8 = 14;
+pub const SH_HIDE: u8 = 15;
+pub const SH_OTHER: u8 = 16;
 
-/// The name of shader kind `k` (SH_CHECKER..=SH_RIPPLE): the one copy of each name.
+/// The name of shader kind `k` (SH_CHECKER..=SH_HIDE): the one copy of each name.
 #[inline(never)]
 pub fn shader_name(k: u8) -> &'static str {
     match k {
@@ -133,6 +136,9 @@ pub fn shader_name(k: u8) -> &'static str {
         SH_ALPINE => "alpine",
         SH_WINDOWS => "windows",
         SH_RIPPLE => "ripple",
+        SH_MILLED => "milled",
+        SH_SCRATCHES => "scratches",
+        SH_HIDE => "hide",
         _ => "",
     }
 }
@@ -158,7 +164,7 @@ impl Material {
         self.sk = shader_kind(s);
     }
 
-    /// Sets the procedural shader by kind (SH_CHECKER..=SH_RIPPLE).
+    /// Sets the procedural shader by kind (SH_CHECKER..=SH_HIDE).
     #[inline(never)]
     pub fn set_shader_kind(&mut self, k: u8) {
         self.shader = st(shader_name(k));

@@ -38,13 +38,17 @@ def pivot(k,x,y,z,r):
     part(k+'Pin',f'cyl({r*.22},.014,16)',steel,x,y,z+.024+r*.31)
 
 
-def build(t=0):
+band='color=(.009,.023,.04),shader=noise,color2=(.024,.046,.069),scale=76,bump=.46,roughness=.71'
+
+
+def build(t=0, surface=False):
     print('smooth(35)')
     part('back','cyl(2.035,.188,160) | bevel(rim,.056,4)',dark,z=.109)
     part('plate','cyl(1.864,.056,160)',navy,z=.225)
     ring('case',2.114,.231,.514,.315,rose)
     for k,r,w,h,z,m in [('wall',2.126,.095,.19,.294,navy),('lip',2.112,.163,.123,.552,gold),
-                         ('edge',2.059,.077,.047,.621,rose),('dial',1.976,.342,.095,.55,navy),
+                         ('edge',2.059,.077,.047,.621,rose),('dial',1.976,.342,.095,.55,
+                          navy + ',shader=milled,scale=24,bump=.65' if surface else navy),
                          ('track',1.661,.026,.033,.602,gold),('outer',1.957,.021,.028,.608,gold),
                          ('inner',1.613,.026,.074,.368,steel)]:
         ring(k,r,w,h,z,m)
@@ -93,7 +97,7 @@ def build(t=0):
     part('cabochon','sphere(.158,32) | scale(.41,1,1)',navy,2.35,0,.324)
     for s,k in [(-1,'Lower'),(1,'Upper')]:
         part(k+'Band','box(1.776,3.5,.201) | bevel(all,.088,4)',
-             'color=(.009,.023,.04),shader=noise,color2=(.024,.046,.069),scale=76,bump=.46,roughness=.71',0,s*3.84,.169)
+             band,0,s*3.84,.169)
         for j in (-1,1):
             key=k+('A' if j<0 else 'B')
             part(key+'Lug','box(.219,.868,.32) | bevel(all,.068,4)',rose,j*.969,s*2.031,.247,j*s*6)
@@ -104,13 +108,17 @@ def build(t=0):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--time',type=float,default=0)
-    parser.add_argument('--view',choices=['hero','macro','asset'],default='hero')
+    parser.add_argument('--view',choices=['hero','macro','strap','asset'],default='hero')
     parser.add_argument('--brushed', action='store_true', help='Bob X directional steel and rose gold')
+    parser.add_argument('--surface', action='store_true', help='P1.3 finish on dial, lugs and band')
     args=parser.parse_args()
-    if args.brushed:
+    if args.brushed or args.surface:
         steel += ",aniso=.82,brush_angle=90"
         rose += ",aniso=.65,brush_angle=35"
-    build(args.time)
+    if args.surface:
+        rose += ",shader=scratches,scale=46,bump=.58"
+        band = 'color=(.017,.037,.061),shader=hide,scale=33,bump=1.1,roughness=.56'
+    build(args.time, args.surface)
     if args.view!='asset':
         print("""ground(color=(.016,.026,.037),roughness=.55)
 world(color=(.32,.39,.5),strength=.68)
@@ -119,6 +127,8 @@ light("area",at=(4,2,4),look=(0,0,0),size=2.7,power=318,color=(.65,.82,1))
 light("area",at=(-3,3,2),look=(0,0,0),size=2,power=158)""")
         if args.view=='hero':
             print('camera((2.2,-3.3,10.8),(0,0,.38),fov=30)')
+        elif args.view=='strap':
+            print('camera((1.1,.35,3.4),(0,1.94,.42),fov=37)')
         else:
             print('camera((1.4,-2.2,4),(-.35,.26,.38),fov=36)')
         print('render(size=(1080,1080),spp=14,bounces=4,denoise=true,tonemap=aces)')

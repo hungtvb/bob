@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-brush-angle`. Đã kiểm tra P1.2 trên Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-microfinish`. Đã kiểm tra P1.3 trên Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -46,8 +46,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | Mốc | Trạng thái | Nội dung | Tiêu chí nghiệm thu đề xuất |
 |---|---|---|---|
 | P1.2 | Đạt thử nghiệm Linux | Vật liệu PBR | Build từ nguồn, đối chiếu hướng vân thép và độ nhám vàng hồng dưới cùng nguồn sáng, lưu ảnh và thời gian |
-| P1.3 | Tiếp theo | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
-| P1.4 | Chờ P1.3 | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
+| P1.3 | [Đạt thử nghiệm Linux](../tools/atlas/SURFACE.md) | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
+| P1.4 | Tiếp theo | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
 | P1.5 | Chờ P1.4 | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
 | P1.6 | Chờ P1.5 | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
 | P2.0 | Chờ P1.6 | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
@@ -74,6 +74,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 27/12/2026 | [P1.3](../tools/atlas/SURFACE.md) | Vân phay, xước và da qua 7 góc ở hai khoảng cách. 32/32 Python và kiểm tra native đạt | Preview cảnh cũ trùng ảnh, hero 874 ms, macro 886 ms. Còn đo chi phí bật vân và RAM. Tiếp theo P1.4 |
 | 27/12/2026 | [P1.2](../tools/atlas/BRUSH.md) | 32/32 Python, native input và smooth_add đạt. Hai góc cũ giữ nguyên ảnh | Preview hero 692 ms, macro 845 ms. Còn đo RAM và ảnh cuối. Tiếp theo P1.3 |
 | 20/12/2026 | [Định hướng](#nguyên-tắc-phát-triển-bob-x) | Ghi mốc thử Pino và tiêu chí tốc độ | Cần đo lặp lại trên nhiều loại cảnh |
 | 23/12/2026 | [S0.3](../tools/atlas/SMOOTH_ADD.md) | Bazel, kiểm thử native, 32/32 Python đạt | Trung vị dựng 5 lượt ở res 48 là 240 ms. Cần tối ưu trước khi áp dụng cho animation |

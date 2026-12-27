@@ -649,7 +649,9 @@ fn eval_material(m: &Material, pw: V3, n: V3, tex: (V3, Real), d: V3, fp: Real, 
     let mut metallic = m.metallic;
     let mut emit = m.emissive.mul(m.emission_strength);
     let mut nn = n;
-    if m.sk != 0 {
+    if m.sk == SH_MILLED || m.sk == SH_SCRATCHES || m.sk == SH_HIDE {
+        (base, rough, nn) = finish_detail(m, pw.sub(tex.0), n, d, fp);
+    } else if m.sk != 0 {
         let k = m.sk;
         let mut p = pw.sub(tex.0);
         let (mut pt, mut gap) = (rl(1.0), rl(0.0));
@@ -840,6 +842,50 @@ fn texel(im: &Img, u: Real, v: Real) -> V3 {
     let v = v * w / h;
     let (x, y) = ((u - u.floor()) * w, (v.floor() + 1.0 - v) * h);
     v3(bil(&im.px, im.w, im.h, x, y, 0), bil(&im.px, im.w, im.h, x, y, 1), bil(&im.px, im.w, im.h, x, y, 2))
+}
+
+/// Fade subpixel detail before evaluating gradients. Account for foreshortening
+/// at grazing angles. Relief is expressed as slope, independent of pattern pitch.
+#[inline(never)]
+fn finish_detail(m: &Material, p: V3, n: V3, d: V3, fp: Real) -> (V3, Real, V3) {
+    let scale = m.shader_scale.abs();
+    let width = fp * scale / fmax(n.dot(d).abs(), rl(0.1));
+    let fade = 1.0 - smooth_step(rl(0.15), rl(0.5), width);
+    if fade <= rl(0.0) || scale == rl(0.0) {
+        return (m.color, m.roughness, n);
+    }
+    let q = p.mul(scale);
+    let (tone, slope) = if m.sk == SH_MILLED {
+        let xy = v3(q.x, q.y, rl(0.0));
+        let r = xy.len();
+        let phase = r * 6.283185307179586;
+        (phase.cos() * 0.065, xy.mul(-phase.sin() * 0.12 / fmax(r, rl(1e-6))))
+    } else if m.sk == SH_SCRATCHES {
+        let (c, s) = m.brush;
+        let u = v3(c, s, rl(0.0));
+        let v = v3(-s, c, rl(0.0));
+        let (h, g) = value_noise(v3(q.dot(u) * 0.045, q.dot(v), q.z));
+        let grad = u.mul(g.x * 0.045).add(v.mul(g.y)).add(v3(rl(0.0), rl(0.0), g.z));
+        ((h - 0.5) * 0.32, grad.mul(rl(0.19)))
+    } else {
+        // Rounded grain separated by narrow, darker creases.
+        // Blend independent rotated lattices to break up axis-aligned cells.
+        let u = vf(0.8, 0.6, 0.0);
+        let v = vf(-0.6, 0.8, 0.0);
+        let (h, g) = value_noise(q);
+        let (h2, g2) = value_noise(v3(q.dot(u), q.dot(v), q.z + 3.47));
+        let g = g.add(u.mul(g2.x)).add(v.mul(g2.y)).add(v3(rl(0.0), rl(0.0), g2.z)).mul(rl(0.5));
+        let x = (h + h2) * 0.5 - 0.5;
+        let a = (x * x + 0.0036).sqrt();
+        let detail = 1.0 - smooth_step(rl(0.06), rl(0.26), width);
+        let (v, dv) = value_noise(q.mul(rl(2.7)));
+        ((a - 0.14) * 0.95 + (v - 0.5) * 0.23 * detail,
+         g.mul(0.32 * x / a).add(dv.mul(0.12 * detail)))
+    };
+    let t = tone * fade;
+    let gt = slope.sub(n.mul(slope.dot(n)));
+    let nn = if m.bump > rl(0.0) { n.sub(gt.mul(m.bump * fade)).norm() } else { n };
+    (m.color.mul(1.0 + t), m.roughness - 0.33 * t, nn)
 }
 
 /// Use marks: smudges dull the gloss and tone in patches; a fine grain tilts the normal, its

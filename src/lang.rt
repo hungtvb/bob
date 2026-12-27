@@ -3381,7 +3381,8 @@ Example (a bracket, product shot):
 @materials
 mat(name, color=(r,g,b[,a]), metallic=, roughness=, transmission=, ior=, depth=, clearcoat=, sheen=, emissive=(r,g,b), emission=strength, alpha=)
  A preset is found by name (dark_steel is steel); any other name is plain. color(r,g,b,a) sets only the colour.
- shader=checker|noise|marble|wood|gradient|brick|voronoi|wave|stripes|alpine|windows|ripple, color2=, scale=, bump= (ripple: water streaks, bump=8)
+ shader=checker|noise|marble|wood|gradient|brick|voronoi|wave|stripes|alpine|windows|ripple|milled|scratches|hide, color2=, scale=, bump= (ripple: water streaks, bump=8)
+ milled: concentric XY rings; scratches: XY streaks along brush_angle; hide: leather grain. scale=features/unit, bump=relief
  texture="wood.hdr", tscale=m, rough_tex=, bump_tex=: photo maps (.hdr; tools/totex.py converts photos) boxed on in world space, tscale m a tile; color= tints, bump= strength
  round=m: hard edges shade as if rounded over m metres (no geometry change); render(round=) sets it for every material
  wear=0..1: smudges and wiped patches; dirt=0..1: grime darkens crevices and inside corners
