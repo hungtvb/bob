@@ -105,14 +105,26 @@ def build(t=0, surface=False):
                  'color=(.36,.222,.124)',j*.765,s*2.44,.273,0 if s>0 else 180)
 
 
+def crystal(mode):
+    # Centimetres. Highest pivot is below 0.94. Seat starts on the old rim.
+    ring('rehaut', 2.059, .075, .3355, .81225, navy)
+    ring('retainer', 2.059, .031, .102, 1.031, gold)
+    if mode != 'open':
+        part('crystal', 'cyl(2.026,.12,192) | bevel(rim,.014,3)',
+             '"glass",color=(.995,.998,1),ior=1.5,roughness=.01' +
+             (',slab_shadow=true' if mode == 'glass' else ''), z=1.04)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--time',type=float,default=0)
-    parser.add_argument('--view',choices=['hero','macro','strap','asset'],default='hero')
+    parser.add_argument('--view',choices=['hero','macro','strap','front','oblique','asset'],default='hero')
     parser.add_argument('--brushed', action='store_true', help='Bob X directional steel and rose gold')
     parser.add_argument('--surface', action='store_true', help='P1.3 finish on dial, lugs and band')
     parser.add_argument('--hdri', action='store_true', help='Use studio.hdr in the working directory')
     parser.add_argument('--hdri-samples', type=int, choices=range(1,9), default=1)
+    parser.add_argument('--crystal', choices=['open','legacy','glass'],
+                        help='Fit the same seat with no pane, original shadows, or slab shadows')
     args=parser.parse_args()
     if args.hdri_samples != 1 and not args.hdri:
         parser.error('--hdri-samples requires --hdri')
@@ -123,6 +135,8 @@ if __name__=='__main__':
         rose += ",shader=scratches,scale=46,bump=.58"
         band = 'color=(.017,.037,.061),shader=hide,scale=33,bump=1.1,roughness=.56'
     build(args.time, args.surface)
+    if args.crystal:
+        crystal(args.crystal)
     if args.view!='asset':
         print('ground(color=(.016,.026,.037),roughness=.55)')
         if args.hdri:
@@ -134,8 +148,13 @@ light("area",at=(4,2,4),look=(0,0,0),size=2.7,power=318,color=(.65,.82,1))
 light("area",at=(-3,3,2),look=(0,0,0),size=2,power=158)""")
         if args.view=='hero':
             print('camera((2.2,-3.3,10.8),(0,0,.38),fov=30)')
+        elif args.view=='front':
+            print('camera((0,-.001,10.8),(0,0,.5),fov=28)')
+        elif args.view=='oblique':
+            print('camera((1.6,-8.5,6),(0,0,.52),fov=28)')
         elif args.view=='strap':
             print('camera((1.1,.35,3.4),(0,1.94,.42),fov=37)')
         else:
             print('camera((1.4,-2.2,4),(-.35,.26,.38),fov=36)')
-        print('render(size=(1080,1080),spp=14,bounces=4,denoise=true,tonemap=aces)')
+        bounces = 8 if args.crystal else 4
+        print(f'render(size=(1080,1080),spp=14,bounces={bounces},denoise=true,tonemap=aces)')

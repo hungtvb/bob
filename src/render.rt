@@ -354,7 +354,10 @@ fn pass_through(m: &Material, ng: V3, d: V3, t: Real) -> V3 {
     let cos = ng.dot(d);
     let front = cos < rl(0.0);
     let ior = fmax(m.ior, rl(1.0001));
-    let fr = fresnel_dielectric(cos.abs(), if front { ior } else { 1.0 / ior });
+    // Straight shadow rays keep the external angle at BOTH faces. For a
+    // parallel slab in air, Fresnel reciprocity gives the same reflectance
+    // on exit. Using the external angle as the internal one causes false TIR.
+    let fr = fresnel_dielectric(cos.abs(), if front || m.slab_shadow { ior } else { 1.0 / ior });
     // With an absorption depth, the ray is taken to start inside the medium it leaves.
     let tint = if m.depth > rl(0.0) { if front { V3::splat(rl(1.0)) } else { absorb(medium(m), t) } } else if front { m.color } else { V3::splat(rl(1.0)) };
     V3::splat(1.0 - alpha).add(tint.mul(tm * (1.0 - fr)))

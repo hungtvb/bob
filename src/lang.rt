@@ -2425,6 +2425,7 @@ fn apply_material(m: &mut Material, a: &Args, first: usize, tex: &mut Vec<String
     m.alpha = a.num(99, "alpha", m.alpha)?;
     m.transmission = a.num(99, "transmission", m.transmission)?;
     m.ior = a.num(99, "ior", m.ior)?;
+    m.slab_shadow = a.boolean(99, "slab_shadow", m.slab_shadow);
     m.depth = a.num(99, "depth", m.depth)?;
     m.clearcoat = a.num(99, "clearcoat", m.clearcoat)?;
     m.sheen = a.num(99, "sheen", m.sheen)?;
@@ -3386,8 +3387,9 @@ Example (a bracket, product shot):
  camera((0.16,-0.2,0.14), (0,0,0.02), fov=35)
  render(size=(1280,720), spp=128)
 @materials
-mat(name, color=(r,g,b[,a]), metallic=, roughness=, transmission=, ior=, depth=, clearcoat=, sheen=, emissive=(r,g,b), emission=strength, alpha=)
+mat(name, color=(r,g,b[,a]), metallic=, roughness=, transmission=, ior=, slab_shadow=false, depth=, clearcoat=, sheen=, emissive=(r,g,b), emission=strength, alpha=)
  A preset is found by name (dark_steel is steel); any other name is plain. color(r,g,b,a) sets only the colour.
+ slab_shadow=true: approximate direct shadows through parallel glass faces in air
  shader=checker|noise|marble|wood|gradient|brick|voronoi|wave|stripes|alpine|windows|ripple|milled|scratches|hide, color2=, scale=, bump= (ripple: water streaks, bump=8)
  milled: concentric XY rings; scratches: XY streaks along brush_angle; hide: leather grain. scale=features/unit, bump=relief
  texture="wood.hdr", tscale=m, rough_tex=, bump_tex=: photo maps (.hdr; tools/totex.py converts photos) boxed on in world space, tscale m a tile; color= tints, bump= strength

@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-lighting`. Đã kiểm tra P1.4 trên Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-crystal`. Đã kiểm tra P1.5 trên Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -48,8 +48,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P1.2 | Đạt thử nghiệm Linux | Vật liệu PBR | Build từ nguồn, đối chiếu hướng vân thép và độ nhám vàng hồng dưới cùng nguồn sáng, lưu ảnh và thời gian |
 | P1.3 | [Đạt thử nghiệm Linux](../tools/atlas/SURFACE.md) | Chi tiết bề mặt | So sánh vân phay, xước nhỏ và da ở hai khoảng cách, kiểm tra nhấp nháy khi đổi góc |
 | P1.4 | [Đạt thử nghiệm Linux](../tools/atlas/LIGHTING.md) | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
-| P1.5 | Tiếp theo | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
-| P1.6 | Chờ P1.5 | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
+| P1.5 | [Đạt thử nghiệm Linux](../tools/atlas/CRYSTAL.md) | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
+| P1.6 | Tiếp theo | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
 | P2.0 | Chờ P1.6 | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -74,6 +74,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 27/12/2026 | [P1.5](../tools/atlas/CRYSTAL.md) | Kiểm tra kính hai góc, sửa bóng kính phẳng. Bốn phép đo lệch dự đoán dưới 0,7 điểm phần trăm | Thêm kính tăng 21–36% thời gian preview. P1.6 thử giảm chi phí lấy mẫu |
 | 27/12/2026 | [P1.4](../tools/atlas/LIGHTING.md) | Đèn studio và HDRI qua 8 seed. Mặc định giữ nguyên ảnh và chênh thời gian dưới 2% ở preview | HDRI ×2 giảm 6,8% nhiễu kim loại, thêm 10,2% thời gian so với ×1. Studio ít nhiễu nhất. Tiếp theo P1.5 |
 | 27/12/2026 | [P1.3](../tools/atlas/SURFACE.md) | Vân phay, xước và da qua 7 góc ở hai khoảng cách. 32/32 Python và kiểm tra native đạt | Preview cảnh cũ trùng ảnh, hero 874 ms, macro 886 ms. Còn đo chi phí bật vân và RAM. Tiếp theo P1.4 |
 | 27/12/2026 | [P1.2](../tools/atlas/BRUSH.md) | 32/32 Python, native input và smooth_add đạt. Hai góc cũ giữ nguyên ảnh | Preview hero 692 ms, macro 845 ms. Còn đo RAM và ảnh cuối. Tiếp theo P1.3 |

@@ -25,6 +25,8 @@ pub struct Material {
     pub emission_strength: Real,
     pub transmission: Real,
     pub ior: Real,
+    /// Straight shadow rays through a parallel slab surrounded by air.
+    pub slab_shadow: bool,
     /// Absorption distance for transmission: light takes on `color` after this many metres
     /// inside. 0 tints once per surface crossed.
     pub depth: Real,
@@ -80,6 +82,7 @@ impl Clone for Material {
             emission_strength: self.emission_strength,
             transmission: self.transmission,
             ior: self.ior,
+            slab_shadow: self.slab_shadow,
             depth: self.depth,
             clearcoat: self.clearcoat,
             sheen: self.sheen,
@@ -183,6 +186,7 @@ impl Material {
             emission_strength: rl(1.0),
             transmission: rl(0.0),
             ior: rl(1.45),
+            slab_shadow: false,
             depth: rl(0.0),
             clearcoat: rl(0.0),
             sheen: rl(0.0),
