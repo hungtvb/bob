@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-crystal`. Đã kiểm tra P1.5 trên Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-meridian-finish`. Đã kiểm tra P1.5 trên Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -74,6 +74,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 27/12/2026 | [Atelier](../tools/atlas/atelier.py) | Chỉnh mẫu Meridian sau P1.5. 182 nhóm, vỏ thấp hơn, đệm da, ánh sáng phản chiếu mềm. Giữ camera oblique cũ | Cảnh riêng, giữ renderer P1.5 và bài đo gốc. P1.6 vẫn là mốc tiếp theo |
 | 27/12/2026 | [P1.5](../tools/atlas/CRYSTAL.md) | Kiểm tra kính hai góc, sửa bóng kính phẳng. Bốn phép đo lệch dự đoán dưới 0,7 điểm phần trăm | Thêm kính tăng 21–36% thời gian preview. P1.6 thử giảm chi phí lấy mẫu |
 | 27/12/2026 | [P1.4](../tools/atlas/LIGHTING.md) | Đèn studio và HDRI qua 8 seed. Mặc định giữ nguyên ảnh và chênh thời gian dưới 2% ở preview | HDRI ×2 giảm 6,8% nhiễu kim loại, thêm 10,2% thời gian so với ×1. Studio ít nhiễu nhất. Tiếp theo P1.5 |
 | 27/12/2026 | [P1.3](../tools/atlas/SURFACE.md) | Vân phay, xước và da qua 7 góc ở hai khoảng cách. 32/32 Python và kiểm tra native đạt | Preview cảnh cũ trùng ảnh, hero 874 ms, macro 886 ms. Còn đo chi phí bật vân và RAM. Tiếp theo P1.4 |
