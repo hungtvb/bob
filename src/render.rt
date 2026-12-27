@@ -375,14 +375,16 @@ fn world_normal(item: &Placement, n: V3) -> V3 {
 }
 
 impl Instances {
-    fn build(at: &Vec<Placement>, parts: &Vec<&Mesh>, meshes: Vec<Bvh>) -> Instances {
+    fn build(sc: &Scene, parts: &Vec<&Mesh>, meshes: Vec<Bvh>) -> Instances {
+        let at = &sc.placements;
         let mut boxes = Vec::with_capacity(at.len());
         for item in at {
             if item.translated {
                 let root = meshes[item.group].nodes[0];
                 boxes.push((root.lo.add(item.at), root.hi.add(item.at)));
             } else {
-                boxes.push(parts[boxes.len()].bbox());
+                let i = boxes.len();
+                boxes.push(if sc.pending.is_empty() { parts[i].bbox() } else { sc.copy_bounds(i) });
             }
         }
         let (nodes, order) = Bvh::layout(boxes);
@@ -2248,7 +2250,7 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
     let h = if rs.height < 8 { 8 } else { rs.height };
     let t_start = clock();
     // A filtered render must keep the ordinary path.
-    let shared = !sc.placements.is_empty() && sc.placements.len() == parts.len() && rs.round <= rl(0.0);
+    let shared = !sc.placements.is_empty() && sc.placements.len() == parts.len().plus(sc.pending.len()) && rs.round <= rl(0.0);
     let originals = parts;
     let prototypes: Vec<&Mesh> = sc.prototypes.iter().collect();
     let parts = if shared { &prototypes } else { parts };
@@ -2343,7 +2345,7 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
     let t_geom = clock() - t_start - build_time;
     let bvh = Bvh::build(tris, attrs);
     let top = if shared && ntris > 0 {
-        let tree = Instances::build(&sc.placements, originals, meshes);
+        let tree = Instances::build(sc, originals, meshes);
         lo = tree.nodes[0].lo;
         hi = tree.nodes[0].hi;
         Some(tree)

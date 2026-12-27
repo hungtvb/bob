@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-batches`. Đã kiểm tra P2.2b trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-lazy`. Đã kiểm tra P2.2c trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -54,7 +54,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P2.1 | [Đạt thử nghiệm CPU](../bench/atlas/TRACE.md) | Truy vết HDRI | 120 cặp PNG khớp, kiểm tra 1 và 8 mẫu môi trường, 3 cảnh đối chứng |
 | P2.2 | [Đạt thử nghiệm CPU](../bench/atlas/SHARED.md) | BVH hai cấp, bật bằng `inst(...,shared=true)` | Một nhóm có chung góc xoay và scale, 40 cặp Grove và 80 cặp đối chứng |
 | P2.2b | [Đạt thử nghiệm CPU](../bench/atlas/BATCHES.md) | Nhiều nhóm và biến đổi riêng | 6 mẫu, scale lệch, đo RAM khi đọc cảnh, khớp 120 khung |
-| P2.2c | Đề xuất | Giảm RAM đầu vào | Trì hoãn nhân bản mesh đến khi cần sửa hay xuất, đo lại eval và kiểm tra tên part, GLB |
+| P2.2c | [Đạt thử nghiệm CLI Linux](../bench/atlas/LAZY.md) | Trì hoãn nhân bản mesh | Giảm RAM đọc cảnh, kiểm tra thứ tự part, JSON, GLB, STL, OBJ và 120 khung |
+| P2.2d | Đề xuất | Tái sử dụng BVH giữa các khung | Tách camera, biến đổi và thay đổi hình học. Kiểm tra vô hiệu hóa cache, ảnh và RAM khi render nhiều khung trong một lệnh |
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
 
@@ -79,6 +80,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 27/12/2026 | [P2.2c](../bench/atlas/LAZY.md) | 20 cặp mỗi cấu hình, cùng bật shared, đo RSS bằng tiến trình C | 1.056 lá giảm 84,32% RAM eval và 73,19% RAM preview. Xuất toàn cảnh vẫn cần dựng đủ mesh |
 | 27/12/2026 | [P2.2b](../bench/atlas/BATCHES.md) | 1.056 lá, 20 cặp, camera chạy riêng 120 khung trên 96 lá | Giảm 79,75% toàn lệnh và 74,31% RSS render. RSS khi chỉ eval tăng 1.160 KiB. Mặc định vẫn tắt |
 | 27/12/2026 | [P2.2](../bench/atlas/SHARED.md) | 120 cặp PNG khớp. GLB 1.024 lá giữ nguyên | Grove giảm 78,21–83,47% toàn lệnh và 76,09–84,05% RAM đỉnh. Trình đọc còn nhân bản mesh, tính năng tắt mặc định |
 | 27/12/2026 | [P2.1](../bench/atlas/TRACE.md) | 20 cặp mỗi cấu hình, sáu cấu hình | Truy vết HDRI giảm 4,24–8,49%, toàn lệnh giảm 0,72–1,83% ở các cảnh HDRI. Cảnh đối chứng tăng tối đa 3,02%. Tiếp theo đo instancing native |

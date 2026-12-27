@@ -832,6 +832,11 @@ pub struct Placement {
 
 #[derive(Drop)]
 pub struct Scene {
+    // Only the CLI opts into deferred geometry. While pending is nonempty,
+    // it is the complete part list and parts is empty.
+    pub defer_copies: bool,
+    pub pending: Vec<(String, usize, Mat)>,
+    pub sources: Vec<Mesh>,
     /// Render-only metadata in named part order. Any ordinary edit invalidates it.
     pub prototypes: Vec<Mesh>,
     pub placements: Vec<Placement>,
@@ -861,6 +866,9 @@ impl Scene {
         gm.color = vf(0.6, 0.6, 0.62);
         gm.roughness = rl(0.6);
         Scene {
+            defer_copies: false,
+            pending: Vec::new(),
+            sources: Vec::new(),
             prototypes: Vec::new(),
             placements: Vec::new(),
             parts: Vec::new(),
@@ -946,7 +954,38 @@ impl Scene {
     }
 
     #[inline(never)]
+    pub fn copy_at(&self, index: usize) -> Mesh {
+        let entry = self.pending.at(index);
+        self.sources[entry.1].transformed(&entry.2)
+    }
+
+    #[inline(never)]
+    pub fn copy_bounds(&self, index: usize) -> (V3, V3) {
+        let entry = self.pending.at(index);
+        let mut lo = V3::splat(rl(1e300));
+        let mut hi = V3::splat(rl(-1e300));
+        for p in &self.sources[entry.1].verts {
+            let v = entry.2.point(*p);
+            lo = lo.min(v);
+            hi = hi.max(v);
+        }
+        (lo, hi)
+    }
+
+    #[inline(never)]
+    pub fn expand(&mut self) {
+        if self.pending.is_empty() { return; }
+        let pending = std::mem::take(&mut self.pending);
+        for (name, source, transform) in pending {
+            let mesh = self.sources[source].transformed(&transform);
+            self.parts.push((name, mesh));
+        }
+        self.sources.clear();
+    }
+
+    #[inline(never)]
     fn set_part(&mut self, name: &str, m: Mesh) {
+        self.expand();
         self.prototypes.clear();
         self.placements.clear();
         self.used.retain(|u| !is(u, name));
@@ -965,6 +1004,7 @@ impl Scene {
 
     #[inline(never)]
     pub fn del_part(&mut self, name: &str) {
+        self.expand();
         let mut i = 0;
         while i < self.parts.len() {
             if is(&self.parts[i].0, name) {
@@ -1647,6 +1687,9 @@ impl Interp {
             Expr::Name(n) => {
                 if let Some(v) = self.lookup(n) {
                     if let Value::Mesh(_) = v {
+                        if self.scene.pending.iter().any(|p| is(&p.0, n)) {
+                            self.scene.expand();
+                        }
                         if self.scene.part(n).is_some() && self.scene.shown(n) {
                             self.scene.used.push(st(n));
                         }
@@ -1978,30 +2021,44 @@ impl Interp {
                     (Some(r), Some(s)) if s.iter().all(|s| s.x.min(s.y).min(s.z) > rl(1e-9)) && !(flat && n == 3 && (s.at(0).x != s.at(0).y || s.at(0).y != s.at(0).z)) => (r, s),
                     _ => return Err(st("inst: rot= and scale= need one value or one for each at= point, scales above 0 (for 3 copies write scale=[(sx, sy, sz)] or [(s, s, s), ...])")),
                 };
-                let start = self.scene.parts.len();
+                let start = self.scene.parts.len().plus(self.scene.pending.len());
                 let share = a.boolean(99, "shared", false) && start == self.scene.placements.len()
                     && n > 1 && p.mat.sk == 0 && p.mat.fx.y == rl(0.0)
                     && p.mat.fx.x <= rl(0.0) && p.mat.fx.z == rl(0.0)
                     && p.mat.alpha >= rl(1.0) && p.mat.transmission <= rl(0.0)
                     && p.mat.emissive.mul(p.mat.emission_strength).max_comp() == rl(0.0)
                     && p.faces.iter().any(|f| f.len() >= 3);
-                // Preserve preceding batches only if every new name is appended.
+                let base = a.word(99, "name", &a.word(99, "_n", "inst"));
+                // All generated names have a unique decimal suffix starting at zero.
+                // Thus two complete batches collide iff their first names match.
+                let first_name = cat!(base, "_0");
+                let defer = self.scene.defer_copies && share && self.scene.parts.is_empty()
+                    && !self.scene.pending.iter().any(|p| is(&p.0, &first_name));
+                if !defer { self.scene.expand(); }
                 let mut prototypes = std::mem::take(&mut self.scene.prototypes);
                 let mut placements = std::mem::take(&mut self.scene.placements);
-                let base = a.word(99, "name", &a.word(99, "_n", "inst"));
-                let mut i = 0;
+                let smooth = if p.smooth == rl(0.0) { self.scene.default_smooth } else { p.smooth };
+                let source = self.scene.sources.len();
+                let mut i = 0usize;
                 while i < n {
-                    let mut c = p.transformed(&Mat::translate(*at.at(i)).mul(&Mat::euler_deg(*rot.at(i))).mul(&Mat::scale(*sc.at(i))));
-                    if c.smooth == rl(0.0) {
-                        c.smooth = self.scene.default_smooth;
+                    let transform = Mat::translate(at[i]).mul(&Mat::euler_deg(rot[i])).mul(&Mat::scale(sc[i]));
+                    let name = cat!(base, '_', i);
+                    if defer {
+                        self.scene.pending.push((name, source, transform));
+                    } else {
+                        let mut c = p.transformed(&transform);
+                        c.smooth = smooth;
+                        self.scene.set_part(&name, c);
                     }
-                    self.scene.set_part(&cat!(base, '_', i), c);
                     i += 1;
                 }
-                if share && self.scene.parts.len() == start.plus(n) {
-                    // Smooth normals depend on the crease angle after scaling.
-                    // Bake each distinct smooth scale before shading the prototype.
-                    let smooth = self.scene.parts[start].1.smooth;
+                if defer {
+                    let mut original = p.clone();
+                    original.smooth = smooth;
+                    self.scene.sources.push(original);
+                    self.scene.last = st(&self.scene.pending[start.plus(n).minus(1)].0);
+                }
+                if share && (defer || self.scene.parts.len() == start.plus(n)) {
                     let first = prototypes.len();
                     let mut scales: Vec<V3> = Vec::new();
                     let mut j = 0usize;
@@ -2015,6 +2072,7 @@ impl Interp {
                         if k == scales.len() {
                             // Bound the cost of scenes with many unique smooth scales.
                             if k >= 64 {
+                                self.scene.expand();
                                 return Ok(Value::Num(rl(n.f64())));
                             }
                             scales.push(baked);

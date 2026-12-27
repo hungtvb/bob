@@ -315,7 +315,9 @@ fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize)
     if let Some(m) = &o.input_mesh {
         it.bind_input_mesh(m);
     }
+    it.scene.defer_copies = true;
     it.run(src)?;
+    if it.scene.render.round > rl(0.0) { it.scene.expand(); }
     let r = &mut it.scene.render;
     if o.spp > 0 {
         r.spp = o.spp;
@@ -527,31 +529,39 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
     if n < 1 || n > 10000 || fps < 1 || fps > 1000 {
         return Err(st("frames must be 1 to 10000 and fps 1 to 1000"));
     }
-    // Which parts to export.
-    let mut chosen: Vec<(String, Mesh)> = Vec::new();
-    if o.scene {
-        for (n, m) in &sc.parts {
-            chosen.push((st(n), m.clone()));
-        }
-    } else if !sc.last.is_empty() {
-        if let Some(m) = sc.part(&sc.last) {
-            chosen.push((st(&sc.last), m.clone()));
-        }
-    }
+    // Borrow concrete parts; materialize deferred meshes only for requested files.
     let mut written: Vec<String> = Vec::new();
-    for path in &o.outs {
-        let refs: Vec<(&str, &Mesh)> = chosen.iter().map(|(n, m)| (n.as_str(), m)).collect();
-        let data = if is_stl(path) {
-            export::stl(&refs.iter().map(|p| p.1).collect())
-        } else if is_obj(path) {
-            export::obj(&refs)
-        } else if ends_with_ci(path, ".glb") {
-            export::glb(&refs, Some(sc))
-        } else {
-            return Err(cat!("unsupported output format: ", path));
-        };
-        write_file(path, &data)?;
-        written.push(st(path));
+    if !o.outs.is_empty() {
+        let mut copies = Vec::new();
+        let mut refs: Vec<(&str, &Mesh)> = Vec::new();
+        if !sc.pending.is_empty() {
+            let first = if o.scene { 0usize } else { sc.pending.len().minus(1) };
+            let mut i = first;
+            while i < sc.pending.len() {
+                copies.push(sc.copy_at(i));
+                i += 1;
+            }
+            for (k, m) in copies.iter().enumerate() {
+                refs.push((sc.pending[first.plus(k)].0.as_str(), m));
+            }
+        } else if o.scene {
+            for (name, m) in &sc.parts { refs.push((name.as_str(), m)); }
+        } else if !sc.last.is_empty() {
+            if let Some(m) = sc.part(&sc.last) { refs.push((sc.last.as_str(), m)); }
+        }
+        for path in &o.outs {
+            let data = if is_stl(path) {
+                export::stl(&refs.iter().map(|p| p.1).collect())
+            } else if is_obj(path) {
+                export::obj(&refs)
+            } else if ends_with_ci(path, ".glb") {
+                export::glb(&refs, Some(sc))
+            } else {
+                return Err(cat!("unsupported output format: ", path));
+            };
+            write_file(path, &data)?;
+            written.push(st(path));
+        }
     }
     let mut render_stats = String::new();
     let mut k = 0;
@@ -559,17 +569,25 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
         render_stats = render_frame(&mut it, &src, o, k, n, fps, &mut written)?;
         k += 1;
     }
+    if o.quiet { return Ok(()); }
+    // Proximity warnings inspect full meshes only for up to eight parts.
+    if it.scene.pending.len() <= 8 { it.scene.expand(); }
     let found = std::mem::take(&mut it.scene.warn);
     let sc = &it.scene;
     let total = (rl(t0.elapsed().as_secs_f64()) * 1000.0).0;
-    if o.quiet {
-        return Ok(());
-    }
     let warns = warnings(sc, found);
     let mut pj = String::new();
     let mut pt = String::new();
     for (n, m) in &sc.parts {
         let (j, t) = part_json(n, m, o.full);
+        put!(pj, Sep);
+        put!(pj, j);
+        put!(pt, &t);
+        put!(pt, '\n');
+    }
+    // Stream detailed reports so peak mesh storage is one copy.
+    for (i, entry) in sc.pending.iter().enumerate() {
+        let (j, t) = part_json(&entry.0, &sc.copy_at(i), o.full);
         put!(pj, Sep);
         put!(pj, j);
         put!(pt, &t);
@@ -594,7 +612,7 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
         for w in &warns {
             complain_as("warning: ", w);
         }
-        say(&cat!("OK [", Fixed(rl(total), 2), "ms] parts=", sc.parts.len(), '\n', pt));
+        say(&cat!("OK [", Fixed(rl(total), 2), "ms] parts=", sc.parts.len().plus(sc.pending.len()), '\n', pt));
         for l in &sc.log {
             say(&cat!(l, '\n'));
         }
