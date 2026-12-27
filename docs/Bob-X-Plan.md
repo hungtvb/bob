@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-trace`. Đã kiểm tra P2.1 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-instances`. Đã kiểm tra P2.2 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -52,7 +52,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P1.6 | [Đạt thử nghiệm Linux](../tools/atlas/SAMPLING.md) | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
 | P2.0 | [Đạt thử nghiệm CPU](../bench/atlas/CORE.md) | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
 | P2.1 | [Đạt thử nghiệm CPU](../bench/atlas/TRACE.md) | Truy vết HDRI | 120 cặp PNG khớp, kiểm tra 1 và 8 mẫu môi trường, 3 cảnh đối chứng |
-| P2.2 | Đề xuất | Dùng chung mesh và BVH hai cấp trong renderer | Đo Grove 1.024 và 4.096 lá, kiểm tra scale lệch, bóng và RAM trước khi đổi mặc định |
+| P2.2 | [Đạt thử nghiệm CPU](../bench/atlas/SHARED.md) | BVH hai cấp, bật bằng `inst(...,shared=true)` | Một nhóm có chung góc xoay và scale, 40 cặp Grove và 80 cặp đối chứng |
+| P2.2b | Đề xuất | Nhiều nhóm và biến đổi riêng | Dùng nhiều mẫu lá, kiểm tra pháp tuyến khi scale lệch, đo bộ nhớ của trình đọc và thử 120 khung |
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
 
@@ -62,7 +63,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Từ P1.2,
 
 | Mốc | Kết quả và bằng chứng | Giới hạn còn mở |
 |---|---|---|
-| P0.1 | [Mốc đo CPU và GLB dùng chung mesh](../bench/atlas/README.md) | Chưa có BVH hai cấp trong renderer |
+| P0.1 | [Mốc đo CPU và GLB dùng chung mesh](../bench/atlas/README.md) | BVH hai cấp trong renderer được thử riêng ở P2.2 |
 | P0.2 | [Máy ảnh Atlas 35](../tools/atlas/STUDIO.md) | Đối chiếu sản phẩm mẫu |
 | P0.3–P0.5 | [Mai vàng](../tools/atlas/MAI.md), [vật liệu](../tools/atlas/botanical.py) | GLB chưa thể hiện đầy đủ shader của Bob |
 | P0.6–P0.8 | [Atlas GT và API Hypercar](../tools/atlas/MODELING.md) | API giới hạn trong họ Atlas GT, chế độ Fast giảm số mẫu |
@@ -77,6 +78,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 27/12/2026 | [P2.2](../bench/atlas/SHARED.md) | 120 cặp PNG khớp. GLB 1.024 lá giữ nguyên | Grove giảm 78,21–83,47% toàn lệnh và 76,09–84,05% RAM đỉnh. Trình đọc còn nhân bản mesh, tính năng tắt mặc định |
 | 27/12/2026 | [P2.1](../bench/atlas/TRACE.md) | 20 cặp mỗi cấu hình, sáu cấu hình | Truy vết HDRI giảm 4,24–8,49%, toàn lệnh giảm 0,72–1,83% ở các cảnh HDRI. Cảnh đối chứng tăng tối đa 3,02%. Tiếp theo đo instancing native |
 | 27/12/2026 | [P2.0](../bench/atlas/CORE.md) | 80 cặp preview và một ảnh Atelier 864 × 864 khớp từng byte. Đã đo CPU, RSS và dựng cây trên 4 cảnh | Toàn lệnh Grove giảm 6,6%. Ba cảnh khác thay đổi dưới 1,3%. GPU chưa có thiết bị. Đề xuất đo riêng truy vết và chi phí CLI ở bước sau |
 | 27/12/2026 | [P1.6](../tools/atlas/SAMPLING.md) | Atelier 288 × 288, 6 seed, thời gian trung vị giảm 20,7% khi bật lấy mẫu thích ứng. Lọc 50% cho MAE thấp nhất trong ba mức | Giữ mặc định. Cần kiểm tra thêm cảnh, chuyển động và RAM ở P2.0 |

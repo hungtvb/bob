@@ -824,6 +824,9 @@ pub struct RenderSettings {
 
 #[derive(Drop)]
 pub struct Scene {
+    /// Optional single translation batch in parts order. Keep named meshes
+    /// intact for inspection, editing and export. Invalidate on any write.
+    pub shared_at: Vec<V3>,
     pub parts: Vec<(String, Mesh)>,
     pub last: String,
     pub lights: Vec<Light>,
@@ -850,6 +853,7 @@ impl Scene {
         gm.color = vf(0.6, 0.6, 0.62);
         gm.roughness = rl(0.6);
         Scene {
+            shared_at: Vec::new(),
             parts: Vec::new(),
             used: Vec::new(),
             images: Vec::new(),
@@ -934,6 +938,7 @@ impl Scene {
 
     #[inline(never)]
     fn set_part(&mut self, name: &str, m: Mesh) {
+        self.shared_at.clear();
         self.used.retain(|u| !is(u, name));
         let mut i = 0;
         while i < self.parts.len() {
@@ -953,6 +958,7 @@ impl Scene {
         let mut i = 0;
         while i < self.parts.len() {
             if is(&self.parts[i].0, name) {
+                self.shared_at.clear();
                 self.parts.remove(i);
                 return;
             }
@@ -1961,6 +1967,11 @@ impl Interp {
                     (Some(r), Some(s)) if s.iter().all(|s| s.x.min(s.y).min(s.z) > rl(1e-9)) && !(flat && n == 3 && (s.at(0).x != s.at(0).y || s.at(0).y != s.at(0).z)) => (r, s),
                     _ => return Err(st("inst: rot= and scale= need one value or one for each at= point, scales above 0 (for 3 copies write scale=[(sx, sy, sz)] or [(s, s, s), ...])")),
                 };
+                let same = |v: &Vec<V3>| v.iter().all(|q| q.x == v[0].x && q.y == v[0].y && q.z == v[0].z);
+                let share = a.boolean(99, "shared", false) && self.scene.parts.is_empty() && n > 1
+                    && same(&rot) && same(&sc) && p.mat.sk == 0 && p.mat.fx.y == rl(0.0)
+                    && p.mat.alpha >= rl(1.0) && p.mat.transmission <= rl(0.0)
+                    && p.mat.emissive.mul(p.mat.emission_strength).max_comp() == rl(0.0);
                 let base = a.word(99, "name", &a.word(99, "_n", "inst"));
                 let mut i = 0;
                 while i < n {
@@ -1970,6 +1981,9 @@ impl Interp {
                     }
                     self.scene.set_part(&cat!(base, '_', i), c);
                     i += 1;
+                }
+                if share {
+                    self.scene.shared_at = at;
                 }
                 Ok(Value::Num(rl(n.f64())))
             }
@@ -3380,7 +3394,7 @@ Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
- inst(part,at=[...],rot=,scale=,name=): copies as parts name_0, name_1, ... (name defaults to the part's)
+ inst(part,at=[...],rot=,scale=,name=,shared=false): copies as parts name_0, name_1, ... (name defaults to the part's)
  shell(t,open_top=true) solidify(t) offset(t) subsurf(levels) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)
 Look: mat("preset") or mat(color=(r,g,b), metallic=, roughness=, transmission=, emissive=(r,g,b), emission=), more in materials
  presets: steel brushed_steel chrome aluminum gold brass copper glass water plastic rubber ceramic wood walnut marble concrete fabric neon
