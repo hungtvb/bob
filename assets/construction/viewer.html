@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><title>Construction · GLB review</title>
+  <style>
+    body {
+      margin: 0;
+      background: #e4ebf0;
+      font: 15px system-ui;
+      color: #192a39;
+    }
+    canvas {
+      display: block;
+    }
+    section {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      padding: 10px;
+      background: white;
+      border-radius: 10px;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 6px;
+      background: white;
+      border: 1px solid #bac8cc;
+      border-radius: 6px;
+    }
+  </style>
+  <section>
+    <select id="model"></select>
+    <select id="clip"></select>
+    <button id="toggle">▶ / Ⅱ</button> <button id="reset">↺</button>
+  </section>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as T from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    const renderer = new T.WebGLRenderer({
+      antialias: true,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.03;
+    const scene = new T.Scene(),
+      camera = new T.OrthographicCamera(-6, 6, 4, -4, 0.1, 120);
+    scene.background = new T.Color(0xe5eef4);
+    scene.environment = new T.PMREMGenerator(renderer).fromScene(
+      new RoomEnvironment(),
+      0.04,
+    ).texture;
+    scene.environmentIntensity = 0.48;
+    const light = new T.DirectionalLight(0xfff1d5, 2.8);
+    light.position.set(6, 12, 7);
+    light.castShadow = true;
+    light.shadow.mapSize.set(2048, 2048);
+    Object.assign(light.shadow.camera, {
+      left: -10,
+      right: 10,
+      top: 10,
+      bottom: -10,
+      near: 0.1,
+      far: 40,
+    });
+    light.shadow.bias = -0.00015;
+    light.shadow.normalBias = 0.009;
+    const edge = new T.DirectionalLight(0xd0eaff, 1.8);
+    edge.position.set(-4, 4, -5);
+    scene.add(light, edge, new T.HemisphereLight(0xe3f4ff, 0xffeed8, 0.94));
+    const ground = new T.Mesh(
+      new T.PlaneGeometry(160, 160),
+      new T.ShadowMaterial({ opacity: 0.24, color: 0x213344 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    let item,
+      mix,
+      clips,
+      cargo,
+      play = false;
+    const controls = new OrbitControls(camera, renderer.domElement);
+    const names = [
+      "excavator",
+      "roller",
+      "forest-tall",
+      "forest-layered",
+      "forest-slender",
+      "forest-shrub",
+      "dump-truck",
+      "grout-drill",
+    ];
+    const batch = location.search.includes("batch");
+    if (batch) document.querySelector("section").style.display = "none";
+    for (let n of names) model.add(new Option(n, n));
+    function frame(dir) {
+      const box = new T.Box3(),
+        v = new T.Vector3(),
+        target = new T.Vector3();
+      item.updateMatrixWorld(true);
+      camera.position
+        .set(...dir)
+        .normalize()
+        .multiplyScalar(40);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      item.traverse((m) => {
+        if (!m.isMesh) return;
+        let p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++)
+          box.expandByPoint(
+            v
+              .fromBufferAttribute(p, i)
+              .applyMatrix4(m.matrixWorld)
+              .applyMatrix4(camera.matrixWorldInverse),
+          );
+      });
+      const dims = box.getSize(v),
+        ar = innerWidth / innerHeight,
+        h = Math.max(dims.y, dims.x / ar) * 0.6;
+      box.getCenter(target).applyMatrix4(camera.matrixWorld);
+      camera.position
+        .set(...dir)
+        .normalize()
+        .multiplyScalar(40)
+        .add(target);
+      Object.assign(camera, {
+        left: -h * ar,
+        right: h * ar,
+        top: h,
+        bottom: -h,
+        zoom: 1,
+      });
+      camera.updateProjectionMatrix();
+      controls.target.copy(target);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    window.show = async (name) => {
+      if (item) scene.remove(item);
+      let g = await new GLTFLoader().loadAsync("glb/" + name + ".glb");
+      item = g.scene;
+      scene.add(item);
+      cargo = null;
+      if (name === "dump-truck") {
+        let rocks = await new GLTFLoader().loadAsync("loads/stone-load.glb");
+        cargo = rocks.scene;
+        item.add(cargo);
+        g.animations
+          .find((a) => a.name === "Tip_Return")
+          .tracks.push(...rocks.animations[0].tracks);
+      }
+      item.traverse((m) => {
+        if (m.isMesh) {
+          m.castShadow = true;
+          m.receiveShadow = true;
+        }
+      });
+      mix = new T.AnimationMixer(item);
+      clips = g.animations;
+      clip.replaceChildren(new Option("Tư thế gốc", "-1"));
+      clips.forEach((a, i) => clip.add(new Option(a.name, i)));
+      if (cargo) cargo.visible = false;
+      frame([0.68, 0.45, name === "excavator" ? -1 : 1]);
+      return item.name;
+    };
+    window.view = frame;
+    model.onchange = () => show(model.value);
+    clip.onchange = () => {
+      mix.stopAllAction();
+      let a = clips[+clip.value];
+      if (cargo) cargo.visible = a?.name === "Tip_Return";
+      if (a) {
+        mix.clipAction(a).play();
+        play = true;
+      }
+      camera.zoom = cargo?.visible
+        ? 0.65
+        : a?.name === "Dig_Lift_Dump"
+          ? 0.73
+          : 1;
+      camera.updateProjectionMatrix();
+    };
+    window.pose = (idx, t, dir) => {
+      clip.value = idx;
+      clip.onchange();
+      mix.setTime(t);
+      frame(dir);
+    };
+    toggle.onclick = () => {
+      if (clip.value === "-1" && clips.length) {
+        clip.value = 0;
+        clip.onchange();
+      } else play = !play;
+    };
+    reset.onclick = () => {
+      clip.value = -1;
+      clip.onchange();
+      frame([0.68, 0.45, model.value === "excavator" ? -1 : 1]);
+    };
+    if (!batch) {
+      await show(names[0]);
+      let clock = new T.Clock();
+      renderer.setAnimationLoop(() => {
+        let dt = clock.getDelta();
+        if (play) mix.update(dt);
+        renderer.render(scene, camera);
+      });
+    }
+  </script>
+</html>

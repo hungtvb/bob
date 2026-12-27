@@ -1,0 +1,352 @@
+{
+  "dump-truck": {
+    "bytes": 916740,
+    "triangles": 24948,
+    "meshes": 39,
+    "materials": 4,
+    "boundsXYZ": [
+      7.7315,
+      3.215,
+      2.81
+    ],
+    "ground": 0,
+    "clips": {
+      "Tip_Return": 6,
+      "Roll_4m": 2
+    },
+    "pairs": [
+      [
+        "CAB",
+        "DUMP_BED"
+      ],
+      [
+        "CAB",
+        "HYDRAULIC_CYLINDER"
+      ],
+      [
+        "HYDRAULIC_CYLINDER",
+        "DUMP_BED"
+      ],
+      [
+        "REAR_GATE",
+        "CHASSIS"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_FL"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_FL"
+      ],
+      [
+        "CAB",
+        "WHEEL_FL"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_FR"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_FR"
+      ],
+      [
+        "CAB",
+        "WHEEL_FR"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_ML"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_ML"
+      ],
+      [
+        "CAB",
+        "WHEEL_ML"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_MR"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_MR"
+      ],
+      [
+        "CAB",
+        "WHEEL_MR"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_RL"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_RL"
+      ],
+      [
+        "CAB",
+        "WHEEL_RL"
+      ],
+      [
+        "DUMP_BED",
+        "WHEEL_RR"
+      ],
+      [
+        "REAR_GATE",
+        "WHEEL_RR"
+      ],
+      [
+        "CAB",
+        "WHEEL_RR"
+      ]
+    ],
+    "issues": 0,
+    "root": "TRUCK_ROOT",
+    "aimErrorMeters": 0.00038,
+    "minMovingPartY": 1.19362,
+    "intersections": []
+  },
+  "excavator": {
+    "bytes": 787092,
+    "triangles": 17108,
+    "meshes": 53,
+    "materials": 4,
+    "boundsXYZ": [
+      9.02943,
+      4.34949,
+      3.007
+    ],
+    "ground": 0,
+    "clips": {
+      "Dig_Lift_Dump": 6
+    },
+    "pairs": [
+      [
+        "TRACK_BASE",
+        "UPPER_BODY"
+      ],
+      [
+        "TRACK_BASE",
+        "BOOM"
+      ],
+      [
+        "TRACK_BASE",
+        "BUCKET"
+      ],
+      [
+        "UPPER_BODY_CABIN",
+        "BOOM"
+      ],
+      [
+        "UPPER_BODY_CABIN",
+        "LIFT_L_CYLINDER"
+      ],
+      [
+        "UPPER_BODY_CABIN",
+        "LIFT_L_ROD"
+      ],
+      [
+        "BOOM",
+        "CURL_R_ROD"
+      ],
+      [
+        "STICK",
+        "LIFT_L_CYLINDER"
+      ],
+      [
+        "TRACK_BASE",
+        "STICK"
+      ],
+      [
+        "BOOM",
+        "BUCKET"
+      ],
+      [
+        "BOOM",
+        "CURL_L_CYLINDER"
+      ],
+      [
+        "BOOM",
+        "CURL_R_CYLINDER"
+      ],
+      [
+        "STICK",
+        "UPPER_BODY"
+      ]
+    ],
+    "issues": 0,
+    "root": "EXCAVATOR_ROOT",
+    "aimErrorMeters": 0.0002,
+    "minMovingPartY": 0.00229,
+    "intersections": []
+  },
+  "forest-layered": {
+    "bytes": 177868,
+    "triangles": 2676,
+    "meshes": 1,
+    "materials": 1,
+    "boundsXYZ": [
+      5.35634,
+      5.25,
+      4.99324
+    ],
+    "ground": 0,
+    "clips": {},
+    "pairs": [],
+    "issues": 0,
+    "root": "FOREST_LAYERED",
+    "intersections": []
+  },
+  "forest-shrub": {
+    "bytes": 116156,
+    "triangles": 1776,
+    "meshes": 1,
+    "materials": 1,
+    "boundsXYZ": [
+      2.10812,
+      1.16,
+      2.26548
+    ],
+    "ground": 0,
+    "clips": {},
+    "pairs": [],
+    "issues": 0,
+    "root": "FOREST_SHRUB",
+    "intersections": []
+  },
+  "forest-slender": {
+    "bytes": 148900,
+    "triangles": 2244,
+    "meshes": 1,
+    "materials": 1,
+    "boundsXYZ": [
+      2.82522,
+      6.75,
+      2.97377
+    ],
+    "ground": 0,
+    "clips": {},
+    "pairs": [],
+    "issues": 0,
+    "root": "FOREST_SLENDER",
+    "intersections": []
+  },
+  "forest-tall": {
+    "bytes": 157316,
+    "triangles": 2376,
+    "meshes": 1,
+    "materials": 1,
+    "boundsXYZ": [
+      7.55496,
+      7.6,
+      7.34266
+    ],
+    "ground": 0,
+    "clips": {},
+    "pairs": [],
+    "issues": 0,
+    "root": "FOREST_TALL",
+    "intersections": []
+  },
+  "grout-drill": {
+    "bytes": 549892,
+    "triangles": 13296,
+    "meshes": 24,
+    "materials": 3,
+    "boundsXYZ": [
+      4.262,
+      7.196,
+      2.534
+    ],
+    "ground": 0,
+    "clips": {
+      "Drill_Feed": 6
+    },
+    "pairs": [
+      [
+        "DRILL_ROD",
+        "BASE"
+      ],
+      [
+        "DRILL_ROD",
+        "DRILL_MAST"
+      ],
+      [
+        "DRILL_HEAD",
+        "BASE"
+      ],
+      [
+        "DRILL_HEAD",
+        "DRILL_MAST"
+      ],
+      [
+        "LIFT_CARRIAGE",
+        "GROUT_PUMP"
+      ],
+      [
+        "LIFT_CARRIAGE",
+        "BASE"
+      ]
+    ],
+    "issues": 0,
+    "root": "DRILL_ROOT",
+    "minMovingPartY": 0.007,
+    "intersections": []
+  },
+  "roller": {
+    "bytes": 476624,
+    "triangles": 12652,
+    "meshes": 20,
+    "materials": 4,
+    "boundsXYZ": [
+      5.0224,
+      2.9975,
+      2.463
+    ],
+    "ground": 0,
+    "clips": {
+      "Roll_4m": 2,
+      "Steer": 4
+    },
+    "pairs": [
+      [
+        "FRONT_FRAME",
+        "REAR_FRAME"
+      ],
+      [
+        "FRONT_DRUM",
+        "REAR_FRAME"
+      ],
+      [
+        "FRONT_FRAME",
+        "REAR_FRAME_CABIN"
+      ],
+      [
+        "FRONT_DRUM",
+        "REAR_FRAME_CABIN"
+      ],
+      [
+        "REAR_WHEEL_L",
+        "FRONT_FRAME"
+      ],
+      [
+        "REAR_WHEEL_R",
+        "FRONT_FRAME"
+      ]
+    ],
+    "issues": 0,
+    "root": "ROLLER_ROOT",
+    "intersections": []
+  },
+  "stone-load": {
+    "bytes": 224836,
+    "triangles": 144,
+    "issues": 0,
+    "stones": 35,
+    "clip": "Unload_6s"
+  }
+}
