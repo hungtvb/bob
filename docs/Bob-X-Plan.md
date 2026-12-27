@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `feat/atlas-adaptive-sampling`. Đã kiểm tra P1.6 trên Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-render-core`. Đã kiểm tra P2.0 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -50,13 +50,13 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P1.4 | [Đạt thử nghiệm Linux](../tools/atlas/LIGHTING.md) | Ánh sáng | So sánh HDRI và đèn studio, đo nhiễu trong vùng tối và vùng phản chiếu với cùng số mẫu |
 | P1.5 | [Đạt thử nghiệm Linux](../tools/atlas/CRYSTAL.md) | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
 | P1.6 | [Đạt thử nghiệm Linux](../tools/atlas/SAMPLING.md) | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
-| P2.0 | Tiếp theo | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
+| P2.0 | [Đạt thử nghiệm CPU](../bench/atlas/CORE.md) | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
 
 ## Kết quả đã có trên nhánh phát triển
 
-Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi renderer vẫn dùng bản dựng sẵn. Mốc hoàn thành thử nghiệm không đồng nghĩa với hoàn thành tính năng native.
+Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Từ P1.2, các phép đo renderer dùng bản tự biên dịch. Mốc hoàn thành thử nghiệm không đồng nghĩa với hoàn thành tính năng native.
 
 | Mốc | Kết quả và bằng chứng | Giới hạn còn mở |
 |---|---|---|
@@ -74,6 +74,7 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Lõi rende
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+| 27/12/2026 | [P2.0](../bench/atlas/CORE.md) | 80 cặp preview và một ảnh Atelier 864 × 864 khớp từng byte. Đã đo CPU, RSS và dựng cây trên 4 cảnh | Toàn lệnh Grove giảm 6,6%. Ba cảnh khác thay đổi dưới 1,3%. GPU chưa có thiết bị. Đề xuất đo riêng truy vết và chi phí CLI ở bước sau |
 | 27/12/2026 | [P1.6](../tools/atlas/SAMPLING.md) | Atelier 288 × 288, 6 seed, thời gian trung vị giảm 20,7% khi bật lấy mẫu thích ứng. Lọc 50% cho MAE thấp nhất trong ba mức | Giữ mặc định. Cần kiểm tra thêm cảnh, chuyển động và RAM ở P2.0 |
 | 27/12/2026 | [Atelier](../tools/atlas/atelier.py) | Chỉnh mẫu Meridian sau P1.5. 182 nhóm, vỏ thấp hơn, đệm da, ánh sáng phản chiếu mềm. Giữ camera oblique cũ | Cảnh riêng, giữ renderer P1.5 và bài đo gốc. P1.6 vẫn là mốc tiếp theo |
 | 27/12/2026 | [P1.5](../tools/atlas/CRYSTAL.md) | Kiểm tra kính hai góc, sửa bóng kính phẳng. Bốn phép đo lệch dự đoán dưới 0,7 điểm phần trăm | Thêm kính tăng 21–36% thời gian preview. P1.6 thử giảm chi phí lấy mẫu |

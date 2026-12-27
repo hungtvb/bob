@@ -96,7 +96,7 @@ impl Bvh {
             let mut chi = V3::splat(rl(-1e300));
             let mut k = s;
             while k < e {
-                let bx = (*boxes.at((*idx.at(k))));
+                let bx = (*boxes.at(k));
                 lo = lo.min(bx.0);
                 hi = hi.max(bx.1);
                 let c = bx.0.add(bx.1).mul(rl(0.5));
@@ -128,7 +128,7 @@ impl Bvh {
                     let scale = (B as f64) / (ch - cl);
                     let mut k = s;
                     while k < e {
-                        let bx = (*boxes.at((*idx.at(k))));
+                        let bx = (*boxes.at(k));
                         let c = bx.0.add(bx.1).mul(rl(0.5));
                         let mut b = (((c.axis(axis) - cl) * scale).to_usize());
                         if b >= B {
@@ -206,7 +206,7 @@ impl Bvh {
             let mut a = s;
             let mut b = e;
             while a < b {
-                let bx = (*boxes.at((*idx.at(a))));
+                let bx = (*boxes.at(a));
                 let c = bx.0.add(bx.1).mul(rl(0.5));
                 let mut bin = (((c.axis(best_axis) - cl) * scale).to_usize());
                 if bin >= B {
@@ -216,6 +216,8 @@ impl Bvh {
                     a += 1;
                 } else {
                     b -= 1;
+                    // Keep child ranges contiguous for all later bin scans.
+                    boxes.swap(a, b);
                     idx.swap(a, b);
                 }
             }
@@ -230,20 +232,26 @@ impl Bvh {
         // Free the build temporaries before reordering the triangles in place.
         boxes = Vec::new();
         stack = Vec::new();
-        let mut q = vec![0usize; n];
-        let mut k = 0;
-        while k < n {
-            (*q.at_mut((*idx.at(k)))) = k;
-            k += 1;
-        }
-        idx = Vec::new();
+        // idx[dst] is the old source slot. Follow each cycle once, marking
+        // completed slots as fixed points instead of allocating an inverse.
         let mut i = 0;
         while i < n {
-            while (*q.at(i)) != i {
-                let j = (*q.at(i));
-                tris.swap(i, j);
-                attrs.swap(i, j);
-                q.swap(i, j);
+            if (*idx.at(i)) != i {
+                let tri = (*tris.at(i));
+                let attr = (*attrs.at(i));
+                let mut dst = i;
+                loop {
+                    let src = (*idx.at(dst));
+                    (*idx.at_mut(dst)) = dst;
+                    if src == i {
+                        (*tris.at_mut(dst)) = tri;
+                        (*attrs.at_mut(dst)) = attr;
+                        break;
+                    }
+                    (*tris.at_mut(dst)) = (*tris.at(src));
+                    (*attrs.at_mut(dst)) = (*attrs.at(src));
+                    dst = src;
+                }
             }
             i += 1;
         }
@@ -2190,6 +2198,7 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
         hi = V3::splat(rl(1.0));
     }
     let ntris = tris.len();
+    let t_geom = clock() - t_start;
     let bvh = Bvh::build(tris, attrs);
     let t_bvh = clock() - t_start;
     let ground = if rs.ground {
@@ -2319,7 +2328,7 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
             k += 1;
         }
     }
-    let stats = cat!("render ", w, 'x', h, " spp=", spp, " bounces=", rs.bounces, " tris=", ntris, " lights=", nlights, " threads=", threads, " bvh=", Fixed(t_bvh, 1), "ms trace=", Fixed(t_trace - t_bvh, 1), "ms denoise=", Fixed(t_dn - t_trace, 1), "ms");
+    let stats = cat!("render ", w, 'x', h, " spp=", spp, " bounces=", rs.bounces, " tris=", ntris, " lights=", nlights, " threads=", threads, " bvh=", Fixed(t_bvh, 1), "ms trace=", Fixed(t_trace - t_bvh, 1), "ms denoise=", Fixed(t_dn - t_trace, 1), "ms geom=", Fixed(t_geom, 1), "ms tree=", Fixed(t_bvh - t_geom, 1), "ms");
     let stats = if rs.adaptive > rl(0.0) {
         cat!(stats, " mean_spp=", Fixed(samples / w.times(h).f64(), 3))
     } else { stats };

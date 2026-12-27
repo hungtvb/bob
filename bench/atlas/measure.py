@@ -11,11 +11,11 @@ import tempfile
 import time
 
 
-def measure(command, target):
+def measure(command, target, cwd=None):
     target.unlink(missing_ok=True)
     with tempfile.TemporaryFile() as log:
         start = time.perf_counter_ns()
-        process = subprocess.Popen(command, stdout=log, stderr=log)
+        process = subprocess.Popen(command, stdout=log, stderr=log, cwd=cwd)
         _, status, usage = os.wait4(process.pid, 0)
         elapsed = (time.perf_counter_ns() - start) / 1e6
         process.returncode = os.waitstatus_to_exitcode(status)
@@ -28,11 +28,12 @@ def measure(command, target):
         for chunk in iter(lambda: artifact.read(65536), b""):
             digest.update(chunk)
     result = dict(wall_ms=round(elapsed, 3), rss_kib=usage.ru_maxrss,
+                  cpu_ms=round(1000*(usage.ru_utime+usage.ru_stime),3),
                   size=target.stat().st_size, sha256=digest.hexdigest())
     for line in lines:
         if line.startswith('render '):
             result.update({k: float(v) for k, v in re.findall(
-                r'(spp|threads|tris|bvh|trace|denoise)=([.\d]+)', line)})
+                r'\b(spp|threads|tris|bvh|trace|denoise|geom|tree|mean_spp)=([.\d]+)', line)})
             result['resolution'] = line.split()[1]
     return result
 
