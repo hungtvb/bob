@@ -822,11 +822,19 @@ pub struct RenderSettings {
     pub fps: Real,
 }
 
+#[derive(Clone, Copy)]
+pub struct Placement {
+    pub group: usize,
+    pub at: V3,
+    pub inverse: Mat,
+    pub translated: bool,
+}
+
 #[derive(Drop)]
 pub struct Scene {
-    /// Optional single translation batch in parts order. Keep named meshes
-    /// intact for inspection, editing and export. Invalidate on any write.
-    pub shared_at: Vec<V3>,
+    /// Render-only metadata in named part order. Any ordinary edit invalidates it.
+    pub prototypes: Vec<Mesh>,
+    pub placements: Vec<Placement>,
     pub parts: Vec<(String, Mesh)>,
     pub last: String,
     pub lights: Vec<Light>,
@@ -853,7 +861,8 @@ impl Scene {
         gm.color = vf(0.6, 0.6, 0.62);
         gm.roughness = rl(0.6);
         Scene {
-            shared_at: Vec::new(),
+            prototypes: Vec::new(),
+            placements: Vec::new(),
             parts: Vec::new(),
             used: Vec::new(),
             images: Vec::new(),
@@ -938,7 +947,8 @@ impl Scene {
 
     #[inline(never)]
     fn set_part(&mut self, name: &str, m: Mesh) {
-        self.shared_at.clear();
+        self.prototypes.clear();
+        self.placements.clear();
         self.used.retain(|u| !is(u, name));
         let mut i = 0;
         while i < self.parts.len() {
@@ -958,7 +968,8 @@ impl Scene {
         let mut i = 0;
         while i < self.parts.len() {
             if is(&self.parts[i].0, name) {
-                self.shared_at.clear();
+                self.prototypes.clear();
+                self.placements.clear();
                 self.parts.remove(i);
                 return;
             }
@@ -1967,11 +1978,16 @@ impl Interp {
                     (Some(r), Some(s)) if s.iter().all(|s| s.x.min(s.y).min(s.z) > rl(1e-9)) && !(flat && n == 3 && (s.at(0).x != s.at(0).y || s.at(0).y != s.at(0).z)) => (r, s),
                     _ => return Err(st("inst: rot= and scale= need one value or one for each at= point, scales above 0 (for 3 copies write scale=[(sx, sy, sz)] or [(s, s, s), ...])")),
                 };
-                let same = |v: &Vec<V3>| v.iter().all(|q| q.x == v[0].x && q.y == v[0].y && q.z == v[0].z);
-                let share = a.boolean(99, "shared", false) && self.scene.parts.is_empty() && n > 1
-                    && same(&rot) && same(&sc) && p.mat.sk == 0 && p.mat.fx.y == rl(0.0)
+                let start = self.scene.parts.len();
+                let share = a.boolean(99, "shared", false) && start == self.scene.placements.len()
+                    && n > 1 && p.mat.sk == 0 && p.mat.fx.y == rl(0.0)
+                    && p.mat.fx.x <= rl(0.0) && p.mat.fx.z == rl(0.0)
                     && p.mat.alpha >= rl(1.0) && p.mat.transmission <= rl(0.0)
-                    && p.mat.emissive.mul(p.mat.emission_strength).max_comp() == rl(0.0);
+                    && p.mat.emissive.mul(p.mat.emission_strength).max_comp() == rl(0.0)
+                    && p.faces.iter().any(|f| f.len() >= 3);
+                // Preserve preceding batches only if every new name is appended.
+                let mut prototypes = std::mem::take(&mut self.scene.prototypes);
+                let mut placements = std::mem::take(&mut self.scene.placements);
                 let base = a.word(99, "name", &a.word(99, "_n", "inst"));
                 let mut i = 0;
                 while i < n {
@@ -1982,8 +1998,43 @@ impl Interp {
                     self.scene.set_part(&cat!(base, '_', i), c);
                     i += 1;
                 }
-                if share {
-                    self.scene.shared_at = at;
+                if share && self.scene.parts.len() == start.plus(n) {
+                    // Smooth normals depend on the crease angle after scaling.
+                    // Bake each distinct smooth scale before shading the prototype.
+                    let smooth = self.scene.parts[start].1.smooth;
+                    let first = prototypes.len();
+                    let mut scales: Vec<V3> = Vec::new();
+                    let mut j = 0usize;
+                    while j < n {
+                        let scale = sc[j];
+                        let baked = if smooth > rl(0.0) { scale } else { V3::splat(rl(1.0)) };
+                        let mut k = 0usize;
+                        while k < scales.len() && scales[k].sub(baked).len2() != rl(0.0) {
+                            k += 1;
+                        }
+                        if k == scales.len() {
+                            // Bound the cost of scenes with many unique smooth scales.
+                            if k >= 64 {
+                                return Ok(Value::Num(rl(n.f64())));
+                            }
+                            scales.push(baked);
+                            let mut mesh = p.transformed(&Mat::scale(baked));
+                            mesh.smooth = smooth;
+                            prototypes.push(mesh);
+                        }
+                        let r = rot[j];
+                        let translated = r.len2() == rl(0.0) && baked.sub(scale).len2() == rl(0.0);
+                        let inverse = if translated { Mat::ident() } else {
+                            // Invert T Rz Ry Rx S in reverse order. Translation is
+                            // subtracted separately to limit cancellation.
+                            let undo = Mat::rot_x(-deg(r.x)).mul(&Mat::rot_y(-deg(r.y))).mul(&Mat::rot_z(-deg(r.z)));
+                            Mat::scale(v3(baked.x / scale.x, baked.y / scale.y, baked.z / scale.z)).mul(&undo)
+                        };
+                        placements.push(Placement { group: first.plus(k), at: at[j], inverse, translated });
+                        j += 1;
+                    }
+                    self.scene.prototypes = prototypes;
+                    self.scene.placements = placements;
                 }
                 Ok(Value::Num(rl(n.f64())))
             }

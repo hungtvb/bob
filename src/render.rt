@@ -357,20 +357,33 @@ impl Bvh {
     }
 }
 
-/// Top level for copies of one mesh. Escape links allow stackless
-/// traversal while the triangle tree owns the per-thread stack.
+/// One scene tree over the exact world bounds of all named copies.
 #[derive(Drop)]
 struct Instances {
     nodes: Vec<Node>,
     escape: Vec<u32>,
-    shifts: Vec<V3>,
+    items: Vec<Placement>,
+    meshes: Vec<Bvh>,
 }
+
+fn world_normal(item: &Placement, n: V3) -> V3 {
+    if item.translated { return n; }
+    let m = &item.inverse.m;
+    v3(m[0]*n.x + m[4]*n.y + m[8]*n.z,
+       m[1]*n.x + m[5]*n.y + m[9]*n.z,
+       m[2]*n.x + m[6]*n.y + m[10]*n.z).norm()
+}
+
 impl Instances {
-    fn build(at: &Vec<V3>, lo: V3, hi: V3) -> Instances {
-        let mut boxes = Vec::new();
-        for p in at {
-            let shift = p.sub(at[0]);
-            boxes.push((lo.add(shift), hi.add(shift)));
+    fn build(at: &Vec<Placement>, parts: &Vec<&Mesh>, meshes: Vec<Bvh>) -> Instances {
+        let mut boxes = Vec::with_capacity(at.len());
+        for item in at {
+            if item.translated {
+                let root = meshes[item.group].nodes[0];
+                boxes.push((root.lo.add(item.at), root.hi.add(item.at)));
+            } else {
+                boxes.push(parts[boxes.len()].bbox());
+            }
         }
         let (nodes, order) = Bvh::layout(boxes);
         let mut escape = vec![u32::MAX; nodes.len()];
@@ -386,15 +399,12 @@ impl Instances {
             }
             i += 1;
         }
-        let mut shifts = Vec::new();
-        for k in &order {
-            shifts.push(at[*k].sub(at[0]));
-        }
-        Instances { nodes, escape, shifts }
+        let items = order.iter().map(|k| at[*k]).collect();
+        Instances { nodes, escape, items, meshes }
     }
 
     #[inline(never)]
-    fn trace(&self, mesh: &Bvh, o: V3, d: V3, tmax: Real, any: bool, stack: &mut Stack) -> Option<Hit> {
+    fn trace(&self, o: V3, d: V3, tmax: Real, any: bool, stack: &mut Stack) -> Option<(Hit, usize)> {
         let inv = v3(1.0 / d.x, 1.0 / d.y, 1.0 / d.z);
         let mut limit = tmax;
         // A parallel ray on a face can produce 0 * infinity. In that
@@ -416,17 +426,25 @@ impl Instances {
             let mut k = node.start as usize;
             let end = k.plus(node.count as usize);
             while k < end {
-                // Common rotation and scale are baked into the prototype.
-                // Translation preserves t, world normals and ray direction.
-                let local = o.sub(*self.shifts.at(k));
+                let item = self.items[k];
+                let mesh = &self.meshes[item.group];
+                let delta = o.sub(item.at);
+                // Do not normalize. The ray parameter must remain in world units.
+                let (local, dir, ri, axis) = if item.translated {
+                    (delta, d, inv, parallel)
+                } else {
+                    let v = item.inverse.vector(d);
+                    let r = v3(1.0 / v.x, 1.0 / v.y, 1.0 / v.z);
+                    (item.inverse.vector(delta), v, r, !r.x.is_finite() || !r.y.is_finite() || !r.z.is_finite())
+                };
                 let root = *mesh.nodes.at(0);
-                if parallel || slab(root.lo, root.hi, local, inv, limit) < rl(1e300) {
-                    if let Some(h) = mesh.traverse(local, d, limit, None, &mut dummy, stack) {
+                if axis || slab(root.lo, root.hi, local, ri, limit) < rl(1e300) {
+                    if let Some(h) = mesh.traverse(local, dir, limit, None, &mut dummy, stack) {
                         if any {
-                            return Some(h);
+                            return Some((h, k));
                         }
                         limit = h.t;
-                        best = Some(h);
+                        best = Some((h, k));
                     }
                 }
                 k += 1;
@@ -1543,12 +1561,16 @@ fn intersect_scene(c: &Ctx, o: V3, d: V3, tmax: Real, st: &mut Stack) -> Option<
     let mut surf: Option<Surf> = None;
     let mut dummy = V3::zero();
     let hit = match c.instances {
-        Some(top) => top.trace(c.bvh, o, d, tmax, false, st),
-        None => c.bvh.traverse(o, d, tmax, None, &mut dummy, st),
+        Some(top) => top.trace(o, d, tmax, false, st),
+        None => c.bvh.traverse(o, d, tmax, None, &mut dummy, st).map(|h| (h, 0usize)),
     };
-    if let Some(h) = hit {
-        let t = &(*c.bvh.tris.at(h.tri));
-        let at = &(*c.bvh.attrs.at(h.tri));
+    if let Some((h, slot)) = hit {
+        let mesh = match c.instances {
+            Some(top) => &top.meshes[top.items[slot].group],
+            None => c.bvh,
+        };
+        let t = &(*mesh.tris.at(h.tri));
+        let at = &(*mesh.attrs.at(h.tri));
         let p = o.add(d.mul(h.t));
         let w = 1.0 - h.u - h.v;
         let ng = t.e1.cross(t.e2).norm();
@@ -1572,6 +1594,11 @@ fn intersect_scene(c: &Ctx, o: V3, d: V3, tmax: Real, st: &mut Stack) -> Option<
             }
             n = n.norm();
         }
+        let ng = if let Some(top) = c.instances {
+            let item = &top.items[slot];
+            n = world_normal(item, n);
+            world_normal(item, ng)
+        } else { ng };
         let front = ng.dot(d) < rl(0.0);
         let ngf = if front { ng } else { ng.neg() };
         if n.dot(ngf) < rl(0.0) {
@@ -1617,7 +1644,7 @@ fn shadow(c: &Ctx, o: V3, d: V3, tmax: Real, st: &mut Stack) -> V3 {
     }
     let mut tr = V3::splat(rl(1.0));
     if let Some(top) = c.instances {
-        return if top.trace(c.bvh, o, d, tmax, true, st).is_some() { V3::zero() } else { tr };
+        return if top.trace(o, d, tmax, true, st).is_some() { V3::zero() } else { tr };
     }
     if c.bvh.traverse(o, d, tmax, Some((c.opaque, c.mats)), &mut tr, st).is_some() {
         return V3::zero();
@@ -2221,9 +2248,13 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
     let h = if rs.height < 8 { 8 } else { rs.height };
     let t_start = clock();
     // A filtered render must keep the ordinary path.
-    let shared = sc.shared_at.len() > 1 && sc.shared_at.len() == parts.len();
-    let prototype = if shared { vec![parts[0]] } else { Vec::new() };
-    let parts = if shared { &prototype } else { parts };
+    let shared = !sc.placements.is_empty() && sc.placements.len() == parts.len() && rs.round <= rl(0.0);
+    let originals = parts;
+    let prototypes: Vec<&Mesh> = sc.prototypes.iter().collect();
+    let parts = if shared { &prototypes } else { parts };
+    let mut meshes: Vec<Bvh> = Vec::new();
+    let mut total = 0usize;
+    let mut build_time = rl(0.0);
     // Build geometry.
     let mut est = 0usize;
     for m in parts {
@@ -2297,16 +2328,22 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
             attrs.push(TriAttr { n0: (*sh.nrm.at(a)), n1: (*sh.nrm.at(b)), n2: (*sh.nrm.at(cc)), mat: mi, edge: if eb == u32::MAX { eb } else { eb.plus((k / 3).u32()) } });
             k = k.plus(3);
         }
+        if shared {
+            let before = clock();
+            total = total.plus(tris.len());
+            meshes.push(Bvh::build(std::mem::take(&mut tris), std::mem::take(&mut attrs)));
+            build_time += clock() - before;
+        }
     }
     if tris.is_empty() {
         lo = V3::splat(rl(-1.0));
         hi = V3::splat(rl(1.0));
     }
-    let ntris = tris.len();
-    let t_geom = clock() - t_start;
+    let ntris = total.plus(tris.len());
+    let t_geom = clock() - t_start - build_time;
     let bvh = Bvh::build(tris, attrs);
     let top = if shared && ntris > 0 {
-        let tree = Instances::build(&sc.shared_at, lo, hi);
+        let tree = Instances::build(&sc.placements, originals, meshes);
         lo = tree.nodes[0].lo;
         hi = tree.nodes[0].hi;
         Some(tree)
@@ -2440,7 +2477,7 @@ pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&M
         }
     }
     let stats = cat!("render ", w, 'x', h, " spp=", spp, " bounces=", rs.bounces, " tris=", ntris, " lights=", nlights, " threads=", threads, " bvh=", Fixed(t_bvh, 1), "ms trace=", Fixed(t_trace - t_bvh, 1), "ms denoise=", Fixed(t_dn - t_trace, 1), "ms geom=", Fixed(t_geom, 1), "ms tree=", Fixed(t_bvh - t_geom, 1), "ms");
-    let stats = if top.is_some() { cat!(stats, " instances=", sc.shared_at.len()) } else { stats };
+    let stats = if top.is_some() { cat!(stats, " instances=", sc.placements.len(), " prototypes=", sc.prototypes.len()) } else { stats };
     let stats = if rs.adaptive > rl(0.0) {
         cat!(stats, " mean_spp=", Fixed(samples / w.times(h).f64(), 3))
     } else { stats };
