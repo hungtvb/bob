@@ -1382,12 +1382,9 @@ impl<'a> Env<'a> {
     }
 
     #[inline(never)]
-    fn le(&self, world: &World, d: V3) -> V3 {
-        if self.img.is_empty() {
-            return sky(world, d);
-        }
+    fn radiance(&self, pixel: (Real, Real)) -> V3 {
         // Bilinear, wrapping around in x.
-        let (fx, fy) = self.pix(d);
+        let (fx, fy) = pixel;
         let (x0, y0) = ((fx - 0.5).floor(), clamp((fy - 0.5).floor(), rl(0.0), rl(self.h.minus(1).f64())));
         let (tx, ty) = (fx - 0.5 - x0, clamp(fy - 0.5 - y0, rl(0.0), rl(1.0)));
         let w = self.w.i64();
@@ -1398,15 +1395,15 @@ impl<'a> Env<'a> {
 
     /// Solid-angle density of `sample` for direction d.
     #[inline(never)]
-    fn pdf(&self, d: V3) -> Real {
-        let (fx, fy) = self.pix(d);
+    fn pdf(&self, d: V3, pixel: (Real, Real)) -> Real {
+        let (fx, fy) = pixel;
         let i = fy.to_usize().min(self.h.minus(1)).times(self.w).plus(fx.to_usize().min(self.w.minus(1)));
         let f = (*self.cdf.at(i)) - if i > 0 { (*self.cdf.at(i - 1)) } else { rl(0.0) };
         f / (*self.cdf.at(self.cdf.len().minus(1))) * (self.cdf.len()).f64() / (2.0 * PI * PI * fmax((1.0 - d.z * d.z).sqrt(), rl(1e-6)))
     }
 
     #[inline(never)]
-    fn sample(&self, xi: Real, dx: Real, dy: Real) -> (V3, Real) {
+    fn sample(&self, xi: Real, dx: Real, dy: Real) -> V3 {
         let u = xi * (*self.cdf.at(self.cdf.len().minus(1)));
         let (mut lo, mut hi) = (0usize, self.cdf.len().minus(1));
         while lo < hi {
@@ -1417,8 +1414,7 @@ impl<'a> Env<'a> {
                 hi = mid;
             }
         }
-        let d = self.dir(dx + lo.modulo(self.w).f64(), dy + lo.over(self.w).f64());
-        (d, self.pdf(d))
+        self.dir(dx + lo.modulo(self.w).f64(), dy + lo.over(self.w).f64())
     }
 
 }
@@ -1705,13 +1701,19 @@ fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack) -> (V3, V
         }
         let (th, s) = match hit {
             None => {
-                let sk = c.env.le(c.world, d);
+                // Project once for both lighting and its MIS density.
+                let (sk, pixel) = if c.env.img.is_empty() {
+                    (sky(c.world, d), (rl(0.0), rl(0.0)))
+                } else {
+                    let pixel = c.env.pix(d);
+                    (c.env.radiance(pixel), pixel)
+                };
                 // With an image, light seen through glass after an opaque vertex was counted by
                 // that vertex's transmissive shadow ray; otherwise MIS against image sampling.
                 if c.env.img.is_empty() {
                     l = acc(l, beta.hadamard(sk), bounce >= 2, c.clamp);
                 } else if !(prev_pdf == rl(0.0) && after_opaque) {
-                    let w = if prev_pdf > rl(0.0) { power_heuristic(prev_pdf, c.env.pdf(d) * c.world.hdri_samples.f64()) } else { rl(1.0) };
+                    let w = if prev_pdf > rl(0.0) { power_heuristic(prev_pdf, c.env.pdf(d, pixel) * c.world.hdri_samples.f64()) } else { rl(1.0) };
                     l = acc(l, beta.hadamard(sk).mul(w), bounce >= 2, c.clamp);
                 }
                 if guide {
@@ -1903,14 +1905,22 @@ fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack) -> (V3, V
             let mut sum = V3::zero();
             let mut j = 0usize;
             while j < count {
-                let (wi, epdf) = c.env.sample((xi + j.f64()) / count.f64(), dx, dy);
-                if epdf > rl(0.0) && wi.dot(sng) > rl(0.0) {
+                let wi = c.env.sample((xi + j.f64()) / count.f64(), dx, dy);
+                if wi.dot(sng) > rl(0.0) {
                     let f = eval_opaque(&m, n, wo, wi);
-                    let tr = shadow(c, po, wi, rl(1e30), st);
-                    if f.max_comp() > rl(0.0) && tr.max_comp() > rl(0.0) {
-                        let density = epdf * count.f64();
-                        let w = power_heuristic(density, pdf_opaque(&m, n, wo, wi, lp));
-                        sum = sum.add(beta.hadamard(f).hadamard(c.env.le(c.world, wi)).hadamard(tr).mul(w / density));
+                    if f.max_comp() > rl(0.0) {
+                        let tr = shadow(c, po, wi, rl(1e30), st);
+                        if tr.max_comp() > rl(0.0) {
+                            // Only visible samples need pixel coordinates. Reproject
+                            // wi as before to preserve rounding at texel boundaries.
+                            let pixel = c.env.pix(wi);
+                            let epdf = c.env.pdf(wi, pixel);
+                            if epdf > rl(0.0) {
+                                let density = epdf * count.f64();
+                                let w = power_heuristic(density, pdf_opaque(&m, n, wo, wi, lp));
+                                sum = sum.add(beta.hadamard(f).hadamard(c.env.radiance(pixel)).hadamard(tr).mul(w / density));
+                            }
+                        }
                     }
                 }
                 j += 1;

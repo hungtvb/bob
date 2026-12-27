@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-render-core`. Đã kiểm tra P2.0 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 27/12/2026 trên nhánh `perf/atlas-trace`. Đã kiểm tra P2.1 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -51,6 +51,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P1.5 | [Đạt thử nghiệm Linux](../tools/atlas/CRYSTAL.md) | Kính và khúc xạ | Thêm kính mặt đồng hồ, đối chiếu độ rõ của kim và phản xạ ở góc thẳng và góc xiên |
 | P1.6 | [Đạt thử nghiệm Linux](../tools/atlas/SAMPLING.md) | Lấy mẫu thích ứng và khử nhiễu | Đo thời gian và sai số so với ảnh nhiều mẫu, kiểm tra răng nhỏ và vạch phút có mất chi tiết không |
 | P2.0 | [Đạt thử nghiệm CPU](../bench/atlas/CORE.md) | Tối ưu lõi renderer | Đo CPU, RAM và thời gian dựng BVH trên Meridian và bộ cảnh gốc, đánh giá riêng GPU nếu có phần cứng phù hợp |
+| P2.1 | [Đạt thử nghiệm CPU](../bench/atlas/TRACE.md) | Truy vết HDRI | 120 cặp PNG khớp, kiểm tra 1 và 8 mẫu môi trường, 3 cảnh đối chứng |
+| P2.2 | Đề xuất | Dùng chung mesh và BVH hai cấp trong renderer | Đo Grove 1.024 và 4.096 lá, kiểm tra scale lệch, bóng và RAM trước khi đổi mặc định |
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
 
@@ -74,6 +76,8 @@ Các tiện ích tạo hình dưới đây dùng Python và Bob-Pipe. Từ P1.2,
 Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiểm chứng và thêm một dòng nhật ký kèm liên kết commit hoặc báo cáo. Ghi cả kết quả không đạt và việc còn mở. Khi chuyển nhánh, mang theo tài liệu này.
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
+|---|---|---|---|
+| 27/12/2026 | [P2.1](../bench/atlas/TRACE.md) | 20 cặp mỗi cấu hình, sáu cấu hình | Truy vết HDRI giảm 4,24–8,49%, toàn lệnh giảm 0,72–1,83% ở các cảnh HDRI. Cảnh đối chứng tăng tối đa 3,02%. Tiếp theo đo instancing native |
 | 27/12/2026 | [P2.0](../bench/atlas/CORE.md) | 80 cặp preview và một ảnh Atelier 864 × 864 khớp từng byte. Đã đo CPU, RSS và dựng cây trên 4 cảnh | Toàn lệnh Grove giảm 6,6%. Ba cảnh khác thay đổi dưới 1,3%. GPU chưa có thiết bị. Đề xuất đo riêng truy vết và chi phí CLI ở bước sau |
 | 27/12/2026 | [P1.6](../tools/atlas/SAMPLING.md) | Atelier 288 × 288, 6 seed, thời gian trung vị giảm 20,7% khi bật lấy mẫu thích ứng. Lọc 50% cho MAE thấp nhất trong ba mức | Giữ mặc định. Cần kiểm tra thêm cảnh, chuyển động và RAM ở P2.0 |
 | 27/12/2026 | [Atelier](../tools/atlas/atelier.py) | Chỉnh mẫu Meridian sau P1.5. 182 nhóm, vỏ thấp hơn, đệm da, ánh sáng phản chiếu mềm. Giữ camera oblique cũ | Cảnh riêng, giữ renderer P1.5 và bài đo gốc. P1.6 vẫn là mốc tiếp theo |
@@ -84,7 +88,6 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 | 20/12/2026 | [Định hướng](#nguyên-tắc-phát-triển-bob-x) | Ghi mốc thử Pino và tiêu chí tốc độ | Cần đo lặp lại trên nhiều loại cảnh |
 | 23/12/2026 | [S0.3](../tools/atlas/SMOOTH_ADD.md) | Bazel, kiểm thử native, 32/32 Python đạt | Trung vị dựng 5 lượt ở res 48 là 240 ms. Cần tối ưu trước khi áp dụng cho animation |
 | 20/12/2026 | [GitHub Actions](../.github/workflows/atlas-native.yml) | Tách AnTT, stage 1, compiler và Bob thành bốn job Ubuntu, giữ artifact 3 ngày | Chờ xác minh lần chạy đầu. Xem [Actions](https://github.com/hungtvb/bob/actions/workflows/atlas-native.yml) |
-|---|---|---|---|
 | 20/12/2026 | [Môi trường native](../tools/atlas/MESH.md) | Bazel --nobuild đạt, 32/32 kiểm thử Python đạt | AnTT bị SIGKILL. Máy 9,7 GiB không swap, bước std cần khoảng 17 GB. Chưa đo render native |
 | 20/12/2026 | [Sculpt S0.2](../tools/atlas/MESH.md) | 32/32 kiểm thử Python đạt. Preview bằng loft ở 720 × 810, 20 mẫu, 5,08 giây cho BVH, truy vết và khử nhiễu | Chưa xác nhận cờ native |
 | 20/12/2026 | [Sculpt S0.1](../tools/atlas/sculpt.py) | 30/30 kiểm thử Python đạt. Đầu người 17.489 đỉnh, 17.432 mặt tứ giác | Chưa có rig. P1.2 vẫn mở |
