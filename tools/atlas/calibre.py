@@ -111,7 +111,11 @@ if __name__=='__main__':
     parser.add_argument('--view',choices=['hero','macro','strap','asset'],default='hero')
     parser.add_argument('--brushed', action='store_true', help='Bob X directional steel and rose gold')
     parser.add_argument('--surface', action='store_true', help='P1.3 finish on dial, lugs and band')
+    parser.add_argument('--hdri', action='store_true', help='Use studio.hdr in the working directory')
+    parser.add_argument('--hdri-samples', type=int, choices=range(1,9), default=1)
     args=parser.parse_args()
+    if args.hdri_samples != 1 and not args.hdri:
+        parser.error('--hdri-samples requires --hdri')
     if args.brushed or args.surface:
         steel += ",aniso=.82,brush_angle=90"
         rose += ",aniso=.65,brush_angle=35"
@@ -120,8 +124,11 @@ if __name__=='__main__':
         band = 'color=(.017,.037,.061),shader=hide,scale=33,bump=1.1,roughness=.56'
     build(args.time, args.surface)
     if args.view!='asset':
-        print("""ground(color=(.016,.026,.037),roughness=.55)
-world(color=(.32,.39,.5),strength=.68)
+        print('ground(color=(.016,.026,.037),roughness=.55)')
+        if args.hdri:
+            print(f'world(hdri="studio.hdr",strength=.48,rotation=60,hdri_samples={args.hdri_samples})')
+        else:
+            print("""world(color=(.32,.39,.5),strength=.68)
 light("area",at=(-3,-3,6),look=(0,0,0),size=4,power=530,color=(1,.87,.71))
 light("area",at=(4,2,4),look=(0,0,0),size=2.7,power=318,color=(.65,.82,1))
 light("area",at=(-3,3,2),look=(0,0,0),size=2,power=158)""")

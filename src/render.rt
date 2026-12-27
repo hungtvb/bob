@@ -1395,8 +1395,8 @@ impl<'a> Env<'a> {
     }
 
     #[inline(never)]
-    fn sample(&self, rng: &mut Rng) -> (V3, Real) {
-        let u = rng.f() * (*self.cdf.at(self.cdf.len().minus(1)));
+    fn sample(&self, xi: Real, dx: Real, dy: Real) -> (V3, Real) {
+        let u = xi * (*self.cdf.at(self.cdf.len().minus(1)));
         let (mut lo, mut hi) = (0usize, self.cdf.len().minus(1));
         while lo < hi {
             let mid = (lo.plus(hi)) / 2;
@@ -1406,7 +1406,7 @@ impl<'a> Env<'a> {
                 hi = mid;
             }
         }
-        let d = self.dir(rng.f() + lo.modulo(self.w).f64(), rng.f() + lo.over(self.w).f64());
+        let d = self.dir(dx + lo.modulo(self.w).f64(), dy + lo.over(self.w).f64());
         (d, self.pdf(d))
     }
 
@@ -1700,7 +1700,7 @@ fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack) -> (V3, V
                 if c.env.img.is_empty() {
                     l = acc(l, beta.hadamard(sk), bounce >= 2, c.clamp);
                 } else if !(prev_pdf == rl(0.0) && after_opaque) {
-                    let w = if prev_pdf > rl(0.0) { power_heuristic(prev_pdf, c.env.pdf(d)) } else { rl(1.0) };
+                    let w = if prev_pdf > rl(0.0) { power_heuristic(prev_pdf, c.env.pdf(d) * c.world.hdri_samples.f64()) } else { rl(1.0) };
                     l = acc(l, beta.hadamard(sk).mul(w), bounce >= 2, c.clamp);
                 }
                 if guide {
@@ -1884,17 +1884,27 @@ fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack) -> (V3, V
                 }
             }
         }
-        // One sample of the environment image.
+        // Randomly shifted strata on the environment CDF. Keep the same
+        // three RNG dimensions for all counts so later path samples stay aligned.
         if !c.env.img.is_empty() {
-            let (wi, epdf) = c.env.sample(rng);
-            if epdf > rl(0.0) && wi.dot(sng) > rl(0.0) {
-                let f = eval_opaque(&m, n, wo, wi);
-                let tr = shadow(c, po, wi, rl(1e30), st);
-                if f.max_comp() > rl(0.0) && tr.max_comp() > rl(0.0) {
-                    let w = power_heuristic(epdf, pdf_opaque(&m, n, wo, wi, lp));
-                    l = acc(l, beta.hadamard(f).hadamard(c.env.le(c.world, wi)).hadamard(tr).mul(w / epdf), bounce >= 1, c.clamp);
+            let count = c.world.hdri_samples;
+            let (xi, dx, dy) = (rng.f(), rng.f(), rng.f());
+            let mut sum = V3::zero();
+            let mut j = 0usize;
+            while j < count {
+                let (wi, epdf) = c.env.sample((xi + j.f64()) / count.f64(), dx, dy);
+                if epdf > rl(0.0) && wi.dot(sng) > rl(0.0) {
+                    let f = eval_opaque(&m, n, wo, wi);
+                    let tr = shadow(c, po, wi, rl(1e30), st);
+                    if f.max_comp() > rl(0.0) && tr.max_comp() > rl(0.0) {
+                        let density = epdf * count.f64();
+                        let w = power_heuristic(density, pdf_opaque(&m, n, wo, wi, lp));
+                        sum = sum.add(beta.hadamard(f).hadamard(c.env.le(c.world, wi)).hadamard(tr).mul(w / density));
+                    }
                 }
+                j += 1;
             }
+            l = acc(l, sum, bounce >= 1, c.clamp);
         }
         // One sample of the emissive triangles, chosen by power.
         if c.emit_total > rl(0.0) {

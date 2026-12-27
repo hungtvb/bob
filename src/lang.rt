@@ -787,6 +787,7 @@ pub struct World {
     /// Equirectangular environment image (Radiance .hdr) lighting the scene, and its turn about z in degrees.
     pub hdri: String,
     pub hdri_rot: Real,
+    pub hdri_samples: usize,
 }
 
 #[derive(Drop, Clone, Debug)]
@@ -881,6 +882,7 @@ impl Scene {
                 glow_height: rl(0.12),
                 hdri: String::new(),
                 hdri_rot: rl(0.0),
+                hdri_samples: 1,
             },
             render: RenderSettings {
                 width: 640,
@@ -2086,6 +2088,11 @@ impl Interp {
                     w.hdri = f.clone();
                 }
                 w.hdri_rot = a.num(99, "rotation", w.hdri_rot)?;
+                let count = a.num(99, "hdri_samples", rl(w.hdri_samples.f64()))?;
+                if !count.is_finite() || count < rl(1.0) || count > rl(8.0) || count.floor() != count {
+                    return Err(st("hdri_samples must be an integer from 1 to 8"));
+                }
+                w.hdri_samples = count.to_usize();
                 Ok(Value::None)
             }
             "render" | "settings" => {
@@ -3394,7 +3401,7 @@ light(kind, at=, dir=|look=, color=, power=W, radius=, angle=deg, blend=, size=)
 world(top=, horizon=, bottom=, color=, strength=, sun=(x,y,z), sun_strength=, sun_size=deg, fog=density, fog_color=, fog_height=m, glow=(r,g,b), glow_height=0.12)
  sun= points toward the sun (low z: sunset); glow= is city light near the horizon
  world(physical=haze 1..10, sun=(x,y,z)): physical sky (day, sunset, twilight); with fog=, fog_height= blue aerial haze
- world(hdri="file.hdr", rotation=deg, strength=): light and backdrop from an equirectangular Radiance .hdr (path from the working dir)
+ world(hdri="file.hdr", rotation=deg, strength=, hdri_samples=1): 1..8 direct samples per opaque hit; light and backdrop from an equirectangular Radiance .hdr (path from the working dir)
 render(size=(w,h), spp=32, bounces=6, denoise=true, exposure=0, ground=true, view=iso|front|back|left|right|top, tonemap=aces|filmic|agx|none, studio=false, clamp=10, bloom=auto|0..1, round=m, lens=0..1)
  lens: vignetting, colour fringes, grain. ground(color=, roughness=, shader=...)
 terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=feature size,flat=(x,y,r) lake basin): solid heightfield, flat ground at z=0
