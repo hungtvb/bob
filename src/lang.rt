@@ -3982,6 +3982,7 @@ terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=
 @anim
 motion("part",pivot=(0,0,0),translate=(0,0,0),rotate=(0,0,0),scale=(1,1,1)) applies to a final named mesh. Scale positive, Euler XYZ degrees, then translate.
  Optional parent="name" attaches a part to a named mesh. Use rest-space pivots and parent-local translation.
+ --scene keeps joints and pivots in static GLB. Without --scene the last part is baked in world space.
  --animate stores these transforms separately. Keep pivot fixed and sample turns below 180 degrees per interval.
 render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0..frames-1), frames and fps set (t=0 frame=0 frames=1 fps=30 otherwise)
  move anything with them: rot(0,0,90*t), camera((4*cos(t),4*sin(t),2),(0,0,0)), power=lerp(20,80,ease(t))

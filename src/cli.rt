@@ -338,7 +338,7 @@ fn write_file(path: &str, data: &Vec<u8>) -> Result<(), String> {
 /// Evaluates the script as frame `f` of `n` at `fps` frames a second, with the command line's
 /// size and samples.
 #[inline(never)]
-fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize) -> Result<(), String> {
+fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize, local: bool) -> Result<(), String> {
     *it = Interp::new();
     it.time = [rl(f.f64()), rl(n.f64()), rl(fps.f64())];
     if let Some(m) = &o.input_mesh {
@@ -346,7 +346,7 @@ fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize)
     }
     it.scene.defer_copies = true;
     it.preview = o.preview;
-    if o.animate.is_empty() { it.run(src)?; } else { it.run_local(src)?; }
+    if local { it.run_local(src)?; } else { it.run(src)?; }
     if it.scene.render.round > rl(0.0) { it.scene.expand(); }
     let r = &mut it.scene.render;
     if o.spp > 0 {
@@ -476,8 +476,7 @@ fn decode_hdr(b: &[u8]) -> Option<(usize, usize, Vec<V3>)> {
 #[inline(never)]
 fn render_frame(cache: &mut render::FrameCache, it: &mut Interp, src: &str, o: &Opts, k: usize, n: usize, fps: usize, written: &mut Vec<String>) -> Result<String, String> {
     if n > 1 {
-        eval_at(it, src, o, k, n, fps).map_err(|e| cat!("frame ", k, ": ", e))?;
-        if !o.animate.is_empty() { it.scene.apply_motion(); }
+        eval_at(it, src, o, k, n, fps, false).map_err(|e| cat!("frame ", k, ": ", e))?;
     }
     let sc = &mut it.scene;
     if sc.render.threads == 0 {
@@ -543,7 +542,8 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
     let src = read_script(&o.script)?;
     let fps0 = if o.fps > 0 { o.fps } else { 30 };
     let mut it = Interp::new();
-    let res = eval_at(&mut it, &src, o, 0, o.frames.max(1), fps0);
+    let local = o.scene && o.outs.iter().any(|p| ends_with_ci(p, ".glb"));
+    let res = eval_at(&mut it, &src, o, 0, o.frames.max(1), fps0, local);
     let t_eval = t0.elapsed().as_secs_f64() * 1000.0;
     if let Err(e) = res {
         if o.json {
@@ -569,7 +569,7 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
         if !o.keys.is_empty() && (o.keys.at(0).0 != 0 || o.keys.at(o.keys.len() - 1).0 != n - 1) {
             return Err(st("--keys must start at 0 and end at frames-1"));
         }
-        if n != o.frames.max(1) || fps != fps0 { eval_at(&mut it, &src, o, 0, n, fps)?; }
+        if n != o.frames.max(1) || fps != fps0 { eval_at(&mut it, &src, o, 0, n, fps, true)?; }
         it.scene.expand();
         let mut clip = export::Clip::new(&o.animate, &it.scene);
         let mut sample = Interp::new();
@@ -583,13 +583,20 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
                 j = j.plus(1);
                 continue;
             }
-            eval_at(&mut sample, &src, o, f, n, fps).map_err(|e| cat!("frame ", f, ": ", e))?;
+            eval_at(&mut sample, &src, o, f, n, fps, true).map_err(|e| cat!("frame ", f, ": ", e))?;
             sample.scene.expand();
             clip.sample(&it.scene, &sample.scene, time).map_err(|e| cat!("frame ", f, ": ", e))?;
             j = j.plus(1);
         }
         if !clip.moving() { return Err(st("--animate: no mesh motion at the selected frames")); }
         animation = Some(clip);
+    }
+    // Serialize the rig before baking. Mixed OBJ/STL exports, stats and
+    // rendering must all see the same world-space mesh, in any flag order.
+    let mut local_glb = None;
+    if animation.is_some() || (local && !it.scene.joints.is_empty()) {
+        local_glb = Some(export::glb_local(&it.scene, animation.as_ref()));
+        it.scene.apply_motion();
     }
     let sc = &it.scene;
     // Borrow concrete parts; materialize deferred meshes only for requested files.
@@ -618,7 +625,12 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
             } else if is_obj(path) {
                 export::obj(&refs)
             } else if ends_with_ci(path, ".glb") {
-                export::glb_clip(&refs, Some(sc), animation.as_ref())
+                if let Some(bytes) = &local_glb {
+                    write_file(path, bytes)?;
+                    written.push(st(path));
+                    continue;
+                }
+                export::glb(&refs, Some(sc))
             } else {
                 return Err(cat!("unsupported output format: ", path));
             };
@@ -626,7 +638,7 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
             written.push(st(path));
         }
     }
-    if animation.is_some() { it.scene.apply_motion(); }
+    drop(local_glb);
     let mut cache = render::FrameCache::new(n > 1);
     let mut render_stats = String::new();
     let mut k = 0;

@@ -240,7 +240,6 @@ pub struct Clip {
     name: String,
     times: Vec<Real>,
     tracks: Vec<Track>,
-    children: Vec<Vec<usize>>,
     corners: usize,
 }
 
@@ -259,19 +258,14 @@ fn same_faces(a: &Mesh, b: &Mesh) -> bool {
 impl Clip {
     pub fn new(name: &str, base: &Scene) -> Clip {
         let mut tracks = Vec::new();
-        let mut children: Vec<Vec<usize>> = Vec::new();
-        if !base.joints.is_empty() {
-            for _ in &base.parts { children.push(Vec::new()); }
-        }
         for (i, _) in base.parts.iter().enumerate() {
             let mut transforms = Vec::new();
             if let Some(p) = base.joint(i) {
-                if let Some(parent) = p.parent { children.at_mut(parent).push(i); }
                 transforms.push(p);
             }
             tracks.push(Track { transforms, poses: Vec::new(), keys: vec![0usize] });
         }
-        Clip { name: st(name), times: vec![rl(0.0)], tracks, children, corners: 0 }
+        Clip { name: st(name), times: vec![rl(0.0)], tracks, corners: 0 }
     }
 
     #[inline(never)]
@@ -400,11 +394,28 @@ fn write_scalars(bin: &mut Vec<u8>, views: &mut String, accessors: &mut String, 
 
 /// glTF 2.0 binary, Y-up as the spec requires (our Z-up is rotated).
 pub fn glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>) -> Vec<u8> {
-    glb_clip(parts, scene, None)
+    encode_glb(parts, scene, None, None)
+}
+
+/// Full scene in local coordinates. Joint indices refer to this exact part
+/// order, so the single-mesh and baked paths must use glb() instead.
+pub fn glb_local(scene: &Scene, clip: Option<&Clip>) -> Vec<u8> {
+    let mut parts = Vec::new();
+    for (name, mesh) in &scene.parts { parts.push((name.as_str(), mesh)); }
+    encode_glb(&parts, Some(scene), Some(&scene.joints), clip)
 }
 
 #[inline(never)]
-pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<&Clip>) -> Vec<u8> {
+fn encode_glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, joints: Option<&Vec<Option<Motion>>>, clip: Option<&Clip>) -> Vec<u8> {
+    let mut children: Vec<Vec<usize>> = Vec::new();
+    if let Some(layout) = joints {
+        for _ in layout { children.push(Vec::new()); }
+        for (i, joint) in layout.iter().enumerate() {
+            if let Some(p) = joint {
+                if let Some(parent) = p.parent { children.at_mut(parent).push(i); }
+            }
+        }
+    }
     let mut channels = String::new();
     let mut samplers = String::new();
     let mut shared: Vec<usize> = Vec::new();
@@ -559,13 +570,13 @@ pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<
         let mut root = true;
         put!(nodes, Sep);
         put!(nodes, "{\"name\":", Quoted(name, false), ",\"mesh\":", pi);
-        if let Some(anim) = clip {
-            if !anim.children.is_empty() && !anim.children.at(pi).is_empty() {
+        if let Some(layout) = joints {
+            if !children.is_empty() && !children.at(pi).is_empty() {
                 let mut ids = String::new();
-                for child in anim.children.at(pi) { put!(ids, Sep); put!(ids, *child); }
+                for child in children.at(pi) { put!(ids, Sep); put!(ids, *child); }
                 put!(nodes, ",\"children\":[", ids, ']');
             }
-            if let Some(p) = anim.tracks.at(pi).transforms.get(0) {
+            if let Some(Some(p)) = layout.get(pi) {
                 root = p.parent.is_none();
                 let t = trs(p, 0);
                 let q = trs(p, 1);
