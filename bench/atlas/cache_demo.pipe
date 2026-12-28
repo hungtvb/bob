@@ -1,0 +1,6 @@
+# One orbit in a single multi-frame CLI invocation.
+_leaf = sphere(.1,12) | scale(1,.45,.1) | mat(color=(.14,.42,.06))
+inst(_leaf,shared=true,at=[(i%32*.22,i//32*.13,.15) for i in range(1024)],rot=[(0,i%31,i*23%360) for i in range(1024)])
+_a = frame*2*pi/frames
+camera((3.4+7*sin(_a),2-7*cos(_a),8),(3.4,2,0),fov=46)
+render(size=(128,128),spp=3,frame_cache=true)

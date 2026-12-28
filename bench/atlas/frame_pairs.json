@@ -1,0 +1,1190 @@
+{
+  "camera": {
+    "base": {
+      "median": {
+        "wall_ms": 233.93714749999998,
+        "rss_kib": 25044.0
+      },
+      "runs": [
+        {
+          "wall_ms": 239.405653,
+          "rss_kib": 25120
+        },
+        {
+          "wall_ms": 228.83937,
+          "rss_kib": 25388
+        },
+        {
+          "wall_ms": 230.843885,
+          "rss_kib": 25012
+        },
+        {
+          "wall_ms": 258.174293,
+          "rss_kib": 24904
+        },
+        {
+          "wall_ms": 273.962254,
+          "rss_kib": 25160
+        },
+        {
+          "wall_ms": 234.441203,
+          "rss_kib": 25000
+        },
+        {
+          "wall_ms": 231.838119,
+          "rss_kib": 25120
+        },
+        {
+          "wall_ms": 221.755455,
+          "rss_kib": 25044
+        },
+        {
+          "wall_ms": 233.142934,
+          "rss_kib": 25068
+        },
+        {
+          "wall_ms": 223.355904,
+          "rss_kib": 24856
+        },
+        {
+          "wall_ms": 236.367879,
+          "rss_kib": 25196
+        },
+        {
+          "wall_ms": 226.002884,
+          "rss_kib": 24884
+        },
+        {
+          "wall_ms": 221.045784,
+          "rss_kib": 24792
+        },
+        {
+          "wall_ms": 233.433092,
+          "rss_kib": 25252
+        },
+        {
+          "wall_ms": 227.639413,
+          "rss_kib": 25220
+        },
+        {
+          "wall_ms": 245.201006,
+          "rss_kib": 24948
+        },
+        {
+          "wall_ms": 249.153865,
+          "rss_kib": 25012
+        },
+        {
+          "wall_ms": 242.4762,
+          "rss_kib": 25192
+        },
+        {
+          "wall_ms": 239.88231,
+          "rss_kib": 25044
+        },
+        {
+          "wall_ms": 241.024993,
+          "rss_kib": 25016
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 116.950815,
+        "rss_kib": 25606.0,
+        "hits": 3.0,
+        "builds": 1.0,
+        "reuses": 0.0
+      },
+      "runs": [
+        {
+          "wall_ms": 159.317036,
+          "rss_kib": 27112,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 158.205877,
+          "rss_kib": 27068,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 131.339102,
+          "rss_kib": 26872,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 127.314562,
+          "rss_kib": 25492,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 129.927085,
+          "rss_kib": 27020,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 119.009069,
+          "rss_kib": 25520,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 106.00716,
+          "rss_kib": 25512,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 104.394388,
+          "rss_kib": 25564,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 108.388615,
+          "rss_kib": 25492,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 106.039915,
+          "rss_kib": 25548,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 119.785211,
+          "rss_kib": 27020,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 168.394785,
+          "rss_kib": 27116,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 114.425698,
+          "rss_kib": 25336,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 118.181577,
+          "rss_kib": 27188,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 115.720053,
+          "rss_kib": 25620,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 121.305721,
+          "rss_kib": 26844,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 115.086324,
+          "rss_kib": 25692,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 111.080341,
+          "rss_kib": 25508,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 106.816601,
+          "rss_kib": 25464,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 106.879956,
+          "rss_kib": 25592,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "shared_camera": {
+    "base": {
+      "median": {
+        "wall_ms": 63.172077,
+        "rss_kib": 4936.0
+      },
+      "runs": [
+        {
+          "wall_ms": 65.193721,
+          "rss_kib": 4752
+        },
+        {
+          "wall_ms": 65.828712,
+          "rss_kib": 5040
+        },
+        {
+          "wall_ms": 68.117992,
+          "rss_kib": 4728
+        },
+        {
+          "wall_ms": 62.330166,
+          "rss_kib": 4992
+        },
+        {
+          "wall_ms": 92.883124,
+          "rss_kib": 5240
+        },
+        {
+          "wall_ms": 64.302369,
+          "rss_kib": 5120
+        },
+        {
+          "wall_ms": 60.337839,
+          "rss_kib": 4996
+        },
+        {
+          "wall_ms": 60.256331,
+          "rss_kib": 4896
+        },
+        {
+          "wall_ms": 59.845235,
+          "rss_kib": 4868
+        },
+        {
+          "wall_ms": 60.806366,
+          "rss_kib": 4796
+        },
+        {
+          "wall_ms": 66.714486,
+          "rss_kib": 4904
+        },
+        {
+          "wall_ms": 64.421243,
+          "rss_kib": 4756
+        },
+        {
+          "wall_ms": 62.851823,
+          "rss_kib": 4844
+        },
+        {
+          "wall_ms": 62.207592,
+          "rss_kib": 4752
+        },
+        {
+          "wall_ms": 90.90592,
+          "rss_kib": 5076
+        },
+        {
+          "wall_ms": 64.58455,
+          "rss_kib": 5144
+        },
+        {
+          "wall_ms": 58.858784,
+          "rss_kib": 4992
+        },
+        {
+          "wall_ms": 61.97336,
+          "rss_kib": 4936
+        },
+        {
+          "wall_ms": 61.521411,
+          "rss_kib": 4996
+        },
+        {
+          "wall_ms": 63.492331,
+          "rss_kib": 4936
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 57.912234,
+        "rss_kib": 5488.0,
+        "hits": 3.0,
+        "builds": 1.0,
+        "reuses": 0.0
+      },
+      "runs": [
+        {
+          "wall_ms": 58.523493,
+          "rss_kib": 5364,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 59.043132,
+          "rss_kib": 5588,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 63.880141,
+          "rss_kib": 5828,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 58.04166,
+          "rss_kib": 5444,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 70.823685,
+          "rss_kib": 5648,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.56896,
+          "rss_kib": 5492,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 56.641549,
+          "rss_kib": 5364,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.204484,
+          "rss_kib": 5612,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.069482,
+          "rss_kib": 5488,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 56.524675,
+          "rss_kib": 5612,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 61.451283,
+          "rss_kib": 5564,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 62.451719,
+          "rss_kib": 5476,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 58.007469,
+          "rss_kib": 5216,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 56.525656,
+          "rss_kib": 5644,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 62.000541,
+          "rss_kib": 5300,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 56.793793,
+          "rss_kib": 5488,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.816999,
+          "rss_kib": 5488,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.099472,
+          "rss_kib": 5360,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 57.465681,
+          "rss_kib": 5248,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        },
+        {
+          "wall_ms": 61.058927,
+          "rss_kib": 5744,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "rotation": {
+    "base": {
+      "median": {
+        "wall_ms": 65.3449335,
+        "rss_kib": 4862.0
+      },
+      "runs": [
+        {
+          "wall_ms": 69.655765,
+          "rss_kib": 4860
+        },
+        {
+          "wall_ms": 74.807674,
+          "rss_kib": 4728
+        },
+        {
+          "wall_ms": 75.041391,
+          "rss_kib": 4872
+        },
+        {
+          "wall_ms": 60.669246,
+          "rss_kib": 4976
+        },
+        {
+          "wall_ms": 66.871725,
+          "rss_kib": 4804
+        },
+        {
+          "wall_ms": 60.269761,
+          "rss_kib": 4984
+        },
+        {
+          "wall_ms": 61.925879,
+          "rss_kib": 4788
+        },
+        {
+          "wall_ms": 60.204414,
+          "rss_kib": 4884
+        },
+        {
+          "wall_ms": 60.594228,
+          "rss_kib": 4740
+        },
+        {
+          "wall_ms": 60.673346,
+          "rss_kib": 4844
+        },
+        {
+          "wall_ms": 63.818142,
+          "rss_kib": 5016
+        },
+        {
+          "wall_ms": 59.076724,
+          "rss_kib": 4920
+        },
+        {
+          "wall_ms": 59.960942,
+          "rss_kib": 4856
+        },
+        {
+          "wall_ms": 72.468914,
+          "rss_kib": 4612
+        },
+        {
+          "wall_ms": 68.049083,
+          "rss_kib": 4696
+        },
+        {
+          "wall_ms": 99.608755,
+          "rss_kib": 5052
+        },
+        {
+          "wall_ms": 122.713785,
+          "rss_kib": 5116
+        },
+        {
+          "wall_ms": 73.744799,
+          "rss_kib": 5004
+        },
+        {
+          "wall_ms": 73.751248,
+          "rss_kib": 4736
+        },
+        {
+          "wall_ms": 60.837728,
+          "rss_kib": 4864
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 61.194295999999994,
+        "rss_kib": 5410.0,
+        "hits": 0.0,
+        "builds": 4.0,
+        "reuses": 18.0
+      },
+      "runs": [
+        {
+          "wall_ms": 73.99903,
+          "rss_kib": 5364,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 74.057394,
+          "rss_kib": 5244,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 67.744065,
+          "rss_kib": 5420,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 70.021493,
+          "rss_kib": 5476,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 62.680746,
+          "rss_kib": 5708,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 60.95484,
+          "rss_kib": 5572,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 57.693935,
+          "rss_kib": 5492,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 58.844111,
+          "rss_kib": 5264,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 59.076631,
+          "rss_kib": 5392,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 60.136903,
+          "rss_kib": 5492,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 57.429051,
+          "rss_kib": 5608,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 61.433752,
+          "rss_kib": 5676,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 58.952699,
+          "rss_kib": 5692,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 57.911965,
+          "rss_kib": 5252,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 57.912958,
+          "rss_kib": 5344,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 58.894971,
+          "rss_kib": 5336,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 78.549061,
+          "rss_kib": 5400,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 72.897222,
+          "rss_kib": 5372,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 72.445474,
+          "rss_kib": 5344,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        },
+        {
+          "wall_ms": 70.436417,
+          "rss_kib": 5484,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        }
+      ]
+    }
+  },
+  "translation": {
+    "base": {
+      "median": {
+        "wall_ms": 60.045038,
+        "rss_kib": 4992
+      },
+      "runs": [
+        {
+          "wall_ms": 60.045038,
+          "rss_kib": 4992
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 58.512507,
+        "rss_kib": 5472,
+        "hits": 0,
+        "builds": 4,
+        "reuses": 18
+      },
+      "runs": [
+        {
+          "wall_ms": 58.512507,
+          "rss_kib": 5472,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 18
+        }
+      ]
+    }
+  },
+  "one_mesh": {
+    "base": {
+      "median": {
+        "wall_ms": 61.907748999999995,
+        "rss_kib": 4920.0
+      },
+      "runs": [
+        {
+          "wall_ms": 60.47936,
+          "rss_kib": 5156
+        },
+        {
+          "wall_ms": 68.148138,
+          "rss_kib": 4900
+        },
+        {
+          "wall_ms": 62.579723,
+          "rss_kib": 5020
+        },
+        {
+          "wall_ms": 63.436729,
+          "rss_kib": 4920
+        },
+        {
+          "wall_ms": 60.802505,
+          "rss_kib": 5064
+        },
+        {
+          "wall_ms": 60.884969,
+          "rss_kib": 5000
+        },
+        {
+          "wall_ms": 61.666236,
+          "rss_kib": 4944
+        },
+        {
+          "wall_ms": 59.761422,
+          "rss_kib": 4860
+        },
+        {
+          "wall_ms": 64.144612,
+          "rss_kib": 4824
+        },
+        {
+          "wall_ms": 62.441756,
+          "rss_kib": 4848
+        },
+        {
+          "wall_ms": 72.138001,
+          "rss_kib": 4920
+        },
+        {
+          "wall_ms": 69.453401,
+          "rss_kib": 4884
+        },
+        {
+          "wall_ms": 59.863796,
+          "rss_kib": 4860
+        },
+        {
+          "wall_ms": 73.357323,
+          "rss_kib": 4608
+        },
+        {
+          "wall_ms": 61.310327,
+          "rss_kib": 5248
+        },
+        {
+          "wall_ms": 62.550149,
+          "rss_kib": 5020
+        },
+        {
+          "wall_ms": 62.149262,
+          "rss_kib": 5068
+        },
+        {
+          "wall_ms": 60.489455,
+          "rss_kib": 4732
+        },
+        {
+          "wall_ms": 61.113883,
+          "rss_kib": 4812
+        },
+        {
+          "wall_ms": 59.91926,
+          "rss_kib": 4996
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 61.9398875,
+        "rss_kib": 5592.0,
+        "hits": 0.0,
+        "builds": 4.0,
+        "reuses": 15.0
+      },
+      "runs": [
+        {
+          "wall_ms": 61.687874,
+          "rss_kib": 6008,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 60.716826,
+          "rss_kib": 5768,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 59.029194,
+          "rss_kib": 5736,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 60.420702,
+          "rss_kib": 5564,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 66.011464,
+          "rss_kib": 5688,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 62.301145,
+          "rss_kib": 5540,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 61.84886,
+          "rss_kib": 5732,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 60.478319,
+          "rss_kib": 5576,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 96.831321,
+          "rss_kib": 5748,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 61.448214,
+          "rss_kib": 5628,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 62.222567,
+          "rss_kib": 5352,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 61.869367,
+          "rss_kib": 5608,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 62.528416,
+          "rss_kib": 5468,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 58.322412,
+          "rss_kib": 5352,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 62.010408,
+          "rss_kib": 5268,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 91.239737,
+          "rss_kib": 5476,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 96.926449,
+          "rss_kib": 5816,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 63.280566,
+          "rss_kib": 5436,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 58.777665,
+          "rss_kib": 5620,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        },
+        {
+          "wall_ms": 62.156928,
+          "rss_kib": 5492,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 15
+        }
+      ]
+    }
+  },
+  "material": {
+    "base": {
+      "median": {
+        "wall_ms": 65.096531,
+        "rss_kib": 5264
+      },
+      "runs": [
+        {
+          "wall_ms": 65.096531,
+          "rss_kib": 5264
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 56.335219,
+        "rss_kib": 5488,
+        "hits": 3,
+        "builds": 1,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 56.335219,
+          "rss_kib": 5488,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "topology": {
+    "base": {
+      "median": {
+        "wall_ms": 50.649804,
+        "rss_kib": 3988
+      },
+      "runs": [
+        {
+          "wall_ms": 50.649804,
+          "rss_kib": 3988
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 49.286658,
+        "rss_kib": 4332,
+        "hits": 0,
+        "builds": 4,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 49.286658,
+          "rss_kib": 4332,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "round": {
+    "base": {
+      "median": {
+        "wall_ms": 46.232093,
+        "rss_kib": 4104
+      },
+      "runs": [
+        {
+          "wall_ms": 46.232093,
+          "rss_kib": 4104
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 48.145265,
+        "rss_kib": 4240,
+        "hits": 0,
+        "builds": 4,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 48.145265,
+          "rss_kib": 4240,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "crease": {
+    "base": {
+      "median": {
+        "wall_ms": 52.274553,
+        "rss_kib": 4068
+      },
+      "runs": [
+        {
+          "wall_ms": 52.274553,
+          "rss_kib": 4068
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 52.441444,
+        "rss_kib": 4104,
+        "hits": 0,
+        "builds": 4,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 52.441444,
+          "rss_kib": 4104,
+          "hits": 0,
+          "builds": 4,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "lighting": {
+    "base": {
+      "median": {
+        "wall_ms": 41.649092,
+        "rss_kib": 3764
+      },
+      "runs": [
+        {
+          "wall_ms": 41.649092,
+          "rss_kib": 3764
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 47.596861,
+        "rss_kib": 4064,
+        "hits": 3,
+        "builds": 1,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 47.596861,
+          "rss_kib": 4064,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "emission": {
+    "base": {
+      "median": {
+        "wall_ms": 62.353584,
+        "rss_kib": 3932
+      },
+      "runs": [
+        {
+          "wall_ms": 62.353584,
+          "rss_kib": 3932
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 71.16352,
+        "rss_kib": 4160,
+        "hits": 3,
+        "builds": 1,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 71.16352,
+          "rss_kib": 4160,
+          "hits": 3,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  }
+}

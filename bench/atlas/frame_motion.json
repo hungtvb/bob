@@ -1,0 +1,130 @@
+{
+  "shared_camera": {
+    "base": {
+      "median": {
+        "wall_ms": 1676.978467,
+        "rss_kib": 6072
+      },
+      "runs": [
+        {
+          "wall_ms": 1676.978467,
+          "rss_kib": 6072
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 1521.01094,
+        "rss_kib": 8096,
+        "hits": 119,
+        "builds": 1,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 1521.01094,
+          "rss_kib": 8096,
+          "hits": 119,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  },
+  "rotation": {
+    "base": {
+      "median": {
+        "wall_ms": 1662.427345,
+        "rss_kib": 6820
+      },
+      "runs": [
+        {
+          "wall_ms": 1662.427345,
+          "rss_kib": 6820
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 1515.864337,
+        "rss_kib": 7424,
+        "hits": 0,
+        "builds": 120,
+        "reuses": 714
+      },
+      "runs": [
+        {
+          "wall_ms": 1515.864337,
+          "rss_kib": 7424,
+          "hits": 0,
+          "builds": 120,
+          "reuses": 714
+        }
+      ]
+    }
+  },
+  "one_mesh": {
+    "base": {
+      "median": {
+        "wall_ms": 1911.795727,
+        "rss_kib": 6508
+      },
+      "runs": [
+        {
+          "wall_ms": 1911.795727,
+          "rss_kib": 6508
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 1859.811533,
+        "rss_kib": 7600,
+        "hits": 0,
+        "builds": 120,
+        "reuses": 595
+      },
+      "runs": [
+        {
+          "wall_ms": 1859.811533,
+          "rss_kib": 7600,
+          "hits": 0,
+          "builds": 120,
+          "reuses": 595
+        }
+      ]
+    }
+  },
+  "camera": {
+    "base": {
+      "median": {
+        "wall_ms": 6703.256893,
+        "rss_kib": 27168
+      },
+      "runs": [
+        {
+          "wall_ms": 6703.256893,
+          "rss_kib": 27168
+        }
+      ]
+    },
+    "candidate": {
+      "median": {
+        "wall_ms": 1830.308761,
+        "rss_kib": 27424,
+        "hits": 119,
+        "builds": 1,
+        "reuses": 0
+      },
+      "runs": [
+        {
+          "wall_ms": 1830.308761,
+          "rss_kib": 27424,
+          "hits": 119,
+          "builds": 1,
+          "reuses": 0
+        }
+      ]
+    }
+  }
+}

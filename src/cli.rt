@@ -444,7 +444,7 @@ fn decode_hdr(b: &[u8]) -> Option<(usize, usize, Vec<V3>)> {
 /// writes it to every picture and video the command line names; gives the render's statistics.
 #[unconfined]
 #[inline(never)]
-fn render_frame(it: &mut Interp, src: &str, o: &Opts, k: usize, n: usize, fps: usize, written: &mut Vec<String>) -> Result<String, String> {
+fn render_frame(cache: &mut render::FrameCache, it: &mut Interp, src: &str, o: &Opts, k: usize, n: usize, fps: usize, written: &mut Vec<String>) -> Result<String, String> {
     if n > 1 {
         eval_at(it, src, o, k, n, fps).map_err(|e| cat!("frame ", k, ": ", e))?;
     }
@@ -475,7 +475,7 @@ fn render_frame(it: &mut Interp, src: &str, o: &Opts, k: usize, n: usize, fps: u
         all = sc.parts.iter().map(|p| &p.1).collect();
     }
     let start = std::time::Instant::now();
-    let img = render::render(sc, &all, || rl(start.elapsed().as_secs_f64()) * 1000.0);
+    let img = render::render_cached(sc, &all, cache, || rl(start.elapsed().as_secs_f64()) * 1000.0);
     for path in &o.renders {
         let (w, h, px) = (img.w, img.h, &img.rgb);
         let mut f = st(path);
@@ -563,10 +563,11 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
             written.push(st(path));
         }
     }
+    let mut cache = render::FrameCache::new(n > 1);
     let mut render_stats = String::new();
     let mut k = 0;
     while k < n && !o.renders.is_empty() {
-        render_stats = render_frame(&mut it, &src, o, k, n, fps, &mut written)?;
+        render_stats = render_frame(&mut cache, &mut it, &src, o, k, n, fps, &mut written)?;
         k += 1;
     }
     if o.quiet { return Ok(()); }
