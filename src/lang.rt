@@ -1227,6 +1227,13 @@ fn stack_flag(a: &Args, key: &str, default: bool) -> Result<bool, String> {
     }
 }
 
+fn grab_vector(a: &Args, i: usize, key: &str) -> Result<V3, String> {
+    match a.get(i, key) {
+        Some(Value::List(xs)) if xs.len() == 3 => a.vec3(i, key, V3::zero()),
+        _ => Err(cat!("grab: ", key, " must be (x,y,z)")),
+    }
+}
+
 fn stack_index(mods: &Vec<&Modifier>, id: &str) -> Result<usize, String> {
     for (i, m) in mods.iter().enumerate() {
         if is(&m.id, id) { return Ok(i); }
@@ -2003,6 +2010,7 @@ impl Interp {
             "color" => 16,
             "shader" => 17,
             "deform" => 18,
+            "grab" => 19,
             _ => return None,
         })
     }
@@ -2627,6 +2635,13 @@ impl Interp {
                     let (ang, k, n) = if md < 3 { (a.num(3, "angle", rl(45.0))?, a.num(3, "factor", rl(0.5))?, count_of(a, 99, "subdivs", rl(0.0), 0.0, 24.0)?) } else { (rl(0.0), rl(0.0), 0) };
                     ops::deform(&m, md, ax, ang, k, n, &pts)
                 }
+            }
+            19 => {
+                let center = grab_vector(a, 1, "center")?;
+                let radius = a.num(2, "radius", rl(0.0))?;
+                let delta = grab_vector(a, 3, "delta")?;
+                ops::grab(&mut m, center, radius, delta, stack_flag(a, "mirror", false)?)?;
+                m
             }
             _ => m,
         }))
@@ -3663,6 +3678,7 @@ Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=tr
 Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
+ grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false) soft local translation, optional X symmetry
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
  inst(part,at=[...],rot=,scale=,name=,shared=false): copies as parts name_0, name_1, ... (name defaults to the part's)
  shell(t,open_top=true) solidify(t) offset(t) subsurf(levels) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)

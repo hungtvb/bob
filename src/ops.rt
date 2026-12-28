@@ -1696,3 +1696,32 @@ fn root(p: &mut Vec<usize>, mut x: usize) -> usize {
     }
     x
 }
+
+/// Compact smoothstep brush. Both sides sample the same unmodified vertex.
+fn grab_weight(p: V3, center: V3, radius: Real) -> Real {
+    let d = p.sub(center).len();
+    if d >= radius { return rl(0.0); }
+    let t = rl(1.0) - d / radius;
+    t * t * (rl(3.0) - rl(2.0) * t)
+}
+
+#[inline(never)]
+pub fn grab(m: &mut Mesh, center: V3, radius: Real, delta: V3, mirror: bool) -> Result<(), String> {
+    if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() || !delta.len2().is_finite() {
+        return Err(st("grab: expected finite center and delta, and positive finite radius"));
+    }
+    if mirror && center.x == rl(0.0) && delta.x != rl(0.0) {
+        return Err(st("grab: a mirrored stroke on x=0 requires delta.x=0"));
+    }
+    let reflected = v3(-center.x, center.y, center.z);
+    let flip = v3(-delta.x, delta.y, delta.z);
+    for p in m.verts.iter_mut() {
+        let a = grab_weight(*p, center, radius);
+        let b = if mirror && center.x != rl(0.0) { grab_weight(*p, reflected, radius) } else { rl(0.0) };
+        if a + b > rl(0.0) {
+            let shift = delta.mul(a).add(flip.mul(b));
+            *p = p.add(shift.mul(rl(1.0) / fmax(rl(1.0), a + b)));
+        }
+    }
+    Ok(())
+}
