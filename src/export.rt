@@ -226,8 +226,140 @@ impl Piece for Jf {
     }
 }
 
+/// Keep one copy of each distinct pose per moving part. Index zero
+/// selects the base mesh, all other indices are one-based morph weights.
+#[derive(Drop)]
+pub struct Track {
+    poses: Vec<Vec<V3>>,
+    keys: Vec<usize>,
+}
+
+#[derive(Drop)]
+pub struct Clip {
+    name: String,
+    times: Vec<Real>,
+    tracks: Vec<Track>,
+    corners: usize,
+}
+
+fn same_points(a: &Vec<V3>, b: &Vec<V3>) -> bool {
+    a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| *x == *y)
+}
+
+fn same_faces(a: &Mesh, b: &Mesh) -> bool {
+    if a.verts.len() != b.verts.len() || a.faces.len() != b.faces.len() { return false; }
+    for (f, g) in a.faces.iter().zip(b.faces.iter()) {
+        if f.len() != g.len() || !f.iter().zip(g.iter()).all(|(x,y)| *x == *y) { return false; }
+    }
+    true
+}
+
+impl Clip {
+    pub fn new(name: &str, base: &Scene) -> Clip {
+        let mut tracks = Vec::new();
+        for _ in &base.parts {
+            tracks.push(Track { poses: Vec::new(), keys: vec![0usize] });
+        }
+        Clip { name: st(name), times: vec![rl(0.0)], tracks, corners: 0 }
+    }
+
+    #[inline(never)]
+    pub fn sample(&mut self, base: &Scene, pose: &Scene, time: Real) -> Result<(), String> {
+        if pose.parts.len() != base.parts.len() {
+            return Err(st("--animate: part count changed"));
+        }
+        for (i, (name, m)) in pose.parts.iter().enumerate() {
+            let (expected, first) = base.parts.at(i);
+            if !is(expected, name) { return Err(cat!("--animate: expected part ", expected, ", got ", name)); }
+            if !same_faces(first, m) || first.smooth != m.smooth {
+                return Err(cat!("--animate: topology or smoothing changed for ", name));
+            }
+            let tr = self.tracks.at_mut(i);
+            let mut key = 0usize;
+            if !same_points(&first.verts, &m.verts) {
+                for (j, prior) in tr.poses.iter().enumerate() {
+                    if same_points(prior, &m.verts) { key = j.plus(1); break; }
+                }
+                if key == 0 {
+                    // Shading expands mesh faces into ordered triangle corners.
+                    // Same polygon indices alone do not guarantee the same diagonal.
+                    let (_, a) = first.tri_mesh();
+                    let (_, b) = m.tri_mesh();
+                    if a.len() != b.len() || !a.iter().zip(b.iter()).all(|(x,y)| x[0] == y[0] && x[1] == y[1] && x[2] == y[2]) {
+                        return Err(cat!("--animate: triangulation changed for ", name));
+                    }
+                    self.corners = self.corners.plus(a.len().times(3));
+                    if self.corners > 16000000 || tr.poses.len() >= 256 {
+                        return Err(st("--animate: too many morph targets, select fewer frames with --keys"));
+                    }
+                    tr.poses.push(m.verts.clone());
+                    key = tr.poses.len();
+                }
+            }
+            tr.keys.push(key);
+        }
+        self.times.push(time);
+        Ok(())
+    }
+
+    /// Reuse a prior timeline entry without evaluating a duplicate pose.
+    pub fn repeat(&mut self, source: usize, time: Real) {
+        for track in self.tracks.iter_mut() {
+            let key = *track.keys.at(source);
+            track.keys.push(key);
+        }
+        self.times.push(time);
+    }
+
+    pub fn moving(&self) -> bool { self.corners > 0 }
+}
+
+fn encoded_delta(q: Real, p: Real) -> Real {
+    let a = q.to_f32();
+    let b = p.to_f32();
+    rl(a as f64) - rl(b as f64)
+}
+
+#[inline(never)]
+fn write_delta(bin: &mut Vec<u8>, views: &mut String, accessors: &mut String, index: usize, base: &Vec<V3>, pose: &Vec<V3>) {
+    let off = bin.len();
+    let mut lo = V3::splat(rl(1e300));
+    let mut hi = V3::splat(rl(-1e300));
+    for (p, q) in base.iter().zip(pose.iter()) {
+        // Match glTF arithmetic: subtract the two encoded FP32 values.
+        let d = yup(v3(encoded_delta(q.x, p.x), encoded_delta(q.y, p.y), encoded_delta(q.z, p.z)));
+        lo = lo.min(d);
+        hi = hi.max(d);
+        push_f32(bin, d.x);
+        push_f32(bin, d.y);
+        push_f32(bin, d.z);
+    }
+    put!(*views, Sep);
+    put!(*views, "{\"buffer\":0,\"byteOffset\":", off, ",\"byteLength\":", bin.len().minus(off), ",\"target\":34962}");
+    put!(*accessors, Sep);
+    put!(*accessors, "{\"bufferView\":", index, ",\"componentType\":5126,\"count\":", base.len(), ",\"type\":\"VEC3\",\"min\":[", Jf(lo.x), ',', Jf(lo.y), ',', Jf(lo.z), "],\"max\":[", Jf(hi.x), ',', Jf(hi.y), ',', Jf(hi.z), "]}");
+}
+
+#[inline(never)]
+fn write_scalars(bin: &mut Vec<u8>, views: &mut String, accessors: &mut String, index: usize, off: usize, max: Real) {
+    let bytes = bin.len().minus(off);
+    put!(*views, Sep);
+    put!(*views, "{\"buffer\":0,\"byteOffset\":", off, ",\"byteLength\":", bytes, '}');
+    put!(*accessors, Sep);
+    put!(*accessors, "{\"bufferView\":", index, ",\"componentType\":5126,\"count\":", bytes / 4, ",\"type\":\"SCALAR\",\"min\":[0],\"max\":[", Jf(max), "]}");
+}
+
 /// glTF 2.0 binary, Y-up as the spec requires (our Z-up is rotated).
 pub fn glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>) -> Vec<u8> {
+    glb_clip(parts, scene, None)
+}
+
+#[inline(never)]
+pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<&Clip>) -> Vec<u8> {
+    let mut channels = String::new();
+    let mut samplers = String::new();
+    let mut shared: Vec<usize> = Vec::new();
+    let mut time_index = 0usize;
     let mut bin: Vec<u8> = Vec::new();
     let mut meshes = String::new();
     let mut accessors = String::new();
@@ -313,13 +445,72 @@ pub fn glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>) -> Vec<u8> {
         }
         put!(materials, '}');
         put!(meshes, Sep);
-        put!(meshes, "{\"name\":", Quoted(name, false), ",\"primitives\":[{\"attributes\":{\"POSITION\":", n_acc, ",\"NORMAL\":", n_acc.plus(1), "},\"indices\":", n_acc.plus(2), ",\"material\":", pi, "}]}");
+        put!(meshes, "{\"name\":", Quoted(name, false), ",\"primitives\":[{\"attributes\":{\"POSITION\":", n_acc, ",\"NORMAL\":", n_acc.plus(1), "},\"indices\":", n_acc.plus(2), ",\"material\":", pi);
+        n_acc = n_acc.plus(3);
+        n_view = n_view.plus(3);
+        let mut targets = String::new();
+        let mut weights = String::new();
+        if let Some(anim) = clip {
+            let track = anim.tracks.at(pi);
+            if !track.poses.is_empty() {
+                let mut pose = (*m).clone();
+                for verts in &track.poses {
+                    pose.verts = verts.clone();
+                    let sample = shade(&pose);
+                    write_delta(&mut bin, &mut views, &mut accessors, n_view, &sh.pos, &sample.pos);
+                    write_delta(&mut bin, &mut views, &mut accessors, n_view.plus(1), &sh.nrm, &sample.nrm);
+                    put!(targets, Sep);
+                    put!(targets, "{\"POSITION\":", n_acc, ",\"NORMAL\":", n_acc.plus(1), '}');
+                    put!(weights, Sep);
+                    put!(weights, '0');
+                    n_view = n_view.plus(2);
+                    n_acc = n_acc.plus(2);
+                }
+                if channels.is_empty() {
+                    time_index = n_acc;
+                    let off = bin.len();
+                    for t in &anim.times { push_f32(&mut bin, *t); }
+                    write_scalars(&mut bin, &mut views, &mut accessors, n_view, off, *anim.times.at(anim.times.len() - 1));
+                    n_view = n_view.plus(1);
+                    n_acc = n_acc.plus(1);
+                }
+                // Share identical weight sequences across synchronized meshes.
+                let mut sampler = shared.len();
+                for (j, prior) in shared.iter().enumerate() {
+                    let other = anim.tracks.at(*prior);
+                    if other.poses.len() == track.poses.len() && other.keys.iter().zip(track.keys.iter()).all(|(a,b)| *a == *b) {
+                        sampler = j;
+                        break;
+                    }
+                }
+                if sampler == shared.len() {
+                    shared.push(pi);
+                    let off = bin.len();
+                    for key in &track.keys {
+                        for (j, _) in track.poses.iter().enumerate() {
+                            push_f32(&mut bin, if *key == j.plus(1) { rl(1.0) } else { rl(0.0) });
+                        }
+                    }
+                    write_scalars(&mut bin, &mut views, &mut accessors, n_view, off, rl(1.0));
+                    put!(samplers, Sep);
+                    put!(samplers, "{\"input\":", time_index, ",\"output\":", n_acc, ",\"interpolation\":\"LINEAR\"}");
+                    n_view = n_view.plus(1);
+                    n_acc = n_acc.plus(1);
+                }
+                put!(channels, Sep);
+                put!(channels, "{\"sampler\":", sampler, ",\"target\":{\"node\":", pi, ",\"path\":\"weights\"}}");
+            }
+        }
+        if !targets.is_empty() {
+            put!(meshes, ",\"targets\":[", targets, "]}],\"weights\":[", weights, "]}");
+        } else {
+            put!(meshes, "}]}");
+        }
+
         put!(nodes, Sep);
         put!(nodes, "{\"name\":", Quoted(name, false), ",\"mesh\":", pi, '}');
         put!(node_ids, Sep);
         put!(node_ids, pi);
-        n_acc = n_acc.plus(3);
-        n_view = n_view.plus(3);
         pi = pi.plus(1);
     }
     // Lights and camera.
@@ -387,6 +578,9 @@ pub fn glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>) -> Vec<u8> {
     let mut json = st("{\"asset\":{\"version\":\"2.0\",\"generator\":\"bob\"},");
     if !ext_list.is_empty() {
         put!(json, "\"extensionsUsed\":[", ext_list, "],");
+    }
+    if let Some(anim) = clip {
+        put!(json, "\"animations\":[{\"name\":", Quoted(&anim.name, false), ",\"channels\":[", channels, "],\"samplers\":[", samplers, "]}],");
     }
     put!(json, cams, "\"scene\":0,\"scenes\":[{\"nodes\":[", node_ids, "]}],\"nodes\":[", nodes, "],\"meshes\":[", meshes, "],\"materials\":[", materials, "],\"accessors\":[", accessors, "],\"bufferViews\":[", views, "],\"buffers\":[{\"byteLength\":", bin.len(), "}]");
     if !lights_json.is_empty() {

@@ -3872,8 +3872,9 @@ sheet([[(x,y,z),...],...],t=0.02,wrap_u=false): a grid of points thickened t (cl
 sweep frames the profile as Sculta does (x along d x Z, y along d x x); scale and twist act at path points, so give a dense path
 Sculta's names work too: cube cylinder uvsphere tube_cyl lathe prism ngon translate rotate chamfer hollow subdivide union subtract difference material lamp sky settings
 @cli
-bob eval [--mesh input.obj|input.stl] [--json|--full] [--out f.glb|.stl|.obj]... [--render f.png|.gif|.y4m] [--preview] [--scene] [--spp N] [--size WxH] [--frames N] [--fps F] [script|-]
+bob eval [--mesh input.obj|input.stl] [--json|--full] [--out f.glb|.stl|.obj]... [--render f.png|.gif|.y4m] [--preview] [--scene] [--spp N] [--size WxH] [--frames N] [--fps F] [--animate NAME] [--keys 0,...,N-1] [script|-]
 bob render --out f.png|.gif|.y4m [options] script   bob inspect f.stl|f.obj   bob spec [topic]   bob version
+ --animate NAME exports scene mesh motion to GLB. --keys 0,2,4=0 reuses frame 0 at frame 4.
  --mesh binds _input for each frame (geometry only, same loader as inspect).
  --json: {"ok","elapsed_ms","parts":{name:{faces,watertight,components,genus,volume,bbox_min,bbox_max}},"lights"} to 4 digits; a part adds
   material if set, boundary_edges, non_manifold_edges, open_at if leaky; then warnings, log, written, render if any. Error: {"ok":false,"error":"line L col C: ..."}

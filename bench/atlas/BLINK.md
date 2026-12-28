@@ -13,7 +13,7 @@ python bench/atlas/blink.py bob Head.obj Blink.glb
 python bench/check_glb.py Blink.glb
 ```
 
-Bob dựng hình và render trực tiếp. Tiện ích Python dùng NumPy gọi Bob xuất năm tư thế và ghi bốn morph target cùng clip Blink vào GLB. Xuất animation trực tiếp từ CLI vẫn là việc tiếp theo. Tệp MP4 xem thử trước đó dùng 13 tư thế đã render theo lịch chớp, lệnh trên dựng lại mỗi khung.
+Bob dựng hình và render trực tiếp. Tiện ích Python dùng NumPy gọi Bob xuất năm tư thế và ghi bốn morph target cùng clip Blink vào GLB. Từ [P3.8](NATIVE-GLB.md), CLI có thể xuất GLB động trực tiếp. Giữ tiện ích này để đối chiếu. Tệp MP4 xem thử trước đó dùng 13 tư thế đã render theo lịch chớp, lệnh trên dựng lại mỗi khung.
 
 Kiểm tra độc lập trong môi trường có Node.js, three 0.180.0 và gltf-validator 2.0.0-dev.3.10 bằng `node bench/atlas/check_blink.mjs Blink.glb`. Có thể chép riêng tệp kiểm tra vào thư mục có các gói này. Three.js chỉ dùng trong bước kiểm tra phát lại.
 

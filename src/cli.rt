@@ -19,6 +19,8 @@ struct Opts {
     outs: Vec<String>,
     renders: Vec<String>,
     scene: bool,
+    animate: String,
+    keys: Vec<(usize, usize)>,
     spp: usize,
     size: (usize, usize),
     script: String,
@@ -125,7 +127,7 @@ fn usage() -> String {
 
 #[unconfined]
 fn parse_opts(args: &Vec<String>, start: usize) -> Result<Opts, String> {
-    let mut o = Opts { input_mesh: None, json: false, outs: Vec::new(), renders: Vec::new(), scene: false, spp: 0, size: (0, 0), script: st("-"), quiet: false, frames: 0, fps: 0, full: false, preview: false };
+    let mut o = Opts { input_mesh: None, json: false, outs: Vec::new(), renders: Vec::new(), scene: false, animate: String::new(), keys: Vec::new(), spp: 0, size: (0, 0), script: st("-"), quiet: false, frames: 0, fps: 0, full: false, preview: false };
     let mut i = start;
     while i < args.len() {
         let a = args[i].as_str();
@@ -157,6 +159,33 @@ fn parse_opts(args: &Vec<String>, start: usize) -> Result<Opts, String> {
             "--preview" => o.preview = true,
             "--quiet" | "-q" => o.quiet = true,
             "--scene" => o.scene = true,
+            "--animate" => {
+                o.animate = next(i)?;
+                if o.animate.is_empty() { return Err(st("--animate needs a clip name")); }
+                o.scene = true;
+                i += 1;
+            }
+            "--keys" => {
+                let list = next(i)?;
+                for item in list.split(',') {
+                    let pair: Vec<&str> = item.split('=').collect();
+                    if pair.len() > 2 || pair.is_empty() { return Err(st("--keys expects frame or frame=earlier_frame")); }
+                    let k = pair.at(0).parse::<usize>().map_err(|_| st("--keys expects comma-separated frame numbers"))?;
+                    if !o.keys.is_empty() && k <= o.keys.at(o.keys.len() - 1).0 {
+                        return Err(st("--keys must be strictly increasing"));
+                    }
+                    let mut source = o.keys.len();
+                    if pair.len() == 2 {
+                        let prior = pair.at(1).parse::<usize>().map_err(|_| st("--keys expects a source frame after ="))?;
+                        for (j, (frame, _)) in o.keys.iter().enumerate() {
+                            if *frame == prior { source = j; break; }
+                        }
+                        if source == o.keys.len() { return Err(st("--keys can only reuse a listed earlier frame")); }
+                    }
+                    o.keys.push((k, source));
+                }
+                i += 1;
+            }
             "--strict" | "--no-strict" => {}
             "--out" | "-o" => {
                 let v = next(i)?;
@@ -530,6 +559,38 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
     if n < 1 || n > 10000 || fps < 1 || fps > 1000 {
         return Err(st("frames must be 1 to 10000 and fps 1 to 1000"));
     }
+    if o.animate.is_empty() && !o.keys.is_empty() { return Err(st("--keys requires --animate")); }
+    let mut animation = None;
+    if !o.animate.is_empty() {
+        if o.outs.is_empty() || o.outs.iter().any(|p| !ends_with_ci(p, ".glb")) || n < 2 {
+            return Err(st("--animate requires GLB output and at least two frames"));
+        }
+        if !o.keys.is_empty() && (o.keys.at(0).0 != 0 || o.keys.at(o.keys.len() - 1).0 != n - 1) {
+            return Err(st("--keys must start at 0 and end at frames-1"));
+        }
+        if n != o.frames.max(1) || fps != fps0 { eval_at(&mut it, &src, o, 0, n, fps)?; }
+        it.scene.expand();
+        let mut clip = export::Clip::new(&o.animate, &it.scene);
+        let mut sample = Interp::new();
+        let count = if o.keys.is_empty() { n } else { o.keys.len() };
+        let mut j = 1usize;
+        while j < count {
+            let (f, source) = if o.keys.is_empty() { (j, j) } else { *o.keys.at(j) };
+            let time = rl(f.f64()) / fps.f64();
+            if source < j {
+                clip.repeat(source, time);
+                j = j.plus(1);
+                continue;
+            }
+            eval_at(&mut sample, &src, o, f, n, fps).map_err(|e| cat!("frame ", f, ": ", e))?;
+            sample.scene.expand();
+            clip.sample(&it.scene, &sample.scene, time).map_err(|e| cat!("frame ", f, ": ", e))?;
+            j = j.plus(1);
+        }
+        if !clip.moving() { return Err(st("--animate: no mesh motion at the selected frames")); }
+        animation = Some(clip);
+    }
+    let sc = &it.scene;
     // Borrow concrete parts; materialize deferred meshes only for requested files.
     let mut written: Vec<String> = Vec::new();
     if !o.outs.is_empty() {
@@ -556,7 +617,7 @@ fn cmd_eval(o: &Opts) -> Result<(), String> {
             } else if is_obj(path) {
                 export::obj(&refs)
             } else if ends_with_ci(path, ".glb") {
-                export::glb(&refs, Some(sc))
+                export::glb_clip(&refs, Some(sc), animation.as_ref())
             } else {
                 return Err(cat!("unsupported output format: ", path));
             };

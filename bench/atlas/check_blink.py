@@ -31,7 +31,7 @@ def check(exe, root, head=None):
     out = root / "clock.glb"
     frames, weights = zip(*KEYS)
     for frame in [0, 36, 38, 39, 40, 42, 44, 46, 51, 55, 109, 113, 114, 116, 123, 127, 155]:
-        src.write_text(template.replace("_phase = 60*t", f"_phase = {frame}"))
+        src.write_text(template.replace("_phase = frame*60/fps", f"_phase = {frame}"))
         subprocess.run([exe, "eval", "--quiet", "--mesh", head, "--scene", "--out", out, src], check=True)
         _, _, geom = read(out)
         # At u=0 the outer rim has radius factor 1.068.
