@@ -1,0 +1,26 @@
+# S0.1 MakeHuman CC0 portrait, capped at the base. Model units: metres.
+_lid = [(.013,-.141,.17),(.02,-.142,.173),(.03,-.142,.174),(.037,-.139,.173),(.045,-.135,.17)]
+_brow = [(.011,-.147,.182),(.021,-.149,.186),(.034,-.146,.186),(.046,-.138,.183),(.053,-.129,.178)]
+_cheek = [(.016,-.144,.13),(.021,-.141,.122),(.026,-.139,.113),(.029,-.136,.102),(.03,-.132,.094)]
+_lip = [(0,-.154,.104),(.007,-.153,.105),(.013,-.15,.104),(.02,-.145,.103),(.026,-.14,.101)]
+_soft = [(0,0),(.25,.74),(.48,1),(.78,.58),(1,0)]
+_lift = modifier("brow","inflate",path=_brow,amount=.0022,radius=.012,pressure=_soft,mirror=true,surface=true)
+_crease = modifier("lid","crease",path=_lid,depth=.00085,pinch=.07,radius=.0032,pressure=[(0,0),(.38,1),(.75,.79),(1,0)],mirror=true,surface=true)
+_fold = modifier("cheek","crease",path=_cheek,depth=.00125,pinch=.055,radius=.006,pressure=[(0,0),(.23,1),(.58,.43),(1,0)],mirror=true,surface=true)
+_bow = modifier("lip","inflate",path=_lip,amount=.001,radius=.004,pressure=[(0,.42),(.24,1),(.69,.51),(1,0)],mirror=true,surface=true)
+_blank = _input | subsurf(1)
+_sculpt = stack(_blank,[_lift,_crease,_fold,_bow])
+def clay(p) = p | smooth(64) | mat(color=(.46,.302,.218),roughness=.54)
+bust = clay(_sculpt)
+inst(clay(sphere(1,64,rings=44) | scale(.0147,.0173,.0146)),at=[(s*.02931,-.12213,.1689) for s in [-1,1]],name="eyes")
+inst(sphere(1,48,rings=32) | scale(.00545,.0015,.00555) | mat(color=(.20,.114,.075),roughness=.4),at=[(s*.02931,-.1389,.1692) for s in [-1,1]],name="iris")
+inst(sphere(1,40,rings=24) | scale(.00262,.0009,.00262) | mat(color=(.046,.025,.017),roughness=.32),at=[(s*.02931,-.14008,.1692) for s in [-1,1]],name="pupil")
+base = cyl(1,.025,128) | scale(.16,.097,1) | move(0,-.012,-.026) | mat(color=(.056,.048,.042),roughness=.38)
+backdrop = box(8,.01,4,at=(0,1.6,1.977)) | mat(color=(.05,.073,.09),roughness=.92)
+ground(color=(.042,.057,.078),roughness=.72)
+world(color=(.17,.21,.27),strength=.53)
+light("area",at=(-.42,-.32,.45),look=(0,-.05,.14),power=5,size=.23,color=(1,.88,.74))
+light("area",at=(.51,-.3,.23),look=(0,-.05,.14),power=1.4,size=.4,color=(.63,.78,1))
+light("area",at=(.22,.35,.53),look=(0,-.05,.14),power=5,size=.34,color=(.95,.91,.84))
+camera((.27,-.72,.193),(0,-.105,.162),fov=22)
+render(size=(960,1080),spp=48,bounces=4,denoise=true,tonemap=aces)

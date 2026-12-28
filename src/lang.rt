@@ -1282,6 +1282,31 @@ fn brush_path(points: &Value, name: &str) -> Result<Vec<V3>, String> {
     Ok(out)
 }
 
+/// Pressure keys use normalized arc length, independent of path sampling.
+fn brush_pressure(a: &Args) -> Result<Vec<(Real, Real)>, String> {
+    let mut keys = Vec::new();
+    let rows = match a.kw("pressure") {
+        None => return Ok(keys),
+        Some(Value::List(rows)) => rows,
+        _ => return Err(cat!(a.fname, ": pressure expects [(position, force), ...]")),
+    };
+    let mut prev = rl(-1.0);
+    for row in rows {
+        if let Value::List(pair) = row {
+            if let (Some(Value::Num(x)), Some(Value::Num(y))) = (pair.get(0), pair.get(1)) {
+                if pair.len() == 2 && *x > prev && *x >= rl(0.0) && *x <= rl(1.0) && *y >= rl(0.0) && *y <= rl(1.0) {
+                    keys.push((*x, *y));
+                    prev = *x;
+                    continue;
+                }
+            }
+        }
+        return Err(cat!(a.fname, ": pressure needs increasing positions and forces in 0..1"));
+    }
+    if keys.is_empty() { return Err(cat!(a.fname, ": empty pressure profile")); }
+    Ok(keys)
+}
+
 fn brush_vector(a: &Args, i: usize, key: &str) -> Result<V3, String> {
     match a.get(i, key) {
         Some(Value::List(xs)) if xs.len() == 3 => a.vec3(i, key, V3::zero()),
@@ -2698,11 +2723,13 @@ impl Interp {
             19 | 20 | 21 | 22 | 23 => {
                 let mut path = Vec::new();
                 let mut taper = rl(0.0);
+                let mut pressure = Vec::new();
                 let center = if let Some(points) = a.kw("path") {
                     if a.pos.len() > 1 || a.kw("center").is_some() {
                         return Err(cat!(name, ": path replaces center, use named brush arguments"));
                     }
                     path = brush_path(points, name)?;
+                    pressure = brush_pressure(a)?;
                     taper = match a.kw("taper") {
                         None => rl(0.0),
                         Some(Value::Num(t)) if t.is_finite() && *t >= rl(0.0) => *t,
@@ -2735,7 +2762,7 @@ impl Interp {
                         }
                     }
                 };
-                ops::sculpt(&mut m, center, &path, taper, radius, brush, stack_flag(a, "mirror", false)?, stack_flag(a, "surface", false)?, &brush_mask(a)?)?;
+                ops::sculpt(&mut m, center, &path, taper, &pressure, radius, brush, stack_flag(a, "mirror", false)?, stack_flag(a, "surface", false)?, &brush_mask(a)?)?;
                 m
             }
             _ => m,
@@ -3773,7 +3800,7 @@ Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=tr
 Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
- Brush paths: replace center with path=[(x,y,z),...], taper=0 and name all other arguments
+ Brush paths: replace center with path=[(x,y,z),...], taper=0, pressure=[(0,1),(1,1)] and name all other arguments
  crease(center,radius,depth,pinch=.28) smooth_local(center,radius,strength=0..1) accept mirror, surface and mask
  inflate(center,radius,amount) pinch(center,radius,strength) accept the same mirror, surface and mask options as grab
  grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false,surface=false,mask=[]) mask entries: ((x,y,z),radius,strength)

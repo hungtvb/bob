@@ -1761,11 +1761,29 @@ fn brush_flood(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, dist: &mut Vec<Real>, heap:
     }
 }
 
+/// Clamp beyond the outer keys. Smoothstep keeps the slope continuous
+/// and cannot overshoot even when a force drops to zero inside the path.
+fn pressure_at(keys: &Vec<(Real, Real)>, u: Real) -> Real {
+    if keys.is_empty() { return rl(1.0); }
+    let mut lo = 0usize;
+    let mut hi = keys.len() - 1;
+    if u <= keys.at(lo).0 { return keys.at(lo).1; }
+    if u >= keys.at(hi).0 { return keys.at(hi).1; }
+    while hi - lo > 1 {
+        let mid = lo.plus((hi - lo) / 2);
+        if u < keys.at(mid).0 { hi = mid; } else { lo = mid; }
+    }
+    let (x, a) = *keys.at(lo);
+    let (y, b) = *keys.at(hi);
+    let t = (u - x) / (y - x);
+    a + (b - a) * t * t * (rl(3.0) - rl(2.0) * t)
+}
+
 /// One minimum-distance field for the whole stroke. Project onto segments
 /// before moving vertices so dense control points do not deepen the crease.
 #[inline(never)]
-fn curve_field(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, path: &Vec<V3>, radius: Real, taper: Real, surface: bool, reflected: bool) -> Vec<(V3, Real)> {
-    let mut field = vec![(V3::zero(), radius); verts.len()];
+fn curve_field(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, path: &Vec<V3>, radius: Real, taper: Real, pressure: &Vec<(Real, Real)>, surface: bool, reflected: bool) -> Vec<(V3, Real, Real)> {
+    let mut field = vec![(V3::zero(), radius, rl(1.0)); verts.len()];
     let mut along = vec![rl(0.0); verts.len()];
     let mut length = rl(0.0);
     let mut seeds = Vec::new();
@@ -1787,7 +1805,7 @@ fn curve_field(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, path: &Vec<V3>, radius: Rea
             let q = start.add(dir.mul(t));
             let d = p.sub(q).len();
             if d < field.at(i).1 {
-                *field.at_mut(i) = (q, d);
+                *field.at_mut(i) = (q, d, rl(1.0));
                 *along.at_mut(i) = length + t;
             }
             if surface && d < radius { candidates.push(i); }
@@ -1828,6 +1846,9 @@ fn curve_field(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, path: &Vec<V3>, radius: Rea
         let s = *along.at(i);
         let fade = if taper > rl(0.0) { rl(1.0) - brush_weight(fmin(s, length - s), taper) } else { rl(1.0) };
         entry.1 = brush_weight(entry.1, radius) * fade;
+        if entry.1 > rl(0.0) && !pressure.is_empty() {
+            entry.2 = pressure_at(pressure, s / length);
+        }
     }
     field
 }
@@ -1898,7 +1919,7 @@ fn smooth_offsets(verts: &Vec<V3>, adj: &Vec<Vec<u32>>) -> Vec<V3> {
 }
 
 #[inline(never)]
-pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
+pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, pressure: &Vec<(Real, Real)>, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
     if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() {
         return Err(st("grab/inflate/pinch/crease/smooth_local: expected finite center and positive finite radius"));
     }
@@ -1930,8 +1951,8 @@ pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, radius: Rea
     let mut stroke = Vec::new();
     let mut twin = Vec::new();
     if curve {
-        stroke = curve_field(&m.verts, &adj, path, radius, taper, surface, false);
-        if paired { twin = curve_field(&m.verts, &adj, path, radius, taper, surface, true); }
+        stroke = curve_field(&m.verts, &adj, path, radius, taper, pressure, surface, false);
+        if paired { twin = curve_field(&m.verts, &adj, path, radius, taper, pressure, surface, true); }
     } else if surface {
         left = brush_distances(&m.verts, &adj, center, radius);
         if paired { right = brush_distances(&m.verts, &adj, reflected, radius); }
@@ -1961,6 +1982,11 @@ pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, radius: Rea
                     }
                 }
             }
+            // Normalize geometric overlap before pressure so mirrored
+            // strokes at half pressure still produce half the displacement.
+            let overlap = fmax(rl(1.0), a + b);
+            let a = if curve { a * stroke.at(i).2 } else { a };
+            let b = if curve && paired { b * twin.at(i).2 } else { b };
             let shift = match brush {
                 Brush::Grab(_) => delta.mul(a).add(flip.mul(b)),
                 Brush::Inflate(amount) => normals.at(i).mul(amount * (a + b)),
@@ -1979,7 +2005,7 @@ pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, radius: Rea
                     }
                 }
             };
-            *p = p.add(shift.mul((rl(1.0) - w) / fmax(rl(1.0), a + b)));
+            *p = p.add(shift.mul((rl(1.0) - w) / overlap));
         }
     }
     Ok(())
