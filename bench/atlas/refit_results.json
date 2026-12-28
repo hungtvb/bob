@@ -1,0 +1,2800 @@
+{
+  "pairs": {
+    "drift": {
+      "base": {
+        "median": {
+          "wall_ms": 86.5164015,
+          "rss_kib": 5990.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.3,
+          "trace": 4.3
+        },
+        "runs": [
+          {
+            "wall_ms": 88.536035,
+            "rss_kib": 6152,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 86.849763,
+            "rss_kib": 5912,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 82.096192,
+            "rss_kib": 5936,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 81.224037,
+            "rss_kib": 6100,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 84.075495,
+            "rss_kib": 5848,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 89.094938,
+            "rss_kib": 6144,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 82.972767,
+            "rss_kib": 5828,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 89.448129,
+            "rss_kib": 6020,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 83.976192,
+            "rss_kib": 5988,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.584859,
+            "rss_kib": 6292,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 86.18304,
+            "rss_kib": 5896,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 87.046532,
+            "rss_kib": 5980,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 103.731562,
+            "rss_kib": 6240,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 7.0
+          },
+          {
+            "wall_ms": 84.955872,
+            "rss_kib": 5996,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 79.986519,
+            "rss_kib": 5936,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 103.956878,
+            "rss_kib": 5828,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 7.0
+          },
+          {
+            "wall_ms": 84.088269,
+            "rss_kib": 5900,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 93.637851,
+            "rss_kib": 6116,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 91.156905,
+            "rss_kib": 6108,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 5.5
+          },
+          {
+            "wall_ms": 87.204621,
+            "rss_kib": 5992,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 6.1
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 86.24057300000001,
+          "rss_kib": 6182.0,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 3.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 1533.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.0,
+          "trace": 4.4
+        },
+        "runs": [
+          {
+            "wall_ms": 109.05988,
+            "rss_kib": 6580,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 124.355191,
+            "rss_kib": 6684,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 6.4
+          },
+          {
+            "wall_ms": 87.190371,
+            "rss_kib": 6256,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.1
+          },
+          {
+            "wall_ms": 80.693372,
+            "rss_kib": 6064,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 85.012581,
+            "rss_kib": 6072,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 82.816644,
+            "rss_kib": 6100,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 86.357375,
+            "rss_kib": 6220,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 86.490528,
+            "rss_kib": 6348,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 84.848727,
+            "rss_kib": 6148,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 5.6
+          },
+          {
+            "wall_ms": 94.247493,
+            "rss_kib": 6352,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.9,
+            "trace": 11.3
+          },
+          {
+            "wall_ms": 90.427934,
+            "rss_kib": 6372,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 88.068443,
+            "rss_kib": 6368,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 85.621684,
+            "rss_kib": 6068,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 84.517869,
+            "rss_kib": 6056,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 91.025684,
+            "rss_kib": 6104,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 81.844346,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 86.179044,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 83.826779,
+            "rss_kib": 6216,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 85.653972,
+            "rss_kib": 6100,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 86.302102,
+            "rss_kib": 6256,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 7.0
+          }
+        ]
+      }
+    },
+    "sparse": {
+      "base": {
+        "median": {
+          "wall_ms": 84.55383800000001,
+          "rss_kib": 6070.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.3,
+          "trace": 4.35
+        },
+        "runs": [
+          {
+            "wall_ms": 84.331088,
+            "rss_kib": 5972,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 85.33847,
+            "rss_kib": 6040,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 82.36226,
+            "rss_kib": 6096,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 96.563651,
+            "rss_kib": 6152,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 89.811182,
+            "rss_kib": 6240,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 84.403777,
+            "rss_kib": 6148,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 85.571837,
+            "rss_kib": 5864,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.589293,
+            "rss_kib": 6244,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 84.703899,
+            "rss_kib": 6092,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.621412,
+            "rss_kib": 6128,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 82.116079,
+            "rss_kib": 6048,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 84.723093,
+            "rss_kib": 5860,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 80.978995,
+            "rss_kib": 5848,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.2,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 86.097189,
+            "rss_kib": 6156,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 81.652514,
+            "rss_kib": 6108,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 90.53478,
+            "rss_kib": 6152,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 88.466229,
+            "rss_kib": 5716,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.987246,
+            "rss_kib": 5860,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 84.317138,
+            "rss_kib": 5988,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 88.810451,
+            "rss_kib": 5952,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 84.072338,
+          "rss_kib": 6170.0,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 3.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 477.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.0,
+          "trace": 4.3
+        },
+        "runs": [
+          {
+            "wall_ms": 86.903451,
+            "rss_kib": 6176,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 83.989049,
+            "rss_kib": 6292,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 7.8
+          },
+          {
+            "wall_ms": 80.945435,
+            "rss_kib": 6004,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 125.79017,
+            "rss_kib": 6164,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 6.6
+          },
+          {
+            "wall_ms": 121.460631,
+            "rss_kib": 6252,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 83.151045,
+            "rss_kib": 6060,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 6.8
+          },
+          {
+            "wall_ms": 85.80253,
+            "rss_kib": 6184,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 81.711135,
+            "rss_kib": 6320,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 83.94321,
+            "rss_kib": 6020,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 83.108116,
+            "rss_kib": 6088,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 82.567686,
+            "rss_kib": 6224,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 80.362752,
+            "rss_kib": 5888,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 81.719899,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 84.162461,
+            "rss_kib": 6156,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 101.01355,
+            "rss_kib": 6564,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 85.376966,
+            "rss_kib": 6332,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 87.207153,
+            "rss_kib": 6092,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 84.155627,
+            "rss_kib": 6224,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 84.645396,
+            "rss_kib": 6192,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 82.090812,
+            "rss_kib": 5992,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 477.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.1,
+            "trace": 4.4
+          }
+        ]
+      }
+    },
+    "rotate": {
+      "base": {
+        "median": {
+          "wall_ms": 88.4100905,
+          "rss_kib": 6258.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.7,
+          "trace": 4.4
+        },
+        "runs": [
+          {
+            "wall_ms": 89.714368,
+            "rss_kib": 6424,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 88.613759,
+            "rss_kib": 6336,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 95.346403,
+            "rss_kib": 6588,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 90.787171,
+            "rss_kib": 6208,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 90.591199,
+            "rss_kib": 6300,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 93.008786,
+            "rss_kib": 6372,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 6.8
+          },
+          {
+            "wall_ms": 90.837341,
+            "rss_kib": 6380,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 87.97744,
+            "rss_kib": 6032,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 88.206422,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 3.6
+          },
+          {
+            "wall_ms": 87.120604,
+            "rss_kib": 6168,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 85.421097,
+            "rss_kib": 6504,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 84.076239,
+            "rss_kib": 6212,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 109.205614,
+            "rss_kib": 6160,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 5.2
+          },
+          {
+            "wall_ms": 85.536756,
+            "rss_kib": 6132,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 5.2
+          },
+          {
+            "wall_ms": 85.913466,
+            "rss_kib": 6268,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.40518,
+            "rss_kib": 6368,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 117.933165,
+            "rss_kib": 6248,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 6.0
+          },
+          {
+            "wall_ms": 103.882279,
+            "rss_kib": 6920,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.0,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 86.779406,
+            "rss_kib": 6232,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 82.340533,
+            "rss_kib": 6224,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.3
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 88.41112150000001,
+          "rss_kib": 6508.0,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 3.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 1647.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.4,
+          "trace": 4.5
+        },
+        "runs": [
+          {
+            "wall_ms": 86.342235,
+            "rss_kib": 6564,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 88.435272,
+            "rss_kib": 6640,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 88.969999,
+            "rss_kib": 6560,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 87.068877,
+            "rss_kib": 6236,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 88.70926,
+            "rss_kib": 6540,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 108.265493,
+            "rss_kib": 7140,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 86.589714,
+            "rss_kib": 6400,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 7.1
+          },
+          {
+            "wall_ms": 88.386971,
+            "rss_kib": 6380,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 88.70209,
+            "rss_kib": 6500,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 91.662901,
+            "rss_kib": 6400,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 90.288744,
+            "rss_kib": 6820,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 86.081165,
+            "rss_kib": 6564,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 85.161776,
+            "rss_kib": 6516,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.683764,
+            "rss_kib": 6384,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 83.677635,
+            "rss_kib": 6488,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 83.726218,
+            "rss_kib": 6460,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 95.3607,
+            "rss_kib": 6484,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 94.67671,
+            "rss_kib": 6652,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 87.421382,
+            "rss_kib": 6656,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 88.649297,
+            "rss_kib": 6324,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1647.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          }
+        ]
+      }
+    },
+    "shuffle": {
+      "base": {
+        "median": {
+          "wall_ms": 87.5445725,
+          "rss_kib": 5986.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.5,
+          "trace": 4.8
+        },
+        "runs": [
+          {
+            "wall_ms": 85.092182,
+            "rss_kib": 5952,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 89.054635,
+            "rss_kib": 5892,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.786189,
+            "rss_kib": 6156,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 84.511083,
+            "rss_kib": 6252,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 85.055331,
+            "rss_kib": 6060,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 93.4058,
+            "rss_kib": 6052,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.068692,
+            "rss_kib": 5976,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.397405,
+            "rss_kib": 5900,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 85.300625,
+            "rss_kib": 6060,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.69174,
+            "rss_kib": 5868,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 93.222153,
+            "rss_kib": 6128,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 91.839472,
+            "rss_kib": 5908,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 7.0
+          },
+          {
+            "wall_ms": 86.615434,
+            "rss_kib": 5984,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 89.541061,
+            "rss_kib": 5988,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 5.0
+          },
+          {
+            "wall_ms": 88.490406,
+            "rss_kib": 5924,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.9
+          },
+          {
+            "wall_ms": 91.604494,
+            "rss_kib": 6072,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 5.5
+          },
+          {
+            "wall_ms": 86.845854,
+            "rss_kib": 5960,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 86.635187,
+            "rss_kib": 5880,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 101.691701,
+            "rss_kib": 6364,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.38258,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.9
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 88.654695,
+          "rss_kib": 6182.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "refits": 0.0,
+          "quality_rebuilds": 2.0,
+          "nodes_updated": 0.0,
+          "refit_skips": 1.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.5,
+          "trace": 4.9
+        },
+        "runs": [
+          {
+            "wall_ms": 86.311824,
+            "rss_kib": 6060,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.9
+          },
+          {
+            "wall_ms": 85.908718,
+            "rss_kib": 6084,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.9
+          },
+          {
+            "wall_ms": 86.668231,
+            "rss_kib": 6044,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.9
+          },
+          {
+            "wall_ms": 91.920861,
+            "rss_kib": 6212,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 5.0
+          },
+          {
+            "wall_ms": 90.03847,
+            "rss_kib": 6240,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 5.0
+          },
+          {
+            "wall_ms": 88.856161,
+            "rss_kib": 6128,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 100.250842,
+            "rss_kib": 6360,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 7.0
+          },
+          {
+            "wall_ms": 84.682025,
+            "rss_kib": 6172,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 93.940167,
+            "rss_kib": 6256,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 89.574145,
+            "rss_kib": 6192,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 5.8
+          },
+          {
+            "wall_ms": 85.741212,
+            "rss_kib": 6292,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 87.985795,
+            "rss_kib": 5792,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.9
+          },
+          {
+            "wall_ms": 90.580465,
+            "rss_kib": 6328,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 88.626206,
+            "rss_kib": 5908,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 92.637547,
+            "rss_kib": 6192,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 7.4
+          },
+          {
+            "wall_ms": 92.542651,
+            "rss_kib": 6104,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 88.683184,
+            "rss_kib": 6068,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 6.5
+          },
+          {
+            "wall_ms": 86.614233,
+            "rss_kib": 6208,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.4,
+            "trace": 6.5
+          },
+          {
+            "wall_ms": 85.075794,
+            "rss_kib": 6212,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 85.644203,
+            "rss_kib": 6052,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 2.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 1.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          }
+        ]
+      }
+    },
+    "count": {
+      "base": {
+        "median": {
+          "wall_ms": 78.895441,
+          "rss_kib": 5812,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.3,
+          "trace": 4.2
+        },
+        "runs": [
+          {
+            "wall_ms": 78.895441,
+            "rss_kib": 5812,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 84.145931,
+          "rss_kib": 5816,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "refits": 0.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 0.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.3,
+          "trace": 4.2
+        },
+        "runs": [
+          {
+            "wall_ms": 84.145931,
+            "rss_kib": 5816,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          }
+        ]
+      }
+    },
+    "geometry": {
+      "base": {
+        "median": {
+          "wall_ms": 97.722764,
+          "rss_kib": 5988,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 0.0,
+          "bvh": 0.4,
+          "trace": 4.4
+        },
+        "runs": [
+          {
+            "wall_ms": 97.722764,
+            "rss_kib": 5988,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 0.0,
+            "bvh": 0.4,
+            "trace": 4.4
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 82.929105,
+          "rss_kib": 6028,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "refits": 0.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 0.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 0.0,
+          "bvh": 0.4,
+          "trace": 4.3
+        },
+        "runs": [
+          {
+            "wall_ms": 82.929105,
+            "rss_kib": 6028,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "refits": 0.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 0.0,
+            "bvh": 0.4,
+            "trace": 4.3
+          }
+        ]
+      }
+    },
+    "camera": {
+      "base": {
+        "median": {
+          "wall_ms": 81.249814,
+          "rss_kib": 5788,
+          "cache_hits": 3.0,
+          "tree_builds": 1.0,
+          "mesh_reuses": 0.0,
+          "bvh": 0.0,
+          "trace": 4.2
+        },
+        "runs": [
+          {
+            "wall_ms": 81.249814,
+            "rss_kib": 5788,
+            "cache_hits": 3.0,
+            "tree_builds": 1.0,
+            "mesh_reuses": 0.0,
+            "bvh": 0.0,
+            "trace": 4.2
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 82.809046,
+          "rss_kib": 5924,
+          "cache_hits": 3.0,
+          "tree_builds": 1.0,
+          "refits": 0.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 0.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 0.0,
+          "bvh": 0.0,
+          "trace": 4.3
+        },
+        "runs": [
+          {
+            "wall_ms": 82.809046,
+            "rss_kib": 5924,
+            "cache_hits": 3.0,
+            "tree_builds": 1.0,
+            "refits": 0.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 0.0,
+            "bvh": 0.0,
+            "trace": 4.3
+          }
+        ]
+      }
+    },
+    "scale": {
+      "base": {
+        "median": {
+          "wall_ms": 85.565087,
+          "rss_kib": 6292,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.5,
+          "trace": 4.2
+        },
+        "runs": [
+          {
+            "wall_ms": 85.565087,
+            "rss_kib": 6292,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.5,
+            "trace": 4.2
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 83.11678,
+          "rss_kib": 6144,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 3.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 1533.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.3,
+          "trace": 4.2
+        },
+        "runs": [
+          {
+            "wall_ms": 83.11678,
+            "rss_kib": 6144,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 1533.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.3,
+            "trace": 4.2
+          }
+        ]
+      }
+    }
+  },
+  "motion": {
+    "drift": {
+      "base": {
+        "median": {
+          "wall_ms": 1711.151691,
+          "rss_kib": 7108,
+          "cache_hits": 0.0,
+          "tree_builds": 120.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.3,
+          "trace": 4.4
+        },
+        "runs": [
+          {
+            "wall_ms": 1711.151691,
+            "rss_kib": 7108,
+            "cache_hits": 0.0,
+            "tree_builds": 120.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.3,
+            "trace": 4.4
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 1690.565688,
+          "rss_kib": 7804,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 119.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 60809.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.0,
+          "trace": 6.3
+        },
+        "runs": [
+          {
+            "wall_ms": 1690.565688,
+            "rss_kib": 7804,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 119.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 60809.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.0,
+            "trace": 6.3
+          }
+        ]
+      }
+    },
+    "sparse": {
+      "base": {
+        "median": {
+          "wall_ms": 1494.984785,
+          "rss_kib": 7908,
+          "cache_hits": 0.0,
+          "tree_builds": 120.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.4,
+          "trace": 6.5
+        },
+        "runs": [
+          {
+            "wall_ms": 1494.984785,
+            "rss_kib": 7908,
+            "cache_hits": 0.0,
+            "tree_builds": 120.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.4,
+            "trace": 6.5
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 1548.161956,
+          "rss_kib": 7488,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 119.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 18921.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.0,
+          "trace": 4.5
+        },
+        "runs": [
+          {
+            "wall_ms": 1548.161956,
+            "rss_kib": 7488,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 119.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 18921.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.0,
+            "trace": 4.5
+          }
+        ]
+      }
+    },
+    "rotate": {
+      "base": {
+        "median": {
+          "wall_ms": 1558.298553,
+          "rss_kib": 7468,
+          "cache_hits": 0.0,
+          "tree_builds": 120.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.8,
+          "trace": 4.6
+        },
+        "runs": [
+          {
+            "wall_ms": 1558.298553,
+            "rss_kib": 7468,
+            "cache_hits": 0.0,
+            "tree_builds": 120.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.8,
+            "trace": 4.6
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 1571.230961,
+          "rss_kib": 8004,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 119.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 65331.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.4,
+          "trace": 4.5
+        },
+        "runs": [
+          {
+            "wall_ms": 1571.230961,
+            "rss_kib": 8004,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 119.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 65331.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.4,
+            "trace": 4.5
+          }
+        ]
+      }
+    },
+    "shuffle": {
+      "base": {
+        "median": {
+          "wall_ms": 1734.551576,
+          "rss_kib": 7912,
+          "cache_hits": 0.0,
+          "tree_builds": 120.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.5,
+          "trace": 4.8
+        },
+        "runs": [
+          {
+            "wall_ms": 1734.551576,
+            "rss_kib": 7912,
+            "cache_hits": 0.0,
+            "tree_builds": 120.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.5,
+            "trace": 4.8
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 1602.903145,
+          "rss_kib": 8076,
+          "cache_hits": 0.0,
+          "tree_builds": 120.0,
+          "refits": 0.0,
+          "quality_rebuilds": 30.0,
+          "nodes_updated": 0.0,
+          "refit_skips": 89.0,
+          "mesh_reuses": 119.0,
+          "bvh": 0.6,
+          "trace": 4.9
+        },
+        "runs": [
+          {
+            "wall_ms": 1602.903145,
+            "rss_kib": 8076,
+            "cache_hits": 0.0,
+            "tree_builds": 120.0,
+            "refits": 0.0,
+            "quality_rebuilds": 30.0,
+            "nodes_updated": 0.0,
+            "refit_skips": 89.0,
+            "mesh_reuses": 119.0,
+            "bvh": 0.6,
+            "trace": 4.9
+          }
+        ]
+      }
+    }
+  },
+  "large": {
+    "drift": {
+      "base": {
+        "median": {
+          "wall_ms": 765.63705,
+          "rss_kib": 33590.0,
+          "cache_hits": 0.0,
+          "tree_builds": 4.0,
+          "mesh_reuses": 3.0,
+          "bvh": 6.4,
+          "trace": 4.55
+        },
+        "runs": [
+          {
+            "wall_ms": 795.734275,
+            "rss_kib": 34620,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.9,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 761.833145,
+            "rss_kib": 33332,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 785.836326,
+            "rss_kib": 34520,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 754.290748,
+            "rss_kib": 33368,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.3
+          },
+          {
+            "wall_ms": 757.512937,
+            "rss_kib": 33872,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 741.035482,
+            "rss_kib": 33356,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 8.1,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 814.462927,
+            "rss_kib": 33864,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.3,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 773.944426,
+            "rss_kib": 34448,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 7.1,
+            "trace": 4.2
+          },
+          {
+            "wall_ms": 767.622843,
+            "rss_kib": 34764,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 761.377673,
+            "rss_kib": 33340,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.4,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 797.478329,
+            "rss_kib": 33060,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.1,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 765.033087,
+            "rss_kib": 33612,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.2,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 761.176324,
+            "rss_kib": 33568,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.1,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 763.831964,
+            "rss_kib": 34804,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 7.0,
+            "trace": 8.8
+          },
+          {
+            "wall_ms": 829.702287,
+            "rss_kib": 33448,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.5,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 861.793471,
+            "rss_kib": 33472,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.7,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 765.351332,
+            "rss_kib": 33116,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 7.1,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 749.454127,
+            "rss_kib": 33348,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.8,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 765.922768,
+            "rss_kib": 34728,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.4,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 820.015616,
+            "rss_kib": 34516,
+            "cache_hits": 0.0,
+            "tree_builds": 4.0,
+            "mesh_reuses": 3.0,
+            "bvh": 6.7,
+            "trace": 4.6
+          }
+        ]
+      },
+      "candidate": {
+        "median": {
+          "wall_ms": 731.825695,
+          "rss_kib": 33880.0,
+          "cache_hits": 0.0,
+          "tree_builds": 1.0,
+          "refits": 3.0,
+          "quality_rebuilds": 0.0,
+          "nodes_updated": 38013.0,
+          "refit_skips": 0.0,
+          "mesh_reuses": 3.0,
+          "bvh": 0.8,
+          "trace": 4.6
+        },
+        "runs": [
+          {
+            "wall_ms": 810.049858,
+            "rss_kib": 35264,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 5.0
+          },
+          {
+            "wall_ms": 727.375074,
+            "rss_kib": 33756,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.7,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 732.013422,
+            "rss_kib": 33788,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 717.156831,
+            "rss_kib": 33592,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 731.637968,
+            "rss_kib": 34888,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 748.320404,
+            "rss_kib": 34428,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 750.865891,
+            "rss_kib": 34852,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 5.1
+          },
+          {
+            "wall_ms": 769.133713,
+            "rss_kib": 33880,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.6,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 712.088006,
+            "rss_kib": 34240,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 771.787609,
+            "rss_kib": 33880,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 3.0,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 731.438614,
+            "rss_kib": 35176,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 729.134899,
+            "rss_kib": 33848,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 4.8
+          },
+          {
+            "wall_ms": 726.754524,
+            "rss_kib": 33980,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.7,
+            "trace": 5.2
+          },
+          {
+            "wall_ms": 749.488815,
+            "rss_kib": 33776,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.9,
+            "trace": 6.0
+          },
+          {
+            "wall_ms": 717.723385,
+            "rss_kib": 33864,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.0,
+            "trace": 4.6
+          },
+          {
+            "wall_ms": 721.684779,
+            "rss_kib": 34076,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.9,
+            "trace": 4.5
+          },
+          {
+            "wall_ms": 724.546999,
+            "rss_kib": 33796,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.9,
+            "trace": 4.4
+          },
+          {
+            "wall_ms": 737.124875,
+            "rss_kib": 33848,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 0.8,
+            "trace": 5.4
+          },
+          {
+            "wall_ms": 752.905293,
+            "rss_kib": 34620,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.7,
+            "trace": 4.7
+          },
+          {
+            "wall_ms": 748.567092,
+            "rss_kib": 33872,
+            "cache_hits": 0.0,
+            "tree_builds": 1.0,
+            "refits": 3.0,
+            "quality_rebuilds": 0.0,
+            "nodes_updated": 38013.0,
+            "refit_skips": 0.0,
+            "mesh_reuses": 3.0,
+            "bvh": 1.5,
+            "trace": 4.6
+          }
+        ]
+      }
+    }
+  }
+}

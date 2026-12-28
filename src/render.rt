@@ -363,6 +363,9 @@ struct Instances {
     nodes: Vec<Node>,
     escape: Vec<u32>,
     items: Vec<Placement>,
+    // Maps spatial order back to script order. Empty unless refit is enabled.
+    order: Vec<usize>,
+    initial_cost: Real,
     meshes: Vec<Bvh>,
 }
 
@@ -375,7 +378,58 @@ fn world_normal(item: &Placement, n: V3) -> V3 {
 }
 
 impl Instances {
-    fn build(sc: &Scene, parts: &Vec<&Mesh>, meshes: Vec<Bvh>) -> Instances {
+    // Normalized surface cost of the original split, including leaf work.
+    // Always compare with the last rebuild, never with the last refit.
+    fn cost(nodes: &Vec<Node>) -> Real {
+        let mut sum = rl(0.0);
+        for node in nodes {
+            let weight = if node.count == 0 { rl(1.0) } else { rl((node.count as usize).f64()) };
+            sum += area_of(node.lo, node.hi) * weight;
+        }
+        sum / fmax(area_of(nodes[0].lo, nodes[0].hi), rl(1e-30))
+    }
+
+    #[inline(never)]
+    fn update(&mut self, at: &Vec<Placement>, boxes: &Vec<(V3, V3)>) -> usize {
+        // Child indices exceed their parent. A changed leaf propagates only
+        // until the next ancestor whose union remains unchanged.
+        let mut dirty = vec![false; self.nodes.len()];
+        let mut changed = 0usize;
+        let mut i = self.nodes.len();
+        while i > 0 {
+            i -= 1;
+            let node = self.nodes[i];
+            let start = node.start as usize;
+            let (lo, hi) = if node.count == 0 {
+                if !dirty[start] && !dirty[start.plus(1)] { continue; }
+                let a = self.nodes[start];
+                let b = self.nodes[start.plus(1)];
+                (a.lo.min(b.lo), a.hi.max(b.hi))
+            } else {
+                let mut low = V3::splat(rl(1e300));
+                let mut high = V3::splat(rl(-1e300));
+                let mut k = start;
+                while k < start.plus(node.count as usize) {
+                    let slot = self.order[k];
+                    // A rotation can change the inverse without changing its box.
+                    self.items[k] = at[slot];
+                    low = low.min(boxes[slot].0);
+                    high = high.max(boxes[slot].1);
+                    k += 1;
+                }
+                (low, high)
+            };
+            if node.lo != lo || node.hi != hi {
+                self.nodes[i].lo = lo;
+                self.nodes[i].hi = hi;
+                dirty[i] = true;
+                changed = changed.plus(1);
+            }
+        }
+        changed
+    }
+
+    fn build(sc: &Scene, parts: &Vec<&Mesh>, meshes: Vec<Bvh>, prior: Option<Instances>, cache: &mut FrameCache) -> Instances {
         let at = &sc.placements;
         let mut boxes = Vec::with_capacity(at.len());
         for item in at {
@@ -387,6 +441,27 @@ impl Instances {
                 boxes.push(if sc.pending.is_empty() { parts[i].bbox() } else { sc.copy_bounds(i) });
             }
         }
+        let track = cache.multi && sc.render.frame_cache && sc.render.refit;
+        if let Some(mut old) = prior {
+            let changed = old.update(at, &boxes);
+            let score = Instances::cost(&old.nodes);
+            if score.is_finite() && score <= old.initial_cost * 1.30 {
+                old.meshes = meshes;
+                cache.refits = cache.refits.plus(1);
+                cache.consecutive = 0;
+                cache.updated = cache.updated.plus(changed);
+                return old;
+            }
+            cache.rejected = cache.rejected.plus(1);
+            // Rapid shuffling repeatedly invalidates spatial grouping.
+            // Back off for six eligible transitions, then probe again.
+            cache.consecutive = cache.consecutive.plus(1);
+            if cache.consecutive == 2 {
+                cache.cooldown = 6;
+                cache.consecutive = 0;
+            }
+        }
+        cache.builds = cache.builds.plus(1);
         let (nodes, order) = Bvh::layout(boxes);
         let mut escape = vec![u32::MAX; nodes.len()];
         // Children are always allocated after their parent.
@@ -402,7 +477,9 @@ impl Instances {
             i += 1;
         }
         let items = order.iter().map(|k| at[*k]).collect();
-        Instances { nodes, escape, items, meshes }
+        let initial_cost = if track { Instances::cost(&nodes) } else { rl(0.0) };
+        let order = if track { order } else { Vec::new() };
+        Instances { nodes, escape, items, meshes, order, initial_cost }
     }
 
     #[inline(never)]
@@ -2263,11 +2340,17 @@ pub struct FrameCache {
     hits: usize,
     reused: usize,
     builds: usize,
+    refits: usize,
+    rejected: usize,
+    updated: usize,
+    consecutive: usize,
+    cooldown: usize,
+    skipped: usize,
 }
 
 impl FrameCache {
     pub fn new(multi: bool) -> FrameCache {
-        FrameCache { multi, previous: None, keys: Vec::new(), layout: Vec::new(), hits: 0, reused: 0, builds: 0 }
+        FrameCache { multi, previous: None, keys: Vec::new(), layout: Vec::new(), hits: 0, reused: 0, builds: 0, refits: 0, rejected: 0, updated: 0, consecutive: 0, cooldown: 0, skipped: 0 }
     }
 }
 
@@ -2351,18 +2434,31 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     let mut t_geom = clock() - t_start;
     let mut previous = cache.previous.take();
     let full = enabled && previous.is_some() && keys == cache.keys && layout == cache.layout;
+    if (cache.consecutive > 0 || cache.cooldown > 0) && (!enabled || !rs.refit || !shared || keys != cache.keys) {
+        cache.consecutive = 0;
+        cache.cooldown = 0;
+    }
     let geometry = if full {
         cache.hits = cache.hits.plus(1);
         previous.take().unwrap()
     } else {
+        let mut prior = None;
         let mut old_meshes = Vec::new();
         if enabled {
-            cache.builds = cache.builds.plus(1);
+            if !shared { cache.builds = cache.builds.plus(1); }
             if shared {
                 if let Some(old) = previous.take() {
                     if let Some(mut top) = old.top {
                         old_meshes = std::mem::take(&mut top.meshes);
                         old_meshes.reverse();
+                        if rs.refit && top.order.len() == sc.placements.len() && keys == cache.keys {
+                            if cache.cooldown > 0 {
+                                cache.cooldown -= 1;
+                                cache.skipped = cache.skipped.plus(1);
+                            } else {
+                                prior = Some(top);
+                            }
+                        }
                     }
                 }
             }
@@ -2459,7 +2555,7 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
         t_geom = clock() - t_start - build_time;
         let bvh = Bvh::build(tris, attrs);
         let top = if shared && ntris > 0 {
-            let tree = Instances::build(sc, originals, meshes);
+            let tree = Instances::build(sc, originals, meshes, prior, cache);
             lo = tree.nodes[0].lo;
             hi = tree.nodes[0].hi;
             Some(tree)
@@ -2607,6 +2703,9 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     let stats = if enabled {
         cache.previous = Some(geometry);
         cat!(stats, " cache_hits=", cache.hits, " tree_builds=", cache.builds, " mesh_reuses=", cache.reused)
+    } else { stats };
+    let stats = if enabled && rs.refit {
+        cat!(stats, " refits=", cache.refits, " quality_rebuilds=", cache.rejected, " nodes_updated=", cache.updated, " refit_skips=", cache.skipped)
     } else { stats };
     Image { w, h, rgb, stats }
 }
