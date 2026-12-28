@@ -1720,6 +1720,22 @@ fn brush_distances(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, center: V3, radius: Rea
     if best >= radius { return dist; }
     *dist.at_mut(seed) = best;
     let mut heap = vec![(best, seed)];
+    brush_flood(verts, adj, &mut dist, &mut heap);
+    dist
+}
+
+fn brush_push(heap: &mut Vec<(Real, usize)>, d: Real, v: usize) {
+    let mut index = heap.len();
+    heap.push((d, v));
+    while index > 0 {
+        let parent = (index - 1) / 2;
+        if heap.at(parent).0 <= d { break; }
+        heap.swap(index, parent);
+        index = parent;
+    }
+}
+
+fn brush_flood(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, dist: &mut Vec<Real>, heap: &mut Vec<(Real, usize)>) {
     while !heap.is_empty() {
         let last = heap.len() - 1;
         heap.swap(0, last);
@@ -1739,18 +1755,81 @@ fn brush_distances(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, center: V3, radius: Rea
             let d = cost + verts.at(i).sub(*verts.at(v)).len();
             if d < *dist.at(v) {
                 *dist.at_mut(v) = d;
-                let mut index = heap.len();
-                heap.push((d, v));
-                while index > 0 {
-                    let parent = (index - 1) / 2;
-                    if heap.at(parent).0 <= d { break; }
-                    heap.swap(index, parent);
-                    index = parent;
-                }
+                brush_push(heap, d, v);
             }
         }
     }
-    dist
+}
+
+/// One minimum-distance field for the whole stroke. Project onto segments
+/// before moving vertices so dense control points do not deepen the crease.
+#[inline(never)]
+fn curve_field(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, path: &Vec<V3>, radius: Real, taper: Real, surface: bool, reflected: bool) -> Vec<(V3, Real)> {
+    let mut field = vec![(V3::zero(), radius); verts.len()];
+    let mut along = vec![rl(0.0); verts.len()];
+    let mut length = rl(0.0);
+    let mut seeds = Vec::new();
+    let sign = if reflected { rl(-1.0) } else { rl(1.0) };
+    let mut start = *path.at(0);
+    start.x *= sign;
+    for point in path.iter().skip(1) {
+        let end = v3(point.x * sign, point.y, point.z);
+        let axis = end.sub(start);
+        let span = axis.len();
+        if span <= rl(0.0) { continue; }
+        let dir = axis.mul(rl(1.0) / span);
+        let lo = start.min(end).sub(V3::splat(radius));
+        let hi = start.max(end).add(V3::splat(radius));
+        let mut candidates = Vec::new();
+        for (i, p) in verts.iter().enumerate() {
+            if p.x < lo.x || p.x > hi.x || p.y < lo.y || p.y > hi.y || p.z < lo.z || p.z > hi.z { continue; }
+            let t = clamp(p.sub(start).dot(dir), rl(0.0), span);
+            let q = start.add(dir.mul(t));
+            let d = p.sub(q).len();
+            if d < field.at(i).1 {
+                *field.at_mut(i) = (q, d);
+                *along.at_mut(i) = length + t;
+            }
+            if surface && d < radius { candidates.push(i); }
+        }
+        if surface && !candidates.is_empty() {
+            // Sample for graph seeds only. Brush targets remain continuous.
+            let count = clamp((span / radius * rl(6.0)).ceil(), rl(1.0), rl(4096.0)).to_usize();
+            let mut j = 0usize;
+            while j <= count {
+                let q = start.lerp(end, rl(j.f64()) / rl(count.f64()));
+                let mut best = radius;
+                let mut seed = 0usize;
+                for id in &candidates {
+                    let d = verts.at(*id).sub(q).len();
+                    if d < best { best = d; seed = *id; }
+                }
+                if best < radius { seeds.push(seed); }
+                j = j.plus(1);
+            }
+        }
+        length += span;
+        start = end;
+    }
+    if surface {
+        let mut dist = vec![radius; verts.len()];
+        let mut heap = Vec::new();
+        for i in seeds {
+            let d = field.at(i).1;
+            if d < *dist.at(i) {
+                *dist.at_mut(i) = d;
+                brush_push(&mut heap, d, i);
+            }
+        }
+        brush_flood(verts, adj, &mut dist, &mut heap);
+        for (i, entry) in field.iter_mut().enumerate() { entry.1 = *dist.at(i); }
+    }
+    for (i, entry) in field.iter_mut().enumerate() {
+        let s = *along.at(i);
+        let fade = if taper > rl(0.0) { rl(1.0) - brush_weight(fmin(s, length - s), taper) } else { rl(1.0) };
+        entry.1 = brush_weight(entry.1, radius) * fade;
+    }
+    field
 }
 
 /// Compact smoothstep brush. Both sides sample the same unmodified vertex.
@@ -1819,14 +1898,16 @@ fn smooth_offsets(verts: &Vec<V3>, adj: &Vec<Vec<u32>>) -> Vec<V3> {
 }
 
 #[inline(never)]
-pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
+pub fn sculpt(m: &mut Mesh, center: V3, path: &Vec<V3>, taper: Real, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
     if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() {
         return Err(st("grab/inflate/pinch/crease/smooth_local: expected finite center and positive finite radius"));
     }
+    let curve = !path.is_empty();
+    let paired = mirror && (center.x != rl(0.0) || path.iter().any(|p| p.x != rl(0.0)));
     let delta = match brush {
         Brush::Grab(d) => {
             if !d.len2().is_finite() { return Err(st("grab: expected finite delta")); }
-            if mirror && center.x == rl(0.0) && d.x != rl(0.0) {
+            if mirror && !paired && d.x != rl(0.0) {
                 return Err(st("grab: a mirrored stroke on x=0 requires delta.x=0"));
             }
             d
@@ -1839,29 +1920,34 @@ pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool
     };
     let reflected = v3(-center.x, center.y, center.z);
     let flip = v3(-delta.x, delta.y, delta.z);
-    let paired = mirror && center.x != rl(0.0);
+
     let mut left = Vec::new();
     let mut right = Vec::new();
     let mut protection = Vec::new();
     let smoothing = matches!(brush, Brush::SmoothLocal(_));
     let adj = if surface || smoothing { mesh_neighbors(m) } else { Vec::new() };
     let offsets = if smoothing { smooth_offsets(&m.verts, &adj) } else { Vec::new() };
-    if surface {
+    let mut stroke = Vec::new();
+    let mut twin = Vec::new();
+    if curve {
+        stroke = curve_field(&m.verts, &adj, path, radius, taper, surface, false);
+        if paired { twin = curve_field(&m.verts, &adj, path, radius, taper, surface, true); }
+    } else if surface {
         left = brush_distances(&m.verts, &adj, center, radius);
         if paired { right = brush_distances(&m.verts, &adj, reflected, radius); }
-        if !mask.is_empty() {
-            protection = vec![rl(0.0); m.verts.len()];
-            for (c, r, strength) in mask {
-                let distances = brush_distances(&m.verts, &adj, *c, *r);
-                for (i, w) in protection.iter_mut().enumerate() {
-                    *w = fmax(*w, *strength * brush_weight(*distances.at(i), *r));
-                }
+    }
+    if surface && !mask.is_empty() {
+        protection = vec![rl(0.0); m.verts.len()];
+        for (c, r, strength) in mask {
+            let distances = brush_distances(&m.verts, &adj, *c, *r);
+            for (i, w) in protection.iter_mut().enumerate() {
+                *w = fmax(*w, *strength * brush_weight(*distances.at(i), *r));
             }
         }
     }
     for (i, p) in m.verts.iter_mut().enumerate() {
-        let a = brush_weight(if surface { *left.at(i) } else { p.sub(center).len() }, radius);
-        let b = if paired {
+        let a = if curve { stroke.at(i).1 } else { brush_weight(if surface { *left.at(i) } else { p.sub(center).len() }, radius) };
+        let b = if paired && curve { twin.at(i).1 } else if paired {
             brush_weight(if surface { *right.at(i) } else { p.sub(reflected).len() }, radius)
         } else { rl(0.0) };
         if a + b > rl(0.0) {
@@ -1883,7 +1969,9 @@ pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool
                     let n = *normals.at(i);
                     if n.len2() == rl(0.0) { continue; }
                     // Project both weighted pulls onto the original tangent plane.
-                    let d = center.sub(*p).mul(a).add(reflected.sub(*p).mul(b));
+                    let target = if curve { stroke.at(i).0 } else { center };
+                    let other = if curve && paired { twin.at(i).0 } else { reflected };
+                    let d = target.sub(*p).mul(a).add(other.sub(*p).mul(b));
                     let pull = d.sub(n.mul(d.dot(n))).mul(strength);
                     match brush {
                         Brush::Crease(depth, _) => pull.sub(n.mul(depth * (a + b))),
