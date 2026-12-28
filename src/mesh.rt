@@ -1099,6 +1099,32 @@ pub fn thicken(g: &Vec<Vec<V3>>, a: Real, b: Real, wrap: bool) -> Mesh {
             k = k.plus(1);
         }
     }
+    close_sheet(m, rows, cols, wrap)
+}
+
+/// Build a shell from matching front/back samples. Keep vertex order
+/// independent of the pose, including points along the four side walls.
+pub fn paired_sheet(front: &Vec<Vec<V3>>, back: &Vec<Vec<V3>>, wrap: bool) -> Mesh {
+    let mut m = Mesh::new();
+    let rows = front.len();
+    if rows < 2 || back.len() != rows { return m; }
+    let cols = front.at(0).len();
+    if cols < 2 || (wrap && cols < 3) { return m; }
+    for (r, row) in front.iter().enumerate() {
+        let other = back.at(r);
+        if row.len() != cols || other.len() != cols { return Mesh::new(); }
+        for (c, point) in row.iter().enumerate() {
+            let q = *other.at(c);
+            if !(point.sub(q).len2() > rl(0.0)) { return Mesh::new(); }
+            m.add_vert(*point);
+            m.add_vert(q);
+        }
+    }
+    close_sheet(m, rows, cols, wrap)
+}
+
+fn close_sheet(mut m: Mesh, rows: usize, cols: usize, wrap: bool) -> Mesh {
+    let nu = if wrap { cols } else { cols - 1 };
     let l = rows - 1;
     let mut c = 0;
     while c < nu {

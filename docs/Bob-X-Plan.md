@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-pressure`. Đã kiểm tra P3.6 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-blink`. Đã kiểm tra P3.7 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -65,7 +65,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.4 | [Đạt thử nghiệm CPU](../bench/atlas/CREASE-SMOOTH.md) | Crease và Smooth cục bộ | 9.821 đỉnh mặt trong mí giữ nguyên |
 | P3.5 | [Đạt thử nghiệm CPU](../bench/atlas/CURVE-STROKES.md) | Nét cọ liên tục theo đường cong | 3 lượt thay 56 nét điểm trên mí trên, 40,60 ms so với 95,31 ms |
 | P3.6 | [Đạt thử nghiệm CPU](../bench/atlas/PRESSURE.md) | Điều khiển lực dọc nét | Thử mí và tượng đầu, kiểm tra nội suy và đối xứng |
-| P3.7 | Đề xuất | Tích hợp mắt vào đầu | Thử chớp mắt, đo khe hở và giao cắt giữa mí với nhãn cầu |
+| P3.7 | [Đạt thử nghiệm CPU](../bench/atlas/BLINK.md) | Mí mắt ghép cặp trong Bob-Pipe | Bob dựng và render, Python đóng gói hoạt ảnh GLB |
+| P3.8 | Đề xuất | Xuất hoạt ảnh GLB trực tiếp từ Bob | Ghi morph target, kiểm tra thứ tự đỉnh và đo thời gian xuất |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -91,6 +92,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 28/12/2026 | [P3.7](../bench/atlas/BLINK.md) | Bob tự chạy cảnh chớp mắt theo thời gian, kiểm tra GLB 156 khung | 80/80 ảnh đối chứng khớp P3.6 |
 | 28/12/2026 | [P3.6](../bench/atlas/PRESSURE.md) | 41,55 ms với lực biến thiên so với 40,84 ms lực cố định trên mí | Tượng đầu 70.514 đỉnh, 80/80 ảnh đối chứng khớp |
 | 28/12/2026 | [P3.5](../bench/atlas/CURVE-STROKES.md) | Đo 20 cặp trên cùng bản Bob, độ dịch chuyển trung bình chênh 0,27% | 9.821 đỉnh mặt trong giữ nguyên, độ gợn giảm trên 41 cột giữa |
 | 28/12/2026 | [P3.4](../bench/atlas/CREASE-SMOOTH.md) | 94,78 ms dựng mí trên sau 56 nét | 80/80 ảnh đối chứng khớp P3.3 |

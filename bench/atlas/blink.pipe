@@ -1,0 +1,62 @@
+# S0.1 MakeHuman CC0 portrait, capped at the base. Model units: metres.
+_lid = [(.013,-.141,.17),(.02,-.142,.173),(.03,-.142,.174),(.037,-.139,.173),(.045,-.135,.17)]
+_brow = [(.011,-.147,.182),(.021,-.149,.186),(.034,-.146,.186),(.046,-.138,.183),(.053,-.129,.178)]
+_cheek = [(.016,-.144,.13),(.021,-.141,.122),(.026,-.139,.113),(.029,-.136,.102),(.03,-.132,.094)]
+_lip = [(0,-.154,.104),(.007,-.153,.105),(.013,-.15,.104),(.02,-.145,.103),(.026,-.14,.101)]
+_soft = [(0,0),(.25,.74),(.48,1),(.78,.58),(1,0)]
+_lift = modifier("brow","inflate",path=_brow,amount=.0022,radius=.012,pressure=_soft,mirror=true,surface=true)
+_crease = modifier("lid","crease",path=_lid,depth=.00085,pinch=.07,radius=.0032,pressure=[(0,0),(.38,1),(.75,.79),(1,0)],mirror=true,surface=true)
+_fold = modifier("cheek","crease",path=_cheek,depth=.00125,pinch=.055,radius=.006,pressure=[(0,0),(.23,1),(.58,.43),(1,0)],mirror=true,surface=true)
+_bow = modifier("lip","inflate",path=_lip,amount=.001,radius=.004,pressure=[(0,.42),(.24,1),(.69,.51),(1,0)],mirror=true,surface=true)
+_blank = _input | subsurf(1)
+_sculpt = stack(_blank,[_lift,_crease,_fold,_bow])
+def clay(p) = p | smooth(64) | mat(color=(.46,.302,.218),roughness=.54)
+bust = clay(_sculpt)
+# Set closure from 0 to 1. Angles are radians. Same contact curve for both lids.
+# Quarter-step timing matches the GLB clip at 60 fps.
+def ramp(x,a,b) = clamp((x-a)/(b-a),0,1)
+def close_lid(x,d) = .25*(ramp(x,0,2)+ramp(x,2,3)+ramp(x,3,4)+ramp(x,4,d))
+def open_lid(x) = .25*(ramp(x,0,2)+ramp(x,2,4)+ramp(x,4,7)+ramp(x,7,11))
+def blink_at(x,d) = close_lid(x,d)-open_lid(x-d-2)
+_phase = 60*t
+_closure = blink_at(_phase-36,6)+blink_at(_phase-109,5)
+def edge(u) = -.122+.045*u+.069*u*u
+def aperture(u) = max(.015,1-(u/1.14)**2)
+def rim(u,k) = edge(u)+(1-_closure)*aperture(u)*(.314 if k>0 else -.085)
+def section(u,k,v) = rim(u,k)*(1-v)+k*.82*v
+def polar(u,a,r) = (.02931+.0175*sin(u),-.1204-.0165*cos(u)*cos(a)*r,.1676+.0155*cos(u)*sin(a)*r)
+def grid(k,r) = [[polar(u/20,section(u/20,k,j/16),r) for u in range(-24,25)] for j in range(17)]
+def lid(k) = sheet(grid(k,1.068),back=grid(k,1.041)) | smooth(48) | mat(color=(.46,.302,.218),roughness=.54)
+upper = lid(1)
+lower = lid(-1)
+upper_other = lid(1) | scale(-1,1,1)
+lower_other = lid(-1) | scale(-1,1,1)
+_centers = [(s*.02931,-.1204,.1676) for s in [-1,1]]
+inst(sphere(1,80,rings=56) | scale(.0175,.0165,.0155) | smooth(64) | mat(color=(.775,.697,.584),roughness=.22),at=_centers,name="sclera")
+def eye(a,b,r) = (.0175*sin(a)*cos(b)*r,-.0165*cos(a)*r,.0155*sin(a)*sin(b)*r)
+def cap(w,h,r) = [[eye(w+(h-w)*j/6,i*pi/40,r) for i in range(80)] for j in range(7)]
+def ring(w,h,c,r) = sheet(cap(w,h,r),back=cap(w,h,.996),wrap_u=true) | smooth(48) | mat(color=c,roughness=.23)
+inst(ring(.289,.336,(.028,.017,.011),1.009),at=_centers,name="limbus")
+inst(ring(.122,.291,(.117,.051,.018),1.012),at=_centers,name="iris")
+inst(ring(.001,.124,(.002,.001,.001),1.014),at=_centers,name="pupil")
+def fiber(i) = tube([eye(.13+.024*j+.008*sin(i*5+j),i*pi/48+.013*sin(i*9+j*.6),1.014) for j in range(7)],r=[.000011,.000081,.00007,.000055,.00007,.000045,.00001],segs=6)
+inst([fiber(i) for i in range(0,96,2)] | mat(color=(.205,.098,.03),roughness=.29),at=_centers,name="amber")
+inst([fiber(i) for i in range(1,96,2)] | mat(color=(.052,.027,.012),roughness=.29),at=_centers,name="umber")
+inst(sphere(.00042,20) | scale(1,.38,.82) | move(-.00142,-.01656,.00126) | mat(color=(1,.98,.89),emission=(1,.96,.91),emission_strength=1.1),at=_centers,name="catchlight")
+def lashpoint(u) = polar(u,rim(u,1)+.017,1.073)
+def waterpoint(u) = polar(u,rim(u,-1)-.012,1.073)
+def lash() = tube([lashpoint(i/30) for i in range(-32,33)],r=[.00005+.00020*aperture(i/30) for i in range(-32,33)],segs=10) | smooth(56) | mat(color=(.074,.034,.015),roughness=.51)
+def water() = tube([waterpoint(i/30) for i in range(-32,33)],r=[.00004+.000104*aperture(i/30) for i in range(-32,33)],segs=10) | smooth(56) | mat(color=(.39,.17,.106),roughness=.32)
+lash_edge = lash()
+lash_other = lash() | scale(-1,1,1)
+water_edge = water()
+water_other = water() | scale(-1,1,1)
+base = cyl(1,.025,128) | scale(.16,.097,1) | move(0,-.012,-.026) | mat(color=(.056,.048,.042),roughness=.38)
+backdrop = box(8,.01,4,at=(0,1.6,1.977)) | mat(color=(.05,.073,.09),roughness=.92)
+ground(color=(.042,.057,.078),roughness=.72)
+world(color=(.17,.21,.27),strength=.53)
+light("area",at=(-.42,-.32,.45),look=(0,-.05,.14),power=5,size=.23,color=(1,.88,.74))
+light("area",at=(.51,-.3,.23),look=(0,-.05,.14),power=1.4,size=.4,color=(.63,.78,1))
+light("area",at=(.22,.35,.53),look=(0,-.05,.14),power=5,size=.34,color=(.95,.91,.84))
+camera((.087,-.69,.191),(0,-.128,.155),fov=19)
+render(size=(1080,1080),fps=60,spp=36,bounces=4,denoise=true,tonemap=aces)

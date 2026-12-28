@@ -1536,6 +1536,20 @@ fn sheet_prim(a: &Args) -> Result<Mesh, String> {
             g.push(to_pts3(r).unwrap_or(Vec::new()));
         }
     }
+    if let Some(value) = a.kw("back") {
+        if a.pos.len() > 1 || a.kw("t").is_some() {
+            return Err(st("sheet: back replaces thickness, name wrap_u explicitly"));
+        }
+        let mut back = Vec::new();
+        if let Value::List(rows) = value {
+            for row in rows { back.push(to_pts3(row).unwrap_or(Vec::new())); }
+        }
+        let m = paired_sheet(&g, &back, stack_flag(a, "wrap_u", false)?);
+        if m.faces.is_empty() {
+            return Err(st("sheet: back and rows need matching grids with distinct paired points"));
+        }
+        return Ok(m);
+    }
     let t = a.num(1, "t", rl(0.02))?;
     let m = thicken(&g, t * rl(0.5), t * rl(0.5), a.boolean(2, "wrap_u", false));
     if m.faces.is_empty() || t <= rl(1e-6) {
@@ -3853,6 +3867,7 @@ render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0
 @sculta
 loft([(z,[(x,y),...]),...],segs=24,t=0,align=true): sections sorted by z, point counts may differ; t>0 is an open wall
 loft([[(x,y,z),...],...],closed=false): skins 3D sections of the same point count in order (a one-point section is a tip)
+sheet(rows,back=second_grid,wrap_u=false): explicit inner surface instead of thickness
 sheet([[(x,y,z),...],...],t=0.02,wrap_u=false): a grid of points thickened t (cloth, leaf); wrap_u (or closed) joins each row's ends
 sweep frames the profile as Sculta does (x along d x Z, y along d x x); scale and twist act at path points, so give a dense path
 Sculta's names work too: cube cylinder uvsphere tube_cyl lathe prism ngon translate rotate chamfer hollow subdivide union subtract difference material lamp sky settings
