@@ -1765,6 +1765,8 @@ pub enum Brush {
     Grab(V3),
     Inflate(Real),
     Pinch(Real),
+    Crease(Real, Real),
+    SmoothLocal(Real),
 }
 
 /// Newell area vectors, summed before normalization. Never fabricate a
@@ -1794,10 +1796,32 @@ fn brush_normals(m: &Mesh) -> Vec<V3> {
     normals
 }
 
+/// One simultaneous Laplacian step. Face loops can list an edge twice.
+/// Stamp neighbors per source vertex so each contributes exactly once.
+#[inline(never)]
+fn smooth_offsets(verts: &Vec<V3>, adj: &Vec<Vec<u32>>) -> Vec<V3> {
+    let mut seen = vec![usize::MAX; verts.len()];
+    let mut offsets = Vec::new();
+    for (i, p) in verts.iter().enumerate() {
+        let mut sum = V3::zero();
+        let mut count = rl(0.0);
+        for id in adj.at(i) {
+            let j = *id as usize;
+            if j != i && *seen.at(j) != i {
+                *seen.at_mut(j) = i;
+                sum = sum.add(verts.at(j).sub(*p));
+                count += rl(1.0);
+            }
+        }
+        offsets.push(sum.mul(rl(1.0) / fmax(rl(1.0), count)));
+    }
+    offsets
+}
+
 #[inline(never)]
 pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
     if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() {
-        return Err(st("grab/inflate/pinch: expected finite center and positive finite radius"));
+        return Err(st("grab/inflate/pinch/crease/smooth_local: expected finite center and positive finite radius"));
     }
     let delta = match brush {
         Brush::Grab(d) => {
@@ -1810,7 +1834,7 @@ pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool
         _ => V3::zero(),
     };
     let normals = match brush {
-        Brush::Grab(_) => Vec::new(),
+        Brush::Grab(_) | Brush::SmoothLocal(_) => Vec::new(),
         _ => brush_normals(m),
     };
     let reflected = v3(-center.x, center.y, center.z);
@@ -1819,8 +1843,10 @@ pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool
     let mut left = Vec::new();
     let mut right = Vec::new();
     let mut protection = Vec::new();
+    let smoothing = matches!(brush, Brush::SmoothLocal(_));
+    let adj = if surface || smoothing { mesh_neighbors(m) } else { Vec::new() };
+    let offsets = if smoothing { smooth_offsets(&m.verts, &adj) } else { Vec::new() };
     if surface {
-        let adj = mesh_neighbors(m);
         left = brush_distances(&m.verts, &adj, center, radius);
         if paired { right = brush_distances(&m.verts, &adj, reflected, radius); }
         if !mask.is_empty() {
@@ -1852,12 +1878,17 @@ pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool
             let shift = match brush {
                 Brush::Grab(_) => delta.mul(a).add(flip.mul(b)),
                 Brush::Inflate(amount) => normals.at(i).mul(amount * (a + b)),
-                Brush::Pinch(strength) => {
+                Brush::SmoothLocal(strength) => offsets.at(i).mul(strength * (a + b)),
+                Brush::Pinch(strength) | Brush::Crease(_, strength) => {
                     let n = *normals.at(i);
                     if n.len2() == rl(0.0) { continue; }
                     // Project both weighted pulls onto the original tangent plane.
                     let d = center.sub(*p).mul(a).add(reflected.sub(*p).mul(b));
-                    d.sub(n.mul(d.dot(n))).mul(strength)
+                    let pull = d.sub(n.mul(d.dot(n))).mul(strength);
+                    match brush {
+                        Brush::Crease(depth, _) => pull.sub(n.mul(depth * (a + b))),
+                        _ => pull,
+                    }
                 }
             };
             *p = p.add(shift.mul((rl(1.0) - w) / fmax(rl(1.0), a + b)));

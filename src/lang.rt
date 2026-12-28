@@ -2039,6 +2039,8 @@ impl Interp {
             "grab" => 19,
             "inflate" => 20,
             "pinch" => 21,
+            "crease" => 22,
+            "smooth_local" => 23,
             _ => return None,
         })
     }
@@ -2664,18 +2666,32 @@ impl Interp {
                     ops::deform(&m, md, ax, ang, k, n, &pts)
                 }
             }
-            19 | 20 | 21 => {
+            19 | 20 | 21 | 22 | 23 => {
                 let center = brush_vector(a, 1, "center")?;
                 let radius = a.num(2, "radius", rl(0.0))?;
                 let brush = if k == 19 {
                     ops::Brush::Grab(brush_vector(a, 3, "delta")?)
                 } else {
-                    let key = if k == 20 { "amount" } else { "strength" };
+                    let key = match k { 20 => "amount", 22 => "depth", _ => "strength" };
                     let value = match a.get(3, key) {
                         Some(Value::Num(v)) if v.is_finite() => *v,
                         _ => return Err(cat!(name, ": expected finite ", key)),
                     };
-                    if k == 20 { ops::Brush::Inflate(value) } else { ops::Brush::Pinch(value) }
+                    match k {
+                        20 => ops::Brush::Inflate(value),
+                        21 => ops::Brush::Pinch(value),
+                        22 => {
+                            let pinch = a.num(4, "pinch", rl(0.28))?;
+                            if !pinch.is_finite() { return Err(st("crease: expected finite pinch")); }
+                            ops::Brush::Crease(value, pinch)
+                        }
+                        _ => {
+                            if value < rl(0.0) || value > rl(1.0) {
+                                return Err(st("smooth_local: strength must be in 0..1"));
+                            }
+                            ops::Brush::SmoothLocal(value)
+                        }
+                    }
                 };
                 ops::sculpt(&mut m, center, radius, brush, stack_flag(a, "mirror", false)?, stack_flag(a, "surface", false)?, &brush_mask(a)?)?;
                 m
@@ -3715,6 +3731,7 @@ Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=tr
 Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
+ crease(center,radius,depth,pinch=.28) smooth_local(center,radius,strength=0..1) accept mirror, surface and mask
  inflate(center,radius,amount) pinch(center,radius,strength) accept the same mirror, surface and mask options as grab
  grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false,surface=false,mask=[]) mask entries: ((x,y,z),radius,strength)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
