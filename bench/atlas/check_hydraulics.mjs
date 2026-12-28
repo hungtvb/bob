@@ -58,6 +58,29 @@ for (const file of [still, clip]) {
       assert(length > 1.56 && length < 1.56 + (body === 'LIFT' ? 1.39 : 1.2));
     }
   }
+  if (file === still && obj('BOOM').userData.bobHinge) {
+    for (const [name, request, reason, stop] of [
+      ['BOOM', 38, 'stroke', 2.74],
+      ['STICK', -36, 'stroke', 2.6],
+      ['STICK', 36, 'stroke', 2.1],
+      ['BUCKET', 60, 'hinge', 45],
+      ['BUCKET', -60, 'hinge', -45],
+    ]) {
+      obj(name).rotation.z = (request * Math.PI) / 180;
+      rig.update();
+      assert.equal(rig.limits.length, 1);
+      assert.equal(rig.limits[0].reason, reason);
+      const [barrel, rod] = name === 'BOOM' ? ['LIFT', 'ROD'] : ['EXTEND', 'EXTEND_ROD'];
+      const actual =
+        reason === 'hinge'
+          ? (obj(name).rotation.z * 180) / Math.PI
+          : point(barrel).distanceTo(point(rod));
+      assert(Math.abs(actual - stop) < 1e-7);
+      obj(name).rotation.z = 0;
+      rig.update();
+      assert.equal(rig.limits.length, 0);
+    }
+  }
   obj('LIFT').userData.bobHydraulic.rod = -1;
   assert.throws(() => bindHydraulics(gltf), /Invalid/);
 }
@@ -92,6 +115,42 @@ try {
     [source.replace('tip=(1,1,2)', 'tip=(1,1,2+frame)'), /binding changed/],
   ]) {
     const bad = run(input, '--animate', 'Test', '--frames', '2');
+    assert.notEqual(bad.status, 0);
+    assert.match(bad.stderr + bad.stdout, msg);
+  }
+  // Both endpoints are legal, but a direct drag would pass through a
+  // forbidden band near zero. Stop on the original side of the singularity.
+  const arc = `root=box(1)
+arm=box(1)
+barrel=cyl(.1,1)
+piston=cyl(.05,1)
+motion("arm",parent="root",rotate=(0,0,-70),hinge=("z",-80,80))
+hydraulic("barrel","piston",parent="root",target="arm",base=(2,0,0),tip=(1,0,0),stroke=(1.5,2.7))`;
+  const sample = run(arc);
+  assert.equal(sample.status, 0, sample.stderr);
+  const fixture = await load(out);
+  const rig = bindHydraulics(fixture);
+  const arm = fixture.scene.getObjectByName('arm');
+  arm.rotation.y = (70 * Math.PI) / 180;
+  rig.update();
+  assert.equal(rig.limits[0].reason, 'stroke');
+  assert(Math.abs(arm.rotation.y + Math.acos((5 - 1.5 ** 2) / 4)) < 1e-8);
+  arm.rotation.y = -1.2;
+  rig.update();
+  assert.equal(rig.limits.length, 0);
+  for (const [input, msg] of [
+    [arc.replace('1.5,2.7', '2.7,1.5'), /positive increasing/],
+    [arc.replace('1.5,2.7', '0,2.7'), /positive increasing/],
+    [arc.replace('1.5,2.7', '1.5,1.6'), /outside stroke/],
+    [arc.replace('"z",-80,80', '"q",-80,80'), /hinge axis/],
+    [arc.replace('"z",-80,80', '"z",80,-80'), /hinge requires/],
+    [arc.replace('0,0,-70', '1,0,-70'), /off-axis/],
+    [arc.replace('-70', '-70-11*frame'), /frame 1.*outside hinge/],
+    [arc.replace('-70', '-70+45*frame'), /frame 1.*outside stroke/],
+    [arc.replace('-80,80', '-80,80+frame'), /hinge limits changed/],
+    [arc.replace('1.5,2.7', '1.5,2.7+frame'), /binding changed/],
+  ]) {
+    const bad = run(input, '--animate', 'Limit', '--frames', '2');
     assert.notEqual(bad.status, 0);
     assert.match(bad.stderr + bad.stdout, msg);
   }

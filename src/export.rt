@@ -271,7 +271,7 @@ impl Clip {
     #[inline(never)]
     pub fn sample(&mut self, base: &Scene, pose: &Scene, time: Real) -> Result<(), String> {
         if base.links.len() != pose.links.len() || base.links.iter().zip(pose.links.iter()).any(|(a,b)| {
-            a.body != b.body || a.rod != b.rod || a.target != b.target || a.base != b.base || a.tip != b.tip
+            a.body != b.body || a.rod != b.rod || a.target != b.target || a.base != b.base || a.tip != b.tip || a.stroke != b.stroke
         }) {
             return Err(st("--animate: hydraulic binding changed"));
         }
@@ -285,6 +285,13 @@ impl Clip {
                 return Err(cat!("--animate: topology or smoothing changed for ", name));
             }
             let tr = self.tracks.at_mut(i);
+            if let (Some(first_pose), Some(p)) = (tr.transforms.get(0), pose.joint(i)) {
+                match (first_pose.hinge, p.hinge) {
+                    (Some(a), Some(b)) if a.axis == b.axis && a.low == b.low && a.high == b.high => {}
+                    (None, None) => {}
+                    _ => return Err(cat!("--animate: hinge limits changed for ", name)),
+                }
+            }
             match (tr.transforms.get(0), pose.joint(i)) {
                 (Some(first_pose), Some(p)) if first_pose.pivot == p.pivot && first_pose.parent == p.parent => tr.transforms.push(p),
                 (None, None) => {}
@@ -583,6 +590,12 @@ fn encode_glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, joints: Option<
             }
             if let Some(Some(p)) = layout.get(pi) {
                 root = p.parent.is_none();
+                if let Some(h) = p.hinge {
+                    // Bob +Y maps to glTF -Z, reversing both angle bounds.
+                    let axis = if h.axis == 0 { "x" } else if h.axis == 1 { "z" } else { "y" };
+                    let (lo, hi) = if h.axis == 1 { (-h.high,-h.low) } else { (h.low,h.high) };
+                    put!(nodes, ",\"extras\":{\"bobHinge\":{\"axis\":\"", axis, "\",\"degrees\":[", Jf(lo), ',', Jf(hi), "]}}");
+                }
                 let t = trs(p, 0);
                 let q = trs(p, 1);
                 let v = trs(p, 2);
@@ -597,7 +610,11 @@ fn encode_glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, joints: Option<
                     let b = yup(h.tip);
                     put!(nodes, ",\"extras\":{\"bobHydraulic\":{\"version\":1,\"rod\":", h.rod, ",\"target\":", h.target);
                     put!(nodes, ",\"base\":[", Jf(a.x), ',', Jf(a.y), ',', Jf(a.z), ']');
-                    put!(nodes, ",\"tip\":[", Jf(b.x), ',', Jf(b.y), ',', Jf(b.z), "]}}");
+                    put!(nodes, ",\"tip\":[", Jf(b.x), ',', Jf(b.y), ',', Jf(b.z), ']');
+                    if let Some((lo,hi)) = h.stroke {
+                        put!(nodes, ",\"stroke\":[", Jf(lo), ',', Jf(hi), ']');
+                    }
+                    put!(nodes, "}}");
                 }
             }
         }

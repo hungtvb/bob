@@ -847,7 +847,15 @@ pub struct Placement {
 }
 
 #[derive(Clone, Copy)]
+pub struct Hinge {
+    pub axis: usize,
+    pub low: Real,
+    pub high: Real,
+}
+
+#[derive(Clone, Copy)]
 pub struct Motion {
+    pub hinge: Option<Hinge>,
     pub parent: Option<usize>,
     pub pivot: V3,
     pub translate: V3,
@@ -858,6 +866,7 @@ pub struct Motion {
 // Resolved endpoints are offsets from the parent and target pivots.
 #[derive(Clone, Copy)]
 pub struct Hydraulic {
+    pub stroke: Option<(Real, Real)>,
     pub body: usize,
     pub rod: usize,
     pub target: usize,
@@ -867,7 +876,7 @@ pub struct Hydraulic {
 
 #[derive(Drop)]
 pub struct Scene {
-    actuators: Vec<(String, String, String, String, V3, V3)>,
+    actuators: Vec<(String, String, String, String, V3, V3, Option<(Real, Real)>)>,
     pub links: Vec<Hydraulic>,
     motions: Vec<(String, String, Motion)>,
     pub joints: Vec<Option<Motion>>,
@@ -916,7 +925,7 @@ impl Scene {
     // Both are siblings of the driven target. An ancestor's transform
     // therefore cancels when computing their relative direction.
     fn solve_links(&mut self, pivots: &Vec<V3>) -> Result<(), String> {
-        for (body_name, rod_name, owner, end, base, tip) in &self.actuators {
+        for (body_name, rod_name, owner, end, base, tip, stroke) in &self.actuators {
             let body = self.part_index(body_name)?;
             let rod = self.part_index(rod_name)?;
             let parent = self.part_index(owner)?;
@@ -938,13 +947,22 @@ impl Scene {
             if !d.len2().is_finite() || d.len2() < rl(1e-18) {
                 return Err(st("hydraulic: invalid or coincident pins"));
             }
+            if let Some((low, high)) = stroke {
+                if driven.hinge.is_none() {
+                    return Err(cat!("hydraulic: stroke needs a hinge on ", end));
+                }
+                let length = d.len();
+                if length < *low - rl(1e-9) || length > *high + rl(1e-9) {
+                    return Err(cat!("hydraulic: ", body_name, " pin distance ", length, " outside stroke [", *low, ", ", *high, "]"));
+                }
+            }
             let pitch = (-d.y).atan2((d.x*d.x + d.z*d.z).sqrt());
             let rotate = v3(pitch*180.0/PI, d.x.atan2(d.z)*180.0/PI, rl(0.0));
-            let mut pose = Motion { parent: Some(parent), pivot: V3::zero(), translate: *base, rotate, scale: V3::splat(rl(1.0)) };
+            let mut pose = Motion { hinge: None, parent: Some(parent), pivot: V3::zero(), translate: *base, rotate, scale: V3::splat(rl(1.0)) };
             *self.joints.at_mut(body) = Some(pose);
             pose.translate = anchor;
             *self.joints.at_mut(rod) = Some(pose);
-            self.links.push(Hydraulic { body, rod, target, base: base.sub(*pivots.at(parent)), tip: offset });
+            self.links.push(Hydraulic { stroke: *stroke, body, rod, target, base: base.sub(*pivots.at(parent)), tip: offset });
         }
         Ok(())
     }
@@ -1443,6 +1461,32 @@ fn brush_pressure(a: &Args) -> Result<Vec<(Real, Real)>, String> {
     }
     if keys.is_empty() { return Err(cat!(a.fname, ": empty pressure profile")); }
     Ok(keys)
+}
+
+fn hinge_limit(a: &Args, part: &str, rotation: V3) -> Result<Option<Hinge>, String> {
+    let xs = match a.get(6, "hinge") {
+        None => return Ok(None),
+        Some(Value::List(v)) if v.len() == 3 => v,
+        _ => return Err(st("motion: hinge needs (axis, low, high)")),
+    };
+    let axis = match xs.at(0) {
+        Value::Str(s) if is(s,"x") || is(s,"y") || is(s,"z") => axis_index(s),
+        _ => return Err(st("motion: hinge axis must be x, y or z")),
+    };
+    let (low, high) = match (xs.at(1), xs.at(2)) {
+        (Value::Num(lo), Value::Num(hi)) if *lo >= rl(-180.0) && *hi <= rl(180.0) && *lo < *hi => (*lo, *hi),
+        _ => return Err(st("motion: hinge requires -180 <= low < high <= 180")),
+    };
+    let mut i = 0usize;
+    while i < 3 {
+        if i != axis && rotation.axis(i) != rl(0.0) { return Err(cat!("motion: off-axis rotation on ", part)); }
+        i = i.plus(1);
+    }
+    let angle = rotation.axis(axis);
+    if angle < low || angle > high {
+        return Err(cat!("motion: ", part, " outside hinge [", low, ", ", high, "]"));
+    }
+    Ok(Some(Hinge { axis, low, high }))
 }
 
 fn hydraulic_part(a: &Args, i: usize, key: &str) -> Result<String, String> {
@@ -2379,7 +2423,14 @@ impl Interp {
                 let target = hydraulic_part(a, 3, "target")?;
                 let base = brush_vector(a, 4, "base")?;
                 let tip = brush_vector(a, 5, "tip")?;
-                self.scene.actuators.push((body, rod, parent, target, base, tip));
+                let stroke = match a.get(6, "stroke") {
+                    None => None,
+                    Some(v) => match nums(Some(v), rl(0.0)) {
+                        Some(xs) if xs.len() == 2 && *xs.at(0) > rl(0.0) && *xs.at(0) < *xs.at(1) && xs.at(1).is_finite() => Some((*xs.at(0), *xs.at(1))),
+                        _ => return Err(st("hydraulic: stroke needs positive increasing pin distances")),
+                    },
+                };
+                self.scene.actuators.push((body, rod, parent, target, base, tip, stroke));
                 Ok(Value::None)
             }
             "motion" => {
@@ -2400,7 +2451,8 @@ impl Interp {
                     Some(Value::Str(s)) if !s.is_empty() => st(s),
                     _ => return Err(st("motion: parent must be a nonempty part name")),
                 };
-                self.scene.motions.push((part, parent, Motion { parent: None, pivot, translate, rotate, scale }));
+                let hinge = hinge_limit(a, &part, rotate)?;
+                self.scene.motions.push((part, parent, Motion { hinge, parent: None, pivot, translate, rotate, scale }));
                 Ok(Value::None)
             }
             "modifier" => Self::capture_modifier(a),
@@ -4052,6 +4104,7 @@ terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=
 motion("part",pivot=(0,0,0),translate=(0,0,0),rotate=(0,0,0),scale=(1,1,1)) applies to a final named mesh. Scale positive, Euler XYZ degrees, then translate.
  Optional parent="name" attaches a part to a named mesh. Use rest-space pivots and parent-local translation.
  hydraulic("barrel","rod",parent="frame",target="arm",base=(1,0,0),tip=(2,0,1)) solves two rest-space pins. Target is a direct child. Build barrel along +Z, rod along -Z from the origin.
+ Optional motion hinge=("y",-30,0) limits single-axis degrees. Optional hydraulic stroke=(1.6,2.7) limits pin distance in parent units and needs a hinge.
  --scene keeps joints and pivots in static GLB. Without --scene the last part is baked in world space.
  --animate stores these transforms separately. Keep pivot fixed and sample turns below 180 degrees per interval.
 render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0..frames-1), frames and fps set (t=0 frame=0 frames=1 fps=30 otherwise)

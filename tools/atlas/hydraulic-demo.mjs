@@ -47,9 +47,9 @@ async function start() {
   orbit.minDistance = 5;
   const node = (name) => gltf.scene.getObjectByName(name);
   const settings = [
-    ['BOOM', 'Cần chính', 'z', 9, 25, 16],
-    ['STICK', 'Cần phụ', 'z', -18, 16, -7],
-    ['BUCKET', 'Gầu', 'z', -36, 42, 18],
+    ['BOOM', 'Cần chính', 'z', 9, 38, 16],
+    ['STICK', 'Cần phụ', 'z', -36, 36, -7],
+    ['BUCKET', 'Gầu', 'z', -60, 60, 18],
     ['UPPER_BODY', 'Xoay thân', 'y', -40, 40, 0],
   ];
   let playing = false,
@@ -76,10 +76,19 @@ async function start() {
   });
   function draw() {
     for (const f of fields) {
-      f.output.value = f.input.value + '°';
       f.obj.rotation[f.axis] = T.MathUtils.degToRad(+f.input.value);
     }
     rig.update();
+    const warnings = [];
+    for (const f of fields) {
+      const stop = rig.limits.find((x) => x.object === f.obj);
+      const angle = stop ? +stop.degrees.toFixed(1) : +f.input.value;
+      f.output.value = angle + '°';
+      f.output.style.color = stop ? '#ae4100' : '';
+      if (stop) warnings.push(stop.reason === 'stroke' ? 'Hết hành trình' : 'Chạm giới hạn góc');
+    }
+    $('status').textContent = warnings[0] || '2 cụm thủy lực';
+    $('status').style.color = warnings.length ? '#ffbf37' : '';
     for (const [a, b] of [
       ['LIFT', 'ROD'],
       ['EXTEND', 'EXTEND_ROD'],
@@ -99,7 +108,7 @@ async function start() {
     camera.position
       .set(6, 4, 16)
       .normalize()
-      .multiplyScalar(Math.max(13.2, 18.8 / camera.aspect))
+      .multiplyScalar(Math.max(14.6, 19.5 / camera.aspect))
       .add(orbit.target);
     orbit.update();
     draw();

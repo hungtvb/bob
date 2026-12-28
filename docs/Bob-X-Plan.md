@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-hydraulics`. Đã kiểm tra P3.12 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-joint-limits`. Đã kiểm tra P3.13 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -71,7 +71,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.10 | [Đạt thử nghiệm CPU](../bench/atlas/HIERARCHY.md) | Khớp cha con trong GLB động | Máy xúc 181 mốc, Atelier +0,51% so với P3.8 |
 | P3.11 | [Đạt thử nghiệm CPU](../bench/atlas/STATIC-JOINTS.md) | Giữ cây khớp trong GLB tĩnh | 31 mesh × 9 tư thế, sai số dưới 0,48 µm |
 | P3.12 | [Đạt thử nghiệm CPU](../bench/atlas/HYDRAULICS.md) | Xi-lanh tự bám hai chốt | 361 tư thế chỉnh tay và 361 mốc phát trong Three.js |
-| P3.13 | Đề xuất | Giới hạn hành trình và góc khớp | Cảnh báo khi piston tuột ống hoặc chạm đáy. Đo lại Grove |
+| P3.13 | [Đạt kiểm tra khớp](../bench/atlas/JOINT-LIMITS.md) | Giới hạn hành trình và góc khớp | Grove chậm 4,68% khi đo riêng |
+| P3.14 | Đề xuất | Phân tích thời gian render Grove | Tách chi phí dựng hình, BVH và ray tracing, đối chiếu P3.12 |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -97,6 +98,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 28/12/2026 | [P3.13](../bench/atlas/JOINT-LIMITS.md) | Giới hạn góc, hành trình và kéo qua vùng cấm | 80/80 PNG khớp, cần điều tra Grove |
 | 28/12/2026 | [P3.12](../bench/atlas/HYDRAULICS.md) | Lệnh hydraulic, liên kết GLB và demo ngoại tuyến | 80/80 PNG khớp, thời gian Grove biến động |
 | 28/12/2026 | [P3.11](../bench/atlas/STATIC-JOINTS.md) | Kiểm tra GLB tĩnh, clip, OBJ, STL và ảnh | 80/80 PNG và 3 clip khớp P3.10 |
 | 28/12/2026 | [P3.10](../bench/atlas/HIERARCHY.md) | Khớp máy xúc, piston và tiếp xúc mặt đất | 80/80 PNG khớp P3.8, Haul và Blink khớp P3.9 |
