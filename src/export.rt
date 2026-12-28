@@ -270,6 +270,11 @@ impl Clip {
 
     #[inline(never)]
     pub fn sample(&mut self, base: &Scene, pose: &Scene, time: Real) -> Result<(), String> {
+        if base.links.len() != pose.links.len() || base.links.iter().zip(pose.links.iter()).any(|(a,b)| {
+            a.body != b.body || a.rod != b.rod || a.target != b.target || a.base != b.base || a.tip != b.tip
+        }) {
+            return Err(st("--animate: hydraulic binding changed"));
+        }
         if pose.parts.len() != base.parts.len() {
             return Err(st("--animate: part count changed"));
         }
@@ -584,6 +589,16 @@ fn encode_glb(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, joints: Option<
                 put!(nodes, ",\"translation\":[", Jf(t[0]), ',', Jf(t[1]), ',', Jf(t[2]), ']');
                 put!(nodes, ",\"rotation\":[", Jf(q[0]), ',', Jf(q[1]), ',', Jf(q[2]), ',', Jf(q[3]), ']');
                 put!(nodes, ",\"scale\":[", Jf(v[0]), ',', Jf(v[1]), ',', Jf(v[2]), ']');
+            }
+            if let Some(sc) = scene {
+                for h in &sc.links {
+                    if h.body != pi { continue; }
+                    let a = yup(h.base);
+                    let b = yup(h.tip);
+                    put!(nodes, ",\"extras\":{\"bobHydraulic\":{\"version\":1,\"rod\":", h.rod, ",\"target\":", h.target);
+                    put!(nodes, ",\"base\":[", Jf(a.x), ',', Jf(a.y), ',', Jf(a.z), ']');
+                    put!(nodes, ",\"tip\":[", Jf(b.x), ',', Jf(b.y), ',', Jf(b.z), "]}}");
+                }
             }
         }
         put!(nodes, '}');

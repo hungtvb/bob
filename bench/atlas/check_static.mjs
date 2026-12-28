@@ -1,4 +1,4 @@
-// node check_static.mjs BOB P310 bench/atlas/excavator.pipe Dig.glb
+// node check_static.mjs BOB P310 bench/atlas/excavator.pipe Dig.glb [prior.pipe]
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
@@ -8,10 +8,11 @@ import {AnimationMixer, LoopOnce, Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {validateBytes} from 'gltf-validator';
 
-const [, , bob, prior, source, clip] = process.argv;
+const [, , bob, prior, source, clip, priorSource = source] = process.argv;
 const folder = mkdtempSync(join(tmpdir(), 'bob-static-'));
 const file = name => join(folder, name);
 const read = name => readFileSync(file(name));
+const previous = readFileSync(priorSource, "utf8");
 const pipe = readFileSync(source, 'utf8');
 function run(exe, input, ...args) {
     execFileSync(exe, ['eval', '-q', ...args, '-'], {input});
@@ -52,7 +53,7 @@ async function check() {
     for (const frame of [0,16,45,60,90,111,136,165,180]) {
         const input = pipe.replace('(t-a)', '('+frame+'/30-a)');
         run(bob,input,'--scene','--out',file('static.glb'));
-        run(prior,input,'--scene','--out',file('baked.glb'));
+        run(prior,previous.replace('(t-a)', '('+frame+'/30-a)'),'--scene','--out',file('baked.glb'));
         const {scene: rig} = await load(read('static.glb'),0);
         const {scene: baked} = await load(read('baked.glb'),0);
         mixer.setTime(frame/30);

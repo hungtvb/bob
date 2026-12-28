@@ -855,8 +855,20 @@ pub struct Motion {
     pub scale: V3,
 }
 
+// Resolved endpoints are offsets from the parent and target pivots.
+#[derive(Clone, Copy)]
+pub struct Hydraulic {
+    pub body: usize,
+    pub rod: usize,
+    pub target: usize,
+    pub base: V3,
+    pub tip: V3,
+}
+
 #[derive(Drop)]
 pub struct Scene {
+    actuators: Vec<(String, String, String, String, V3, V3)>,
+    pub links: Vec<Hydraulic>,
     motions: Vec<(String, String, Motion)>,
     pub joints: Vec<Option<Motion>>,
     world_matrices: Vec<Option<Mat>>,
@@ -900,10 +912,47 @@ impl Scene {
         *self.joints.at(i)
     }
 
+    // The barrel extends along +Z and the piston points back along -Z.
+    // Both are siblings of the driven target. An ancestor's transform
+    // therefore cancels when computing their relative direction.
+    fn solve_links(&mut self, pivots: &Vec<V3>) -> Result<(), String> {
+        for (body_name, rod_name, owner, end, base, tip) in &self.actuators {
+            let body = self.part_index(body_name)?;
+            let rod = self.part_index(rod_name)?;
+            let parent = self.part_index(owner)?;
+            let target = self.part_index(end)?;
+            if body == rod || body == parent || rod == parent || self.joint(body).is_some() || self.joint(rod).is_some() {
+                return Err(st("hydraulic: body and rod need distinct unused parts"));
+            }
+            let driven = match self.joint(target) {
+                Some(p) if p.parent == Some(parent) => p,
+                _ => return Err(st("hydraulic: target must be a direct child of parent")),
+            };
+            if self.links.iter().any(|h| h.body == target || h.rod == target) {
+                return Err(st("hydraulic: target cannot be another actuator"));
+            }
+            let offset = tip.sub(driven.pivot);
+            let delta = Mat::euler_deg(driven.rotate).point(offset.hadamard(driven.scale));
+            let anchor = driven.pivot.add(driven.translate).add(delta);
+            let d = anchor.sub(*base);
+            if !d.len2().is_finite() || d.len2() < rl(1e-18) {
+                return Err(st("hydraulic: invalid or coincident pins"));
+            }
+            let pitch = (-d.y).atan2((d.x*d.x + d.z*d.z).sqrt());
+            let rotate = v3(pitch*180.0/PI, d.x.atan2(d.z)*180.0/PI, rl(0.0));
+            let mut pose = Motion { parent: Some(parent), pivot: V3::zero(), translate: *base, rotate, scale: V3::splat(rl(1.0)) };
+            *self.joints.at_mut(body) = Some(pose);
+            pose.translate = anchor;
+            *self.joints.at_mut(rod) = Some(pose);
+            self.links.push(Hydraulic { body, rod, target, base: base.sub(*pivots.at(parent)), tip: offset });
+        }
+        Ok(())
+    }
+
     // Author geometry and pivots in the same rest space. Resolve names only
     // after all parts exist, so children can be declared before parents.
     fn localize(&mut self) -> Result<(), String> {
-        if self.motions.is_empty() { return Ok(()); }
+        if self.motions.is_empty() && self.actuators.is_empty() { return Ok(()); }
         self.expand();
         self.prototypes.clear();
         self.placements.clear();
@@ -918,6 +967,7 @@ impl Scene {
             *pivots.at_mut(i) = p.pivot;
             *self.joints.at_mut(i) = Some(pose);
         }
+        self.solve_links(&pivots)?;
         for (i, joint) in self.joints.iter_mut().enumerate() {
             if let Some(p) = joint {
                 self.parts.at_mut(i).1.transform(&Mat::translate(p.pivot.neg()));
@@ -965,6 +1015,8 @@ impl Scene {
         gm.color = vf(0.6, 0.6, 0.62);
         gm.roughness = rl(0.6);
         Scene {
+            actuators: Vec::new(),
+            links: Vec::new(),
             motions: Vec::new(),
             joints: Vec::new(),
             world_matrices: Vec::new(),
@@ -1391,6 +1443,13 @@ fn brush_pressure(a: &Args) -> Result<Vec<(Real, Real)>, String> {
     }
     if keys.is_empty() { return Err(cat!(a.fname, ": empty pressure profile")); }
     Ok(keys)
+}
+
+fn hydraulic_part(a: &Args, i: usize, key: &str) -> Result<String, String> {
+    match a.get(i, key) {
+        Some(Value::Str(s)) if !s.is_empty() => Ok(st(s)),
+        _ => Err(cat!("hydraulic: expected part name for ", key)),
+    }
 }
 
 fn motion_vector(a: &Args, i: usize, key: &str, default: V3) -> Result<V3, String> {
@@ -2313,6 +2372,16 @@ impl Interp {
             return Ok(mesh_val(m));
         }
         match name {
+            "hydraulic" => {
+                let body = hydraulic_part(a, 0, "body")?;
+                let rod = hydraulic_part(a, 1, "rod")?;
+                let parent = hydraulic_part(a, 2, "parent")?;
+                let target = hydraulic_part(a, 3, "target")?;
+                let base = brush_vector(a, 4, "base")?;
+                let tip = brush_vector(a, 5, "tip")?;
+                self.scene.actuators.push((body, rod, parent, target, base, tip));
+                Ok(Value::None)
+            }
             "motion" => {
                 let part = match a.get(0, "part") {
                     Some(Value::Str(s)) => st(s),
@@ -3982,6 +4051,7 @@ terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=
 @anim
 motion("part",pivot=(0,0,0),translate=(0,0,0),rotate=(0,0,0),scale=(1,1,1)) applies to a final named mesh. Scale positive, Euler XYZ degrees, then translate.
  Optional parent="name" attaches a part to a named mesh. Use rest-space pivots and parent-local translation.
+ hydraulic("barrel","rod",parent="frame",target="arm",base=(1,0,0),tip=(2,0,1)) solves two rest-space pins. Target is a direct child. Build barrel along +Z, rod along -Z from the origin.
  --scene keeps joints and pivots in static GLB. Without --scene the last part is baked in world space.
  --animate stores these transforms separately. Keep pivot fixed and sample turns below 180 degrees per interval.
 render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0..frames-1), frames and fps set (t=0 frame=0 frames=1 fps=30 otherwise)
