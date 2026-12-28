@@ -1754,20 +1754,65 @@ fn brush_distances(verts: &Vec<V3>, adj: &Vec<Vec<u32>>, center: V3, radius: Rea
 }
 
 /// Compact smoothstep brush. Both sides sample the same unmodified vertex.
-fn grab_weight(d: Real, radius: Real) -> Real {
+fn brush_weight(d: Real, radius: Real) -> Real {
     if d >= radius { return rl(0.0); }
     let t = rl(1.0) - d / radius;
     t * t * (rl(3.0) - rl(2.0) * t)
 }
 
+#[derive(Clone, Copy)]
+pub enum Brush {
+    Grab(V3),
+    Inflate(Real),
+    Pinch(Real),
+}
+
+/// Newell area vectors, summed before normalization. Never fabricate a
+/// direction for isolated vertices or cancelling incident faces.
 #[inline(never)]
-pub fn grab(m: &mut Mesh, center: V3, radius: Real, delta: V3, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
-    if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() || !delta.len2().is_finite() {
-        return Err(st("grab: expected finite center and delta, and positive finite radius"));
+fn brush_normals(m: &Mesh) -> Vec<V3> {
+    let mut normals = vec![V3::zero(); m.verts.len()];
+    for f in &m.faces {
+        if f.len() < 3 { continue; }
+        let origin = *m.verts.at(*f.at(0) as usize);
+        let mut area = V3::zero();
+        let mut prev = V3::zero();
+        for vi in f {
+            let next = m.verts.at(*vi as usize).sub(origin);
+            area = area.add(prev.cross(next));
+            prev = next;
+        }
+        for vi in f {
+            let n = normals.at_mut(*vi as usize);
+            *n = n.add(area);
+        }
     }
-    if mirror && center.x == rl(0.0) && delta.x != rl(0.0) {
-        return Err(st("grab: a mirrored stroke on x=0 requires delta.x=0"));
+    for n in normals.iter_mut() {
+        let length = n.len();
+        *n = if length > rl(1e-300) && length.is_finite() { n.mul(rl(1.0) / length) } else { V3::zero() };
     }
+    normals
+}
+
+#[inline(never)]
+pub fn sculpt(m: &mut Mesh, center: V3, radius: Real, brush: Brush, mirror: bool, surface: bool, mask: &Vec<(V3, Real, Real)>) -> Result<(), String> {
+    if !radius.is_finite() || radius <= rl(0.0) || !center.len2().is_finite() {
+        return Err(st("grab/inflate/pinch: expected finite center and positive finite radius"));
+    }
+    let delta = match brush {
+        Brush::Grab(d) => {
+            if !d.len2().is_finite() { return Err(st("grab: expected finite delta")); }
+            if mirror && center.x == rl(0.0) && d.x != rl(0.0) {
+                return Err(st("grab: a mirrored stroke on x=0 requires delta.x=0"));
+            }
+            d
+        }
+        _ => V3::zero(),
+    };
+    let normals = match brush {
+        Brush::Grab(_) => Vec::new(),
+        _ => brush_normals(m),
+    };
     let reflected = v3(-center.x, center.y, center.z);
     let flip = v3(-delta.x, delta.y, delta.z);
     let paired = mirror && center.x != rl(0.0);
@@ -1783,15 +1828,15 @@ pub fn grab(m: &mut Mesh, center: V3, radius: Real, delta: V3, mirror: bool, sur
             for (c, r, strength) in mask {
                 let distances = brush_distances(&m.verts, &adj, *c, *r);
                 for (i, w) in protection.iter_mut().enumerate() {
-                    *w = fmax(*w, *strength * grab_weight(*distances.at(i), *r));
+                    *w = fmax(*w, *strength * brush_weight(*distances.at(i), *r));
                 }
             }
         }
     }
     for (i, p) in m.verts.iter_mut().enumerate() {
-        let a = grab_weight(if surface { *left.at(i) } else { p.sub(center).len() }, radius);
+        let a = brush_weight(if surface { *left.at(i) } else { p.sub(center).len() }, radius);
         let b = if paired {
-            grab_weight(if surface { *right.at(i) } else { p.sub(reflected).len() }, radius)
+            brush_weight(if surface { *right.at(i) } else { p.sub(reflected).len() }, radius)
         } else { rl(0.0) };
         if a + b > rl(0.0) {
             let mut w = rl(0.0);
@@ -1800,11 +1845,21 @@ pub fn grab(m: &mut Mesh, center: V3, radius: Real, delta: V3, mirror: bool, sur
                     w = *protection.at(i);
                 } else {
                     for (c, r, strength) in mask {
-                        w = fmax(w, *strength * grab_weight(p.sub(*c).len(), *r));
+                        w = fmax(w, *strength * brush_weight(p.sub(*c).len(), *r));
                     }
                 }
             }
-            let shift = delta.mul(a).add(flip.mul(b));
+            let shift = match brush {
+                Brush::Grab(_) => delta.mul(a).add(flip.mul(b)),
+                Brush::Inflate(amount) => normals.at(i).mul(amount * (a + b)),
+                Brush::Pinch(strength) => {
+                    let n = *normals.at(i);
+                    if n.len2() == rl(0.0) { continue; }
+                    // Project both weighted pulls onto the original tangent plane.
+                    let d = center.sub(*p).mul(a).add(reflected.sub(*p).mul(b));
+                    d.sub(n.mul(d.dot(n))).mul(strength)
+                }
+            };
             *p = p.add(shift.mul((rl(1.0) - w) / fmax(rl(1.0), a + b)));
         }
     }
