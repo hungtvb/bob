@@ -1227,6 +1227,32 @@ fn stack_flag(a: &Args, key: &str, default: bool) -> Result<bool, String> {
     }
 }
 
+/// Each mask dab has an independent center, radius and maximum protection.
+fn grab_mask(a: &Args) -> Result<Vec<(V3, Real, Real)>, String> {
+    let mut out = Vec::new();
+    let entries = match a.kw("mask") {
+        None => return Ok(out),
+        Some(Value::List(xs)) => xs,
+        _ => return Err(st("grab: mask must be a list of ((x,y,z),radius,strength)")),
+    };
+    for entry in entries {
+        if let Value::List(row) = entry {
+            if let (Some(Value::List(xyz)), Some(Value::Num(r)), Some(Value::Num(s))) = (row.get(0), row.get(1), row.get(2)) {
+                if row.len() == 3 && xyz.len() == 3 && r.is_finite() && *r > rl(0.0) && *s >= rl(0.0) && *s <= rl(1.0) {
+                    if let Some(c) = to_v3(row.at(0)) {
+                        if c.len2().is_finite() {
+                            out.push((c, *r, *s));
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+        return Err(st("grab: mask expects ((x,y,z),positive radius,strength in 0..1)"));
+    }
+    Ok(out)
+}
+
 fn grab_vector(a: &Args, i: usize, key: &str) -> Result<V3, String> {
     match a.get(i, key) {
         Some(Value::List(xs)) if xs.len() == 3 => a.vec3(i, key, V3::zero()),
@@ -2640,7 +2666,7 @@ impl Interp {
                 let center = grab_vector(a, 1, "center")?;
                 let radius = a.num(2, "radius", rl(0.0))?;
                 let delta = grab_vector(a, 3, "delta")?;
-                ops::grab(&mut m, center, radius, delta, stack_flag(a, "mirror", false)?)?;
+                ops::grab(&mut m, center, radius, delta, stack_flag(a, "mirror", false)?, stack_flag(a, "surface", false)?, &grab_mask(a)?)?;
                 m
             }
             _ => m,
@@ -3678,7 +3704,7 @@ Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=tr
 Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
- grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false) soft local translation, optional X symmetry
+ grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false,surface=false,mask=[]) mask entries: ((x,y,z),radius,strength)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
  inst(part,at=[...],rot=,scale=,name=,shared=false): copies as parts name_0, name_1, ... (name defaults to the part's)
  shell(t,open_top=true) solidify(t) offset(t) subsurf(levels) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)

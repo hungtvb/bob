@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-local-grab`. Đã kiểm tra P3.1 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-surface-grab`. Đã kiểm tra P3.2 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -60,7 +60,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P2.3 | Chờ phần cứng | Đo [OptiX](../tools/optix/README.md) | So tổng thời gian, ảnh và bộ nhớ ở cảnh được hỗ trợ. Giữ bản CPU độc lập |
 | P3.0 | [Đạt thử nghiệm CPU](../bench/atlas/STACK.md) | Modifier Stack trong Bob-Pipe | Dùng lại phôi, thay bước, đổi thứ tự, tách preview và final |
 | P3.1 | [Đạt thử nghiệm CPU](../bench/atlas/GRAB.md) | Grab native và đối xứng X | Đã thử trên đầu mèo 40.962 đỉnh |
-| P3.2 | Đề xuất | Mặt nạ và khoảng cách dọc bề mặt | Hạn chế kéo nhầm mặt sau trên tai và vải mỏng |
+| P3.2 | [Đạt thử nghiệm CPU](../bench/atlas/SURFACE.md) | Mặt nạ mềm và khoảng cách theo cạnh | 4.993 đỉnh mặt sau giữ nguyên trên phôi thử |
+| P3.3 | Đề xuất | Inflate và Pinch native | Tái sử dụng vùng ảnh hưởng, thử trên vành tai và nếp gấp |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -86,6 +87,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 28/12/2026 | [P3.2](../bench/atlas/SURFACE.md) | Đo trên phôi 10.114 đỉnh, 3,33 ms với một vùng che | 80/80 ảnh đối chứng khớp P3.1 |
 | 28/12/2026 | [P3.1](../bench/atlas/GRAB.md) | Bốn bước Grab thêm 4,71 ms theo trung vị eval | 80/80 ảnh đối chứng khớp P3.0 |
 | 28/12/2026 | [P3.0](../bench/atlas/STACK.md) | 15 cặp PNG và GLB khớp, 80/80 ảnh đối chứng khớp | Đổi góc xoắn trên cảnh ba chai mất trung vị 56,52 ms cho toàn lệnh eval |
 | 28/12/2026 | [P2.2e](../bench/atlas/REFIT.md) | 480 cặp PNG chuỗi dài khớp, 20 lượt đo mỗi cấu hình ngắn | Tịnh tiến 19.008 lá giảm 4,42% toàn lệnh. Đảo vị trí mạnh ở 1.024 lá tăng 1,27%. Chưa có GPU NVIDIA trong môi trường đo |
