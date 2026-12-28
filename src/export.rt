@@ -240,6 +240,7 @@ pub struct Clip {
     name: String,
     times: Vec<Real>,
     tracks: Vec<Track>,
+    children: Vec<Vec<usize>>,
     corners: usize,
 }
 
@@ -258,12 +259,19 @@ fn same_faces(a: &Mesh, b: &Mesh) -> bool {
 impl Clip {
     pub fn new(name: &str, base: &Scene) -> Clip {
         let mut tracks = Vec::new();
-        for (part, _) in &base.parts {
+        let mut children: Vec<Vec<usize>> = Vec::new();
+        if !base.joints.is_empty() {
+            for _ in &base.parts { children.push(Vec::new()); }
+        }
+        for (i, _) in base.parts.iter().enumerate() {
             let mut transforms = Vec::new();
-            if let Some(p) = base.motion(part) { transforms.push(p); }
+            if let Some(p) = base.joint(i) {
+                if let Some(parent) = p.parent { children.at_mut(parent).push(i); }
+                transforms.push(p);
+            }
             tracks.push(Track { transforms, poses: Vec::new(), keys: vec![0usize] });
         }
-        Clip { name: st(name), times: vec![rl(0.0)], tracks, corners: 0 }
+        Clip { name: st(name), times: vec![rl(0.0)], tracks, children, corners: 0 }
     }
 
     #[inline(never)]
@@ -278,10 +286,10 @@ impl Clip {
                 return Err(cat!("--animate: topology or smoothing changed for ", name));
             }
             let tr = self.tracks.at_mut(i);
-            match (tr.transforms.get(0), pose.motion(name)) {
-                (Some(first_pose), Some(p)) if first_pose.pivot == p.pivot => tr.transforms.push(p),
+            match (tr.transforms.get(0), pose.joint(i)) {
+                (Some(first_pose), Some(p)) if first_pose.pivot == p.pivot && first_pose.parent == p.parent => tr.transforms.push(p),
                 (None, None) => {}
-                _ => return Err(cat!("--animate: motion or pivot changed for ", name)),
+                _ => return Err(cat!("--animate: motion or pivot changed, or parent changed for ", name)),
             }
             let mut key = 0usize;
             if !same_points(&first.verts, &m.verts) {
@@ -548,10 +556,17 @@ pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<
             put!(meshes, "}]}");
         }
 
+        let mut root = true;
         put!(nodes, Sep);
         put!(nodes, "{\"name\":", Quoted(name, false), ",\"mesh\":", pi);
         if let Some(anim) = clip {
+            if !anim.children.is_empty() && !anim.children.at(pi).is_empty() {
+                let mut ids = String::new();
+                for child in anim.children.at(pi) { put!(ids, Sep); put!(ids, *child); }
+                put!(nodes, ",\"children\":[", ids, ']');
+            }
             if let Some(p) = anim.tracks.at(pi).transforms.get(0) {
+                root = p.parent.is_none();
                 let t = trs(p, 0);
                 let q = trs(p, 1);
                 let v = trs(p, 2);
@@ -561,8 +576,7 @@ pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<
             }
         }
         put!(nodes, '}');
-        put!(node_ids, Sep);
-        put!(node_ids, pi);
+        if root { put!(node_ids, Sep); put!(node_ids, pi); }
         pi = pi.plus(1);
     }
     // Append transform channels after the deduplicated weight samplers.

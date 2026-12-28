@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-rigid-motion`. Đã kiểm tra P3.9 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-joint-hierarchy`. Đã kiểm tra P3.10 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -68,7 +68,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.7 | [Đạt thử nghiệm CPU](../bench/atlas/BLINK.md) | Mí mắt ghép cặp trong Bob-Pipe | Bob dựng và render, Python đóng gói hoạt ảnh GLB |
 | P3.8 | [Đạt thử nghiệm CPU](../bench/atlas/NATIVE-GLB.md) | Xuất hoạt ảnh GLB trực tiếp từ Bob | 0,671 giây với 5 tư thế dùng lại ở 22 mốc |
 | P3.9 | [Đạt thử nghiệm CPU](../bench/atlas/MOTION.md) | Kênh chuyển động vật rắn | 151 mốc xe ben, 80/80 PNG khớp |
-| P3.10 | Đề xuất | Quan hệ cha con và chốt cục bộ | Đo lại Atelier, thử cụm cần máy xúc và bánh xe độc lập |
+| P3.10 | [Đạt thử nghiệm CPU](../bench/atlas/HIERARCHY.md) | Khớp cha con trong GLB động | Máy xúc 181 mốc, Atelier +0,51% so với P3.8 |
+| P3.11 | Đề xuất | Giữ cây khớp khi xuất GLB tĩnh | Kiểm tra cùng tư thế giữa GLB tĩnh, clip và ảnh Bob |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -94,6 +95,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 28/12/2026 | [P3.10](../bench/atlas/HIERARCHY.md) | Khớp máy xúc, piston và tiếp xúc mặt đất | 80/80 PNG khớp P3.8, Haul và Blink khớp P3.9 |
 | 28/12/2026 | [P3.9](../bench/atlas/MOTION.md) | Quay bánh xe, bản lề, kết hợp morph và TRS | GLB mẫu bánh xe giảm 95,9%. Theo dõi thời gian Atelier |
 | 28/12/2026 | [P3.8](../bench/atlas/NATIVE-GLB.md) | Xuất Blink bằng Bob, 64 mảng độ lệch khớp P3.7 | 80/80 PNG khớp, 156 khung phát trong Three.js |
 | 28/12/2026 | [P3.7](../bench/atlas/BLINK.md) | Bob tự chạy cảnh chớp mắt theo thời gian, kiểm tra GLB 156 khung | 80/80 ảnh đối chứng khớp P3.6 |

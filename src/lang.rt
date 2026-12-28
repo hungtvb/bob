@@ -848,6 +848,7 @@ pub struct Placement {
 
 #[derive(Clone, Copy)]
 pub struct Motion {
+    pub parent: Option<usize>,
     pub pivot: V3,
     pub translate: V3,
     pub rotate: V3,
@@ -856,7 +857,9 @@ pub struct Motion {
 
 #[derive(Drop)]
 pub struct Scene {
-    motions: Vec<(String, Motion)>,
+    motions: Vec<(String, String, Motion)>,
+    pub joints: Vec<Option<Motion>>,
+    world_matrices: Vec<Option<Mat>>,
     // Only the CLI opts into deferred geometry. While pending is nonempty,
     // it is the complete part list and parts is empty.
     pub defer_copies: bool,
@@ -885,42 +888,74 @@ pub struct Scene {
 }
 
 impl Scene {
-    pub fn motion(&self, name: &str) -> Option<Motion> {
-        for (n, p) in &self.motions {
-            if is(n, name) { return Some(*p); }
+    fn part_index(&self, name: &str) -> Result<usize, String> {
+        for (i, (n, _)) in self.parts.iter().enumerate() {
+            if is(n, name) { return Ok(i); }
         }
-        None
+        Err(cat!("motion: unknown part ", name))
     }
 
-    // Local coordinates keep rigid motion out of the morph targets.
+    pub fn joint(&self, i: usize) -> Option<Motion> {
+        if self.joints.is_empty() { return None; }
+        *self.joints.at(i)
+    }
+
+    // Author geometry and pivots in the same rest space. Resolve names only
+    // after all parts exist, so children can be declared before parents.
     fn localize(&mut self) -> Result<(), String> {
         if self.motions.is_empty() { return Ok(()); }
         self.expand();
         self.prototypes.clear();
         self.placements.clear();
-        for (name, p) in &self.motions {
-            let mut found = false;
-            for (n, m) in self.parts.iter_mut() {
-                if is(n, name) {
-                    m.transform(&Mat::translate(p.pivot.neg()));
-                    found = true;
-                    break;
-                }
+        let n = self.parts.len();
+        self.joints = vec![None; n];
+        self.world_matrices = vec![None; n];
+        let mut pivots = vec![V3::zero(); n];
+        for (name, parent, p) in &self.motions {
+            let i = self.part_index(name)?;
+            let mut pose = *p;
+            if !parent.is_empty() { pose.parent = Some(self.part_index(parent)?); }
+            *pivots.at_mut(i) = p.pivot;
+            *self.joints.at_mut(i) = Some(pose);
+        }
+        for (i, joint) in self.joints.iter_mut().enumerate() {
+            if let Some(p) = joint {
+                self.parts.at_mut(i).1.transform(&Mat::translate(p.pivot.neg()));
+                if let Some(parent) = p.parent { p.pivot = p.pivot.sub(*pivots.at(parent)); }
             }
-            if !found { return Err(cat!("motion: unknown part ", name)); }
+        }
+
+        // Iterative parent walk with cached products. A static parent has
+        // identity transform. A second visit on the current path is a cycle.
+        let mut active = vec![false; n];
+        let mut path = Vec::new();
+        for (i, joint) in self.joints.iter().enumerate() {
+            if joint.is_none() { continue; }
+            let mut cursor = Some(i);
+            let mut world = Mat::ident();
+            while let Some(k) = cursor {
+                if let Some(m) = *self.world_matrices.at(k) { world = m; break; }
+                if *active.at(k) { return Err(cat!("motion: parent cycle at ", &self.parts.at(k).0)); }
+                if let Some(p) = self.joint(k) {
+                    *active.at_mut(k) = true;
+                    path.push(k);
+                    cursor = p.parent;
+                } else { break; }
+            }
+            while let Some(k) = path.pop() {
+                let p = self.joint(k).unwrap();
+                let t = Mat::translate(p.pivot.add(p.translate));
+                world = world.mul(&t.mul(&Mat::euler_deg(p.rotate)).mul(&Mat::scale(p.scale)));
+                *self.world_matrices.at_mut(k) = Some(world);
+                *active.at_mut(k) = false;
+            }
         }
         Ok(())
     }
 
     pub fn apply_motion(&mut self) {
-        for (name, p) in &self.motions {
-            for (n, m) in self.parts.iter_mut() {
-                if is(n, name) {
-                    let t = Mat::translate(p.pivot.add(p.translate));
-                    m.transform(&t.mul(&Mat::euler_deg(p.rotate)).mul(&Mat::scale(p.scale)));
-                    break;
-                }
-            }
+        for (i, world) in self.world_matrices.iter().enumerate() {
+            if let Some(m) = world { self.parts.at_mut(i).1.transform(m); }
         }
     }
 
@@ -931,6 +966,8 @@ impl Scene {
         gm.roughness = rl(0.6);
         Scene {
             motions: Vec::new(),
+            joints: Vec::new(),
+            world_matrices: Vec::new(),
             defer_copies: false,
             pending: Vec::new(),
             sources: Vec::new(),
@@ -2281,7 +2318,7 @@ impl Interp {
                     Some(Value::Str(s)) => st(s),
                     _ => return Err(st("motion: expected a part name")),
                 };
-                if self.scene.motion(&part).is_some() { return Err(cat!("motion: duplicate part ", part)); }
+                if self.scene.motions.iter().any(|x| is(&x.0, &part)) { return Err(cat!("motion: duplicate part ", part)); }
                 let pivot = motion_vector(a, 1, "pivot", V3::zero())?;
                 let translate = motion_vector(a, 2, "translate", V3::zero())?;
                 let rotate = motion_vector(a, 3, "rotate", V3::zero())?;
@@ -2289,7 +2326,12 @@ impl Interp {
                 if scale.x <= rl(0.0) || scale.y <= rl(0.0) || scale.z <= rl(0.0) {
                     return Err(st("motion: scale must be positive"));
                 }
-                self.scene.motions.push((part, Motion { pivot, translate, rotate, scale }));
+                let parent = match a.get(5, "parent") {
+                    None => String::new(),
+                    Some(Value::Str(s)) if !s.is_empty() => st(s),
+                    _ => return Err(st("motion: parent must be a nonempty part name")),
+                };
+                self.scene.motions.push((part, parent, Motion { parent: None, pivot, translate, rotate, scale }));
                 Ok(Value::None)
             }
             "modifier" => Self::capture_modifier(a),
@@ -3939,6 +3981,7 @@ adaptive=0 disables early stopping; try 0.08 with spp=24 or more. Higher toleran
 terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=feature size,flat=(x,y,r) lake basin): solid heightfield, flat ground at z=0
 @anim
 motion("part",pivot=(0,0,0),translate=(0,0,0),rotate=(0,0,0),scale=(1,1,1)) applies to a final named mesh. Scale positive, Euler XYZ degrees, then translate.
+ Optional parent="name" attaches a part to a named mesh. Use rest-space pivots and parent-local translation.
  --animate stores these transforms separately. Keep pivot fixed and sample turns below 180 degrees per interval.
 render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0..frames-1), frames and fps set (t=0 frame=0 frames=1 fps=30 otherwise)
  move anything with them: rot(0,0,90*t), camera((4*cos(t),4*sin(t),2),(0,0,0)), power=lerp(20,80,ease(t))

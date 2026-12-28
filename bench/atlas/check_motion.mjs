@@ -1,4 +1,4 @@
-// node check_motion.mjs BOB [HAUL.glb] [BOB_P38]
+// node check_motion.mjs BOB [HAUL.glb] [BOB_P38] [DIG.glb]
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -9,7 +9,7 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
-const [, , bob, truck, old = bob] = process.argv;
+const [, , bob, truck, old = bob, excavator] = process.argv;
 const folder = mkdtempSync(join(tmpdir(), 'bob-motion-'));
 const out = join(folder, 'sample.glb');
 function run(input, args = [], exe = bob, error) {
@@ -49,7 +49,70 @@ function near(a,b) {
     assert(error < 3e-6, JSON.stringify({a,b,error}));
 }
 const clip = ['--animate','Test','--frames','5','--fps','4'];
+async function hierarchy() {
+    // Child first, unanimated root, rotating and non-uniformly scaled parent.
+    const src = `tip=box(.2+frame*.05,.3,.4,at=(4,0,2))
+arm=box(2,.2,.2,at=(3,0,2))
+base=box(1)
+motion("tip",parent="arm",pivot=(4,0,2),rotate=(frame*7,-12,0),translate=(0,frame*.1,0))
+motion("arm",parent="base",pivot=(2,0,2),rotate=(0,frame*15,35),scale=(1,2,1.5))`;
+    const get = await load(run(src,clip));
+    for (let i=0; i<=4; i++) {
+        const tip = get(i/4,'tip');
+        assert.equal(tip.parent.name,'arm');
+        assert.equal(tip.parent.parent.name,'base');
+        const still = await load(run(src.replaceAll('frame',String(i))));
+        const ref = points(still(0,'tip'));
+        points(tip).forEach((v,j)=>near(v,ref[j]));
+    }
+    const base = 'a=box(1)\nb=box(1)\nc=box(1)\n';
+    for (const [body,msg] of [
+        ['motion("a",parent="a")', /cycle/],
+        ['motion("a",parent="b")\nmotion("b",parent="c")\nmotion("c",parent="a")', /cycle/],
+        ['motion("a",parent="absent")', /unknown part/],
+        ['motion("a",parent=3)', /nonempty/],
+        ['motion("a",parent="b" if frame==0 else "c")', /parent changed/],
+    ]) run(base+body,clip,bob,msg);
+}
+
+async function dig(file) {
+    const get = await load(readFileSync(file));
+    let clearance = Infinity;
+    const links = [
+        ['UPPER_BODY','EXCAVATOR_ROOT',0,.94],
+        ['BOOM','UPPER_BODY',.62,.48],
+        ['STICK','BOOM',4.18,1.94],
+        ['BUCKET','STICK',.62,-2.5],
+    ];
+    for (let i=0; i<=180; i++) {
+        const node = name=>get(i/30,name);
+        const origin = name=>node(name).getWorldPosition(new Vector3());
+        for (const [name,parent,x,y] of links) {
+            assert.equal(node(name).parent.name,parent);
+            near(origin(name),node(parent).localToWorld(new Vector3(x,y,0)));
+        }
+        near(origin('ROD'),node('BOOM').localToWorld(new Vector3(1.74,1.98,0)));
+        near(origin('EXTEND_ROD'),node('STICK').localToWorld(new Vector3(-.19,.57,0)));
+        for (const [body,rod] of [['LIFT','ROD'],['EXTEND','EXTEND_ROD']]) {
+            const length = origin(rod).distanceTo(origin(body));
+            near(origin(rod),node(body).localToWorld(new Vector3(0,length,0)));
+        }
+        for (const part of ['TEETH','SCOOP','BUCKET']) {
+            for (const v of points(node(part))) clearance = Math.min(clearance,v.y);
+        }
+        for (const side of ['L','R']) {
+            const tread = node('TREAD_'+side);
+            assert.equal(tread.parent.name,'TRACK_'+side);
+            assert(Math.abs(Math.min(...points(tread).map(v=>v.y))) < 1e-6);
+        }
+    }
+    console.log('Minimum bucket clearance (m)',clearance);
+    assert(clearance >= -1e-6);
+}
+
 async function check() {
+    await hierarchy();
+    if (excavator) await dig(excavator);
     const base = 'part=box(1,.3,.2,at=(3,1,2))\n';
     for (const [src, msg] of [
         ['motion("missing")', /unknown part/],
