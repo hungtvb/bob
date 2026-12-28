@@ -230,6 +230,7 @@ impl Piece for Jf {
 /// selects the base mesh, all other indices are one-based morph weights.
 #[derive(Drop)]
 pub struct Track {
+    transforms: Vec<Motion>,
     poses: Vec<Vec<V3>>,
     keys: Vec<usize>,
 }
@@ -257,8 +258,10 @@ fn same_faces(a: &Mesh, b: &Mesh) -> bool {
 impl Clip {
     pub fn new(name: &str, base: &Scene) -> Clip {
         let mut tracks = Vec::new();
-        for _ in &base.parts {
-            tracks.push(Track { poses: Vec::new(), keys: vec![0usize] });
+        for (part, _) in &base.parts {
+            let mut transforms = Vec::new();
+            if let Some(p) = base.motion(part) { transforms.push(p); }
+            tracks.push(Track { transforms, poses: Vec::new(), keys: vec![0usize] });
         }
         Clip { name: st(name), times: vec![rl(0.0)], tracks, corners: 0 }
     }
@@ -275,6 +278,11 @@ impl Clip {
                 return Err(cat!("--animate: topology or smoothing changed for ", name));
             }
             let tr = self.tracks.at_mut(i);
+            match (tr.transforms.get(0), pose.motion(name)) {
+                (Some(first_pose), Some(p)) if first_pose.pivot == p.pivot => tr.transforms.push(p),
+                (None, None) => {}
+                _ => return Err(cat!("--animate: motion or pivot changed for ", name)),
+            }
             let mut key = 0usize;
             if !same_points(&first.verts, &m.verts) {
                 for (j, prior) in tr.poses.iter().enumerate() {
@@ -307,11 +315,44 @@ impl Clip {
         for track in self.tracks.iter_mut() {
             let key = *track.keys.at(source);
             track.keys.push(key);
+            if !track.transforms.is_empty() {
+                let p = *track.transforms.at(source);
+                track.transforms.push(p);
+            }
         }
         self.times.push(time);
     }
 
-    pub fn moving(&self) -> bool { self.corners > 0 }
+    pub fn moving(&self) -> bool {
+        self.corners > 0 || self.tracks.iter().any(|tr| tr.changes(0) || tr.changes(1) || tr.changes(2))
+    }
+}
+
+impl Track {
+    fn changes(&self, kind: usize) -> bool {
+        if self.transforms.is_empty() { return false; }
+        let a = self.transforms.at(0);
+        self.transforms.iter().any(|b| match kind {
+            0 => a.translate != b.translate,
+            1 => a.rotate != b.rotate,
+            _ => a.scale != b.scale,
+        })
+    }
+}
+
+// Convert XYZ Euler angles to qz * qy * qx, then rotate the vector
+// component into glTF's Y-up basis. Scale only permutes axes.
+fn trs(p: &Motion, kind: usize) -> [Real; 4] {
+    if kind == 0 {
+        let v = yup(p.pivot.add(p.translate));
+        return [v.x, v.y, v.z, rl(0.0)];
+    }
+    if kind == 2 { return [p.scale.x, p.scale.z, p.scale.y, rl(0.0)]; }
+    let r = p.rotate;
+    let (x,y,z) = (deg(r.x)*0.5, deg(r.y)*0.5, deg(r.z)*0.5);
+    let (sx,sy,sz) = (x.sin(),y.sin(),z.sin());
+    let (cx,cy,cz) = (x.cos(),y.cos(),z.cos());
+    [sx*cy*cz-cx*sy*sz, cx*cy*sz-sx*sy*cz, -cx*sy*cz-sx*cy*sz, cx*cy*cz+sx*sy*sz]
 }
 
 fn encoded_delta(q: Real, p: Real) -> Real {
@@ -508,10 +549,64 @@ pub fn glb_clip(parts: &Vec<(&str, &Mesh)>, scene: Option<&Scene>, clip: Option<
         }
 
         put!(nodes, Sep);
-        put!(nodes, "{\"name\":", Quoted(name, false), ",\"mesh\":", pi, '}');
+        put!(nodes, "{\"name\":", Quoted(name, false), ",\"mesh\":", pi);
+        if let Some(anim) = clip {
+            if let Some(p) = anim.tracks.at(pi).transforms.get(0) {
+                let t = trs(p, 0);
+                let q = trs(p, 1);
+                let v = trs(p, 2);
+                put!(nodes, ",\"translation\":[", Jf(t[0]), ',', Jf(t[1]), ',', Jf(t[2]), ']');
+                put!(nodes, ",\"rotation\":[", Jf(q[0]), ',', Jf(q[1]), ',', Jf(q[2]), ',', Jf(q[3]), ']');
+                put!(nodes, ",\"scale\":[", Jf(v[0]), ',', Jf(v[1]), ',', Jf(v[2]), ']');
+            }
+        }
+        put!(nodes, '}');
         put!(node_ids, Sep);
         put!(node_ids, pi);
         pi = pi.plus(1);
+    }
+    // Append transform channels after the deduplicated weight samplers.
+    if let Some(anim) = clip {
+        let mut sampler = shared.len();
+        for (node, track) in anim.tracks.iter().enumerate() {
+            for (kind, path) in ["translation", "rotation", "scale"].iter().enumerate() {
+                if !track.changes(kind) { continue; }
+                if channels.is_empty() {
+                    time_index = n_acc;
+                    let off = bin.len();
+                    for t in &anim.times { push_f32(&mut bin, *t); }
+                    write_scalars(&mut bin, &mut views, &mut accessors, n_view, off, *anim.times.at(anim.times.len() - 1));
+                    n_view = n_view.plus(1);
+                    n_acc = n_acc.plus(1);
+                }
+                let off = bin.len();
+                let mut prev = [rl(0.0); 4];
+                for p in &track.transforms {
+                    let mut v = trs(p, kind);
+                    // Pick the same quaternion hemisphere as the previous key.
+                    if kind == 1 && prev[0]*v[0]+prev[1]*v[1]+prev[2]*v[2]+prev[3]*v[3] < rl(0.0) {
+                        v = [-v[0], -v[1], -v[2], -v[3]];
+                    }
+                    prev = v;
+                    push_f32(&mut bin, v[0]);
+                    push_f32(&mut bin, v[1]);
+                    push_f32(&mut bin, v[2]);
+                    if kind == 1 { push_f32(&mut bin, v[3]); }
+                }
+                let ty = if kind == 1 { "VEC4" } else { "VEC3" };
+                put!(views, Sep);
+                put!(views, "{\"buffer\":0,\"byteOffset\":", off, ",\"byteLength\":", bin.len().minus(off), '}');
+                put!(accessors, Sep);
+                put!(accessors, "{\"bufferView\":", n_view, ",\"componentType\":5126,\"count\":", anim.times.len(), ",\"type\":\"", ty, "\"}");
+                put!(samplers, Sep);
+                put!(samplers, "{\"input\":", time_index, ",\"output\":", n_acc, ",\"interpolation\":\"LINEAR\"}");
+                put!(channels, Sep);
+                put!(channels, "{\"sampler\":", sampler, ",\"target\":{\"node\":", node, ",\"path\":\"", *path, "\"}}");
+                n_view = n_view.plus(1);
+                n_acc = n_acc.plus(1);
+                sampler = sampler.plus(1);
+            }
+        }
     }
     // Lights and camera.
     let mut lights_json = String::new();

@@ -846,8 +846,17 @@ pub struct Placement {
     pub translated: bool,
 }
 
+#[derive(Clone, Copy)]
+pub struct Motion {
+    pub pivot: V3,
+    pub translate: V3,
+    pub rotate: V3,
+    pub scale: V3,
+}
+
 #[derive(Drop)]
 pub struct Scene {
+    motions: Vec<(String, Motion)>,
     // Only the CLI opts into deferred geometry. While pending is nonempty,
     // it is the complete part list and parts is empty.
     pub defer_copies: bool,
@@ -876,12 +885,52 @@ pub struct Scene {
 }
 
 impl Scene {
+    pub fn motion(&self, name: &str) -> Option<Motion> {
+        for (n, p) in &self.motions {
+            if is(n, name) { return Some(*p); }
+        }
+        None
+    }
+
+    // Local coordinates keep rigid motion out of the morph targets.
+    fn localize(&mut self) -> Result<(), String> {
+        if self.motions.is_empty() { return Ok(()); }
+        self.expand();
+        self.prototypes.clear();
+        self.placements.clear();
+        for (name, p) in &self.motions {
+            let mut found = false;
+            for (n, m) in self.parts.iter_mut() {
+                if is(n, name) {
+                    m.transform(&Mat::translate(p.pivot.neg()));
+                    found = true;
+                    break;
+                }
+            }
+            if !found { return Err(cat!("motion: unknown part ", name)); }
+        }
+        Ok(())
+    }
+
+    pub fn apply_motion(&mut self) {
+        for (name, p) in &self.motions {
+            for (n, m) in self.parts.iter_mut() {
+                if is(n, name) {
+                    let t = Mat::translate(p.pivot.add(p.translate));
+                    m.transform(&t.mul(&Mat::euler_deg(p.rotate)).mul(&Mat::scale(p.scale)));
+                    break;
+                }
+            }
+        }
+    }
+
     pub fn new() -> Scene {
         let mut gm = Material::default_mat();
         gm.name = st("ground");
         gm.color = vf(0.6, 0.6, 0.62);
         gm.roughness = rl(0.6);
         Scene {
+            motions: Vec::new(),
             defer_copies: false,
             pending: Vec::new(),
             sources: Vec::new(),
@@ -1305,6 +1354,13 @@ fn brush_pressure(a: &Args) -> Result<Vec<(Real, Real)>, String> {
     }
     if keys.is_empty() { return Err(cat!(a.fname, ": empty pressure profile")); }
     Ok(keys)
+}
+
+fn motion_vector(a: &Args, i: usize, key: &str, default: V3) -> Result<V3, String> {
+    if a.get(i, key).is_none() { return Ok(default); }
+    let v = brush_vector(a, i, key)?;
+    if !v.len2().is_finite() { return Err(cat!("motion: invalid ", key)); }
+    Ok(v)
 }
 
 fn brush_vector(a: &Args, i: usize, key: &str) -> Result<V3, String> {
@@ -1775,6 +1831,12 @@ impl Interp {
     }
 
     pub fn run(&mut self, src: &str) -> Result<(), String> {
+        self.run_local(src)?;
+        self.scene.apply_motion();
+        Ok(())
+    }
+
+    pub fn run_local(&mut self, src: &str) -> Result<(), String> {
         // Taken from the end of a reversed list, which keeps the code for a partly used
         // iterator of statements out.
         let mut prog = parse(src)?;
@@ -1818,7 +1880,7 @@ impl Interp {
                 }
             }
         }
-        Ok(())
+        self.scene.localize()
     }
 
     fn eval(&mut self, e: &Expr) -> Result<Value, String> {
@@ -2214,6 +2276,22 @@ impl Interp {
             return Ok(mesh_val(m));
         }
         match name {
+            "motion" => {
+                let part = match a.get(0, "part") {
+                    Some(Value::Str(s)) => st(s),
+                    _ => return Err(st("motion: expected a part name")),
+                };
+                if self.scene.motion(&part).is_some() { return Err(cat!("motion: duplicate part ", part)); }
+                let pivot = motion_vector(a, 1, "pivot", V3::zero())?;
+                let translate = motion_vector(a, 2, "translate", V3::zero())?;
+                let rotate = motion_vector(a, 3, "rotate", V3::zero())?;
+                let scale = motion_vector(a, 4, "scale", vf(1.0, 1.0, 1.0))?;
+                if scale.x <= rl(0.0) || scale.y <= rl(0.0) || scale.z <= rl(0.0) {
+                    return Err(st("motion: scale must be positive"));
+                }
+                self.scene.motions.push((part, Motion { pivot, translate, rotate, scale }));
+                Ok(Value::None)
+            }
             "modifier" => Self::capture_modifier(a),
             "stack" => self.stack(a),
             "smooth_add" => {
@@ -3860,6 +3938,8 @@ render(size=(w,h), spp=32, adaptive=0, frame_cache=false, refit=false, bounces=6
 adaptive=0 disables early stopping; try 0.08 with spp=24 or more. Higher tolerance saves more samples.
 terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=feature size,flat=(x,y,r) lake basin): solid heightfield, flat ground at z=0
 @anim
+motion("part",pivot=(0,0,0),translate=(0,0,0),rotate=(0,0,0),scale=(1,1,1)) applies to a final named mesh. Scale positive, Euler XYZ degrees, then translate.
+ --animate stores these transforms separately. Keep pivot fixed and sample turns below 180 degrees per interval.
 render(frames=1, fps=30) reruns the script each frame with t (seconds), frame (0..frames-1), frames and fps set (t=0 frame=0 frames=1 fps=30 otherwise)
  move anything with them: rot(0,0,90*t), camera((4*cos(t),4*sin(t),2),(0,0,0)), power=lerp(20,80,ease(t))
  f.png writes f_0000.png f_0001.png ...; f.gif a looping GIF; f.y4m raw video (ffmpeg -i f.y4m f.mp4); --out glb|stl|obj is frame 0
