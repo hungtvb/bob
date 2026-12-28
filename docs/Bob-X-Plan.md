@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 28/12/2026 trên nhánh `perf/atlas-refit`. Đã kiểm tra P2.2e trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 28/12/2026 trên nhánh `feat/atlas-modifier-stack`. Đã kiểm tra P3.0 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -58,6 +58,9 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P2.2d | [Đạt thử nghiệm CLI Linux](../bench/atlas/FRAME_CACHE.md) | Tái sử dụng BVH giữa các khung | 4 chuỗi 120 khung khớp. Tắt mặc định vì cần thêm RAM |
 | P2.2e | [Đạt thử nghiệm CPU](../bench/atlas/REFIT.md) | Cập nhật hộp bao và dựng lại khi chất lượng giảm | Đã thử 4 chuỗi 120 khung và đo 20 cặp trên 5 cấu hình. Tắt mặc định |
 | P2.3 | Chờ phần cứng | Đo [OptiX](../tools/optix/README.md) | So tổng thời gian, ảnh và bộ nhớ ở cảnh được hỗ trợ. Giữ bản CPU độc lập |
+| P3.0 | [Đạt thử nghiệm CPU](../bench/atlas/STACK.md) | Modifier Stack trong Bob-Pipe | Dùng lại phôi, thay bước, đổi thứ tự, tách preview và final |
+| P3.1 | Đề xuất | Tạo hình hữu cơ | Thử biến dạng cục bộ với vùng ảnh hưởng mềm, đo thời gian và kiểm tra lưới |
+
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
 
@@ -82,6 +85,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 28/12/2026 | [P3.0](../bench/atlas/STACK.md) | 15 cặp PNG và GLB khớp, 80/80 ảnh đối chứng khớp | Đổi góc xoắn trên cảnh ba chai mất trung vị 56,52 ms cho toàn lệnh eval |
 | 28/12/2026 | [P2.2e](../bench/atlas/REFIT.md) | 480 cặp PNG chuỗi dài khớp, 20 lượt đo mỗi cấu hình ngắn | Tịnh tiến 19.008 lá giảm 4,42% toàn lệnh. Đảo vị trí mạnh ở 1.024 lá tăng 1,27%. Chưa có GPU NVIDIA trong môi trường đo |
 | 28/12/2026 | [P2.2d](../bench/atlas/FRAME_CACHE.md) | 20 cặp chuỗi 4 khung trên mỗi cấu hình chính, 480 cặp PNG ở chuỗi dài | Camera giảm 50,0% thời gian khi chưa chia sẻ mesh và 8,3% khi đã chia sẻ ở chuỗi ngắn. Chuyển động vẫn dựng lại cây cấp cảnh |
 | 27/12/2026 | [P2.2c](../bench/atlas/LAZY.md) | 20 cặp mỗi cấu hình, cùng bật shared, đo RSS bằng tiến trình C | 1.056 lá giảm 84,32% RAM eval và 73,19% RAM preview. Xuất toàn cảnh vẫn cần dựng đủ mesh |

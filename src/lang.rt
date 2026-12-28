@@ -688,12 +688,25 @@ pub fn parse(src: &str) -> Result<Vec<Stmt>, String> {
 
 // ------------------------------------------------------------------ values
 
+/// A captured mesh operation. Evaluating a stack never changes this recipe.
+#[derive(Drop, Clone, Debug)]
+pub struct Modifier {
+    id: String,
+    op: String,
+    args: Vec<Value>,
+    kw: Vec<(String, Value)>,
+    enabled: bool,
+    preview: bool,
+    final_view: bool,
+}
+
 #[derive(Drop, Clone, Debug)]
 pub enum Value {
     Num(Real),
     Str(String),
     List(Vec<Value>),
     Mesh(Box<Mesh>),
+    Modifier(Box<Modifier>),
     Sym(String),
     None,
 }
@@ -706,6 +719,7 @@ impl Value {
             Value::Str(_) => "string",
             Value::List(_) => "list",
             Value::Mesh(_) => "mesh",
+            Value::Modifier(_) => "modifier",
             Value::Sym(_) => "name",
             Value::None => "none",
         }
@@ -1034,6 +1048,7 @@ struct Func {
 #[derive(Drop)]
 pub struct Interp {
     pub scene: Scene,
+    pub preview: bool,
     vars: Vec<(String, Value)>,
     /// Shared, so a call holds its function without copying the body.
     funcs: Vec<std::rc::Rc<Func>>,
@@ -1200,6 +1215,37 @@ impl Args {
             None => Err(cat!(self.fname, ": missing mesh argument '", name, '\'')),
         }
     }
+}
+
+#[inline(never)]
+fn stack_flag(a: &Args, key: &str, default: bool) -> Result<bool, String> {
+    match a.kw(key) {
+        None => Ok(default),
+        Some(Value::Num(v)) if *v == rl(0.0) || *v == rl(1.0) => Ok(*v == rl(1.0)),
+        Some(Value::Sym(s)) if is_true(s) || is_false(s) => Ok(is_true(s)),
+        _ => Err(cat!(a.fname, ": ", key, " must be true or false")),
+    }
+}
+
+fn stack_index(mods: &Vec<&Modifier>, id: &str) -> Result<usize, String> {
+    for (i, m) in mods.iter().enumerate() {
+        if is(&m.id, id) { return Ok(i); }
+    }
+    Err(cat!("stack: unknown modifier ", id))
+}
+
+fn stack_indices(mods: &Vec<&Modifier>, value: &Value) -> Result<Vec<usize>, String> {
+    let mut out = Vec::new();
+    if let Value::List(ids) = value {
+        for v in ids {
+            if let Value::Str(id) = v {
+                let i = stack_index(mods,id)?;
+                if out.contains(&i) { return Err(cat!("stack: repeated id ", id)); }
+                out.push(i);
+            } else { return Err(st("stack: expected string ids")); }
+        }
+        Ok(out)
+    } else { Err(st("stack: expected a list of ids")) }
 }
 
 #[inline(never)]
@@ -1475,7 +1521,7 @@ fn truthy(v: &Value) -> bool {
         Value::Num(n) => *n != rl(0.0),
         Value::Str(s) => !s.is_empty(),
         Value::List(l) => !l.is_empty(),
-        Value::Mesh(_) => true,
+        Value::Mesh(_) | Value::Modifier(_) => true,
         Value::Sym(s) => !is_false(s),
         Value::None => false,
     }
@@ -1564,7 +1610,7 @@ pub fn axis_index(s: &str) -> usize {
 impl Interp {
     #[inline(never)]
     pub fn new() -> Interp {
-        Interp { scene: Scene::new(), vars: Vec::new(), funcs: Vec::new(), depth: 0, eval_depth: 0, line: 0, loose: None, err_at: None, time: [rl(0.0), rl(1.0), rl(30.0)] }
+        Interp { scene: Scene::new(), preview: false, vars: Vec::new(), funcs: Vec::new(), depth: 0, eval_depth: 0, line: 0, loose: None, err_at: None, time: [rl(0.0), rl(1.0), rl(30.0)] }
     }
 
     /// Bind a CLI-supplied mesh without exposing filesystem access to scripts.
@@ -1936,11 +1982,134 @@ impl Interp {
         self.op(name, a)
     }
 
+    fn part_kind(name: &str) -> Option<u8> {
+        Some(match name {
+            "move" | "translate" => 0,
+            "rot" | "rotate" => 1,
+            "scale" => 2,
+            "mirror" => 3,
+            "array" => 4,
+            "radial" => 5,
+            "bevel" | "chamfer" => 6,
+            "fillet" => 7,
+            "shell" => 8,
+            "solidify" | "hollow" => 9,
+            "offset" => 10,
+            "subsurf" | "subdivide" => 11,
+            "align" => 12,
+            "align_z0" => 13,
+            "on" => 14,
+            "mat" | "material" => 15,
+            "color" => 16,
+            "shader" => 17,
+            "deform" => 18,
+            _ => return None,
+        })
+    }
+
+    #[inline(never)]
+    fn capture_modifier(a: &Args) -> Result<Value, String> {
+        let (id, op) = match (a.pos.get(0), a.pos.get(1)) {
+            (Some(Value::Str(id)), Some(Value::Str(op))) if !id.is_empty() => (id, op),
+            _ => return Err(st("modifier expects a nonempty string id and a quoted operation")),
+        };
+        if Self::part_kind(op).is_none() && !matches!(op.as_str(), "smooth" | "cut" | "subtract" | "difference" | "add" | "union" | "intersect" | "smooth_add") {
+            return Err(cat!("modifier ", id, ": unsupported mesh operation ", op));
+        }
+        let mut args = Vec::new();
+        for v in a.pos.iter().skip(2) { args.push(v.clone()); }
+        let mut kw = Vec::new();
+        for (i, (k, v)) in a.kw.iter().enumerate() {
+            if a.kw.iter().take(i).any(|pair| is(&pair.0, k)) {
+                return Err(cat!("modifier ", id, ": repeated keyword ", k));
+            }
+            match k.as_str() {
+                "enabled" | "preview" | "final" => {}
+                "part" => return Err(st("modifier: part is provided by the stack")),
+                "base" if !is(op, "on") => return Err(st("modifier: base is provided by the stack")),
+                _ => kw.push((st(k), v.clone())),
+            }
+        }
+        // Forwarded arguments are checked by the native operation on use.
+        a.npos.set(a.pos.len());
+        a.used.set(u64::MAX);
+        Ok(Value::Modifier(Box::new(Modifier {
+            id: st(id), op: st(op), args, kw,
+            enabled: stack_flag(a, "enabled", true)?,
+            preview: stack_flag(a, "preview", true)?,
+            final_view: stack_flag(a, "final", true)?,
+        })))
+    }
+
+    #[inline(never)]
+    fn stack(&mut self, a: &Args) -> Result<Value, String> {
+        let mut mesh = mesh_val(a.mesh(0, "part")?);
+        let list = match a.get(1, "modifiers") {
+            Some(Value::List(xs)) => xs,
+            _ => return Err(st("stack expects a list of modifiers")),
+        };
+        let mut mods: Vec<&Modifier> = Vec::new();
+        let mut order = Vec::new();
+        for v in list {
+            if let Value::Modifier(m) = v {
+                if mods.iter().any(|x| is(&x.id, &m.id)) {
+                    return Err(cat!("stack: duplicate modifier ", m.id));
+                }
+                order.push(mods.len());
+                mods.push(&**m);
+            } else { return Err(cat!("stack: expected modifier, got ", v.kind())); }
+        }
+        // Replace by reference only in this evaluation. Reusing the same
+        // recipe for another part must preserve its original settings.
+        if let Some(v) = a.kw("replace") {
+            if let Value::List(overrides) = v {
+                let mut seen = Vec::new();
+                for entry in overrides {
+                    if let Value::Modifier(m) = entry {
+                        let index = stack_index(&mods, &m.id)?;
+                        if seen.contains(&index) { return Err(cat!("stack: duplicate replacement ", m.id)); }
+                        seen.push(index);
+                        mods[index] = &**m;
+                    } else { return Err(st("stack: replace expects modifiers")); }
+                }
+            } else { return Err(st("stack: replace expects a list")); }
+        }
+        if let Some(v) = a.kw("order") {
+            order = stack_indices(&mods, v)?;
+            if order.len() != mods.len() { return Err(st("stack: order must include every modifier once")); }
+        }
+        let muted = match a.kw("disable") {
+            Some(v) => stack_indices(&mods, v)?,
+            None => Vec::new(),
+        };
+        let stop = match a.kw("until") {
+            Some(Value::Str(id)) => Some(stack_index(&mods, id)?),
+            None => None,
+            _ => return Err(st("stack: until expects a string id")),
+        };
+        let preview = stack_flag(a, "preview", self.preview)?;
+        a.unknown()?;
+        for slot in order {
+            let m = mods[slot];
+            if m.enabled && !muted.contains(&slot) && (if preview { m.preview } else { m.final_view }) {
+                let mut pos = vec![mesh];
+                for v in &m.args { pos.push(v.clone()); }
+                let args = Args { pos, kw: m.kw.clone(), fname: st(&m.op), asked: Cell::new(st(" ")), used: Cell::new(0), npos: Cell::new(0) };
+                mesh = self.op(&m.op, &args).and_then(|v| args.unknown().map(|_| v))
+                    .map_err(|e| cat!("stack [", m.id, "] ", e))?;
+            }
+            if stop == Some(slot) { break; }
+        }
+        Ok(mesh)
+    }
+
     fn op(&mut self, name: &str, a: &Args) -> Result<Value, String> {
         if let Some(m) = self.part_op(name, &a)? {
             return Ok(mesh_val(m));
         }
         match name {
+            "modifier" => Self::capture_modifier(a),
+            "stack" => self.stack(a),
             "smooth_add" => {
                 let base = a.mesh(0, "base")?;
                 let tool = self.tool(&a)?;
@@ -2287,27 +2456,9 @@ impl Interp {
     /// The operations that take a part first and give back a changed part.
     /// An operation on the mesh in the first argument; None if `name` is not one.
     fn part_op(&mut self, name: &str, a: &Args) -> Result<Option<Mesh>, String> {
-        let k: u8 = match name {
-            "move" | "translate" => 0,
-            "rot" | "rotate" => 1,
-            "scale" => 2,
-            "mirror" => 3,
-            "array" => 4,
-            "radial" => 5,
-            "bevel" | "chamfer" => 6,
-            "fillet" => 7,
-            "shell" => 8,
-            "solidify" | "hollow" => 9,
-            "offset" => 10,
-            "subsurf" | "subdivide" => 11,
-            "align" => 12,
-            "align_z0" => 13,
-            "on" => 14,
-            "mat" | "material" => 15,
-            "color" => 16,
-            "shader" => 17,
-            "deform" => 18,
-            _ => return Ok(None),
+        let k = match Self::part_kind(name) {
+            Some(k) => k,
+            None => return Ok(None),
         };
         let mut m = a.mesh(0, "part")?;
         Ok(Some(match k {
@@ -2508,6 +2659,7 @@ pub fn show(v: &Value) -> String {
         Value::Str(s) => st(s),
         Value::Sym(s) => st(s),
         Value::None => st("none"),
+        Value::Modifier(m) => cat!("<modifier ", m.id, " ", m.op, ">"),
         Value::Mesh(m) => cat!("<mesh V=", m.verts.len(), " F=", m.faces.len(), '>'),
         Value::List(xs) => {
             let mut s = st("[");
@@ -3505,6 +3657,9 @@ Shapes are centred on the origin; each takes at=(x,y,z) or a list (a copy at eac
  tube([(x,y,z),...],r=0.08|[r,...],segs=12) arc_tube(center,rx,rz=rx,start=-90,end=90,r=0.08,segs=24) sweep(profile2d,path3d,scale_end=1|scale=[...],twist=deg,closed=false)
  gear(teeth,module=1,h=1,pressure_angle=20,bore=0) (involute spur gear on z=0, tooth 0 on +x; two mesh at module*(z1+z2)/2)
  text3d("TEXT",size=0.5,depth=0.1) (block letters A-Z 0-9 - . _ : on z=0) loft(sections) sheet(rows,t=0.02,wrap_u=false) terrain(sx,sy,height): see sculta, scene
+Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=true)
+ stack(part,[modifiers],order=["id",...],disable=["id"],replace=[modifier],until="id",preview=true)
+ The order lists every id once. until includes the named step. Preview defaults to --preview.
 Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)

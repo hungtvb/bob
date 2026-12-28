@@ -316,6 +316,7 @@ fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize)
         it.bind_input_mesh(m);
     }
     it.scene.defer_copies = true;
+    it.preview = o.preview;
     it.run(src)?;
     if it.scene.render.round > rl(0.0) { it.scene.expand(); }
     let r = &mut it.scene.render;
