@@ -814,6 +814,7 @@ pub struct RenderSettings {
     pub refit: bool,
     pub bounces: usize,
     pub denoise: bool,
+    pub denoise_alpha: bool,
     pub denoise_mix: Real,
     pub exposure: Real,
     pub ground: bool,
@@ -1088,6 +1089,7 @@ impl Scene {
                 refit: false,
                 bounces: 6,
                 denoise: true,
+                denoise_alpha: false,
                 denoise_mix: rl(1.0),
                 exposure: rl(0.0),
                 ground: true,
@@ -2765,6 +2767,7 @@ impl Interp {
                 r.refit = a.boolean(99, "refit", r.refit);
                 r.frame_cache = a.boolean(99, "frame_cache", r.frame_cache);
                 r.denoise = a.boolean(99, "denoise", r.denoise);
+                r.denoise_alpha = a.boolean(99, "denoise_alpha", r.denoise_alpha);
                 r.denoise_mix = a.num(99, "denoise_mix", r.denoise_mix)?;
                 if !r.denoise_mix.is_finite() || r.denoise_mix < rl(0.0) || r.denoise_mix > rl(1.0) {
                     return Err(st("denoise_mix must be between 0 and 1"));
@@ -4095,7 +4098,7 @@ world(top=, horizon=, bottom=, color=, strength=, sun=(x,y,z), sun_strength=, su
  sun= points toward the sun (low z: sunset); glow= is city light near the horizon
  world(physical=haze 1..10, sun=(x,y,z)): physical sky (day, sunset, twilight); with fog=, fog_height= blue aerial haze
  world(hdri="file.hdr", rotation=deg, strength=, hdri_samples=1): 1..8 direct samples per opaque hit; light and backdrop from an equirectangular Radiance .hdr (path from the working dir)
-render(size=(w,h), spp=32, adaptive=0, frame_cache=false, refit=false, bounces=6, denoise=true, denoise_mix=1, exposure=0, ground=true, view=iso|front|back|left|right|top, tonemap=aces|filmic|agx|none, studio=false, clamp=10, bloom=auto|0..1, round=m, lens=0..1)
+render(size=(w,h), spp=32, adaptive=0, frame_cache=false, refit=false, bounces=6, denoise=true, denoise_alpha=false, denoise_mix=1, exposure=0, ground=true, view=iso|front|back|left|right|top, tonemap=aces|filmic|agx|none, studio=false, clamp=10, bloom=auto|0..1, round=m, lens=0..1)
  lens: vignetting, colour fringes, grain. ground(color=, roughness=, shader=...)
 adaptive=0 disables early stopping; try 0.08 with spp=24 or more. Higher tolerance saves more samples.
 terrain(sx,sy,height,res=128,seed=0,octaves=6,ridged=false,falloff=0..0.5,scale=feature size,flat=(x,y,r) lake basin): solid heightfield, flat ground at z=0

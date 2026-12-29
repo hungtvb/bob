@@ -2713,7 +2713,8 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     }
     let t_trace = clock() - t_start;
     if rs.denoise && rs.denoise_mix > rl(0.0) && spp < 4096 {
-        let filtered = denoise(&color, &alb, &nrm, &var, w, h, threads);
+        let alpha = rs.denoise_alpha && mats.iter().any(|m| m.alpha > rl(0.0) && m.alpha < rl(1.0));
+        let filtered = denoise(&color, &alb, &nrm, &var, w, h, threads, alpha);
         if rs.denoise_mix >= rl(1.0) {
             color = filtered;
         } else {
@@ -2889,7 +2890,7 @@ fn bloom(c: &Vec<V3>, w: usize, h: usize, k: Real, thr: Real) -> Vec<V3> {
 
 /// Edge-aware a-trous wavelet filter guided by albedo and normals. Lighting
 /// is filtered on demodulated irradiance so textures stay sharp.
-fn denoise(c: &Vec<V3>, alb: &Vec<V3>, nrm: &Vec<V3>, var: &Vec<Real>, w: usize, h: usize, threads: usize) -> Vec<V3> {
+fn denoise(c: &Vec<V3>, alb: &Vec<V3>, nrm: &Vec<V3>, var: &Vec<Real>, w: usize, h: usize, threads: usize, alpha: bool) -> Vec<V3> {
     let n = w.times(h);
     // Firefly rejection: a pixel far brighter than all 8 neighbours is
     // pulled down to the brightest neighbour before filtering.
@@ -2940,7 +2941,7 @@ fn denoise(c: &Vec<V3>, alb: &Vec<V3>, nrm: &Vec<V3>, var: &Vec<Real>, w: usize,
         let rows = {
             let cr = &cur;
             let sr = &sd;
-            let f = |y: usize| atrous_row(cr, sr, nrm, alb, w, h, y, step);
+            let f = |y: usize| atrous_row(cr, sr, nrm, alb, w, h, y, step, alpha);
             par_rows(h, threads, &f)
         };
         for (y, row) in rows.iter().enumerate() {
@@ -3055,7 +3056,7 @@ fn render_row(ctx_ref: &Ctx, cam_ref: &Cam, seed: u64, w: usize, h: usize, spp: 
 /// Adds the five taps of kernel row `yy` around pixel x to `sum` and `ws`.
 /// Out of line so the 5x5 loop of `atrous_row` isn't unrolled 25 times.
 #[inline(never)]
-fn atrous_line(cur: &Vec<V3>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, x: usize, yy: usize, step: usize, ky: Real, pn: V3, pa: V3, pl: Real, inv_s: Real, sum: &mut V3, ws: &mut Real) {
+fn atrous_line(cur: &Vec<V3>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, x: usize, yy: usize, step: usize, ky: Real, pn: V3, pa: V3, pl: Real, inv_s: Real, alpha: bool, sum: &mut V3, ws: &mut Real) {
     let kernel = [1.0 / 16.0, 1.0 / 4.0, 3.0 / 8.0, 1.0 / 4.0, 1.0 / 16.0];
     let mut dx = 0;
     while dx < 5 {
@@ -3063,7 +3064,11 @@ fn atrous_line(cur: &Vec<V3>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, x: usize, 
         if xx >= 0 && xx < w.i64() {
             let qi = yy.times(w).plus(xx.usize());
             let q = (*cur.at(qi));
-            let mut wn = fmax(pn.dot((*nrm.at(qi))), rl(0.0));
+            // Alpha samples can hit different layers. Their mean normals
+            // are short, so even the centre tap can vanish with dot^32.
+            let qn = *nrm.at(qi);
+            let similarity = if alpha { 1.0 - 0.75 * pn.sub(qn).len2() } else { pn.dot(qn) };
+            let mut wn = fmax(similarity, rl(0.0));
             wn *= wn;
             wn *= wn;
             wn *= wn;
@@ -3080,7 +3085,7 @@ fn atrous_line(cur: &Vec<V3>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, x: usize, 
 }
 
 /// One row of one a-trous pass, weighted by normal, albedo and luminance.
-fn atrous_row(cur: &Vec<V3>, sd: &Vec<Real>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, h: usize, y: usize, step: usize) -> Vec<V3> {
+fn atrous_row(cur: &Vec<V3>, sd: &Vec<Real>, nrm: &Vec<V3>, alb: &Vec<V3>, w: usize, h: usize, y: usize, step: usize, alpha: bool) -> Vec<V3> {
     let kernel = [1.0 / 16.0, 1.0 / 4.0, 3.0 / 8.0, 1.0 / 4.0, 1.0 / 16.0];
     let mut out = Vec::with_capacity(w);
     let mut x = 0;
@@ -3098,7 +3103,7 @@ fn atrous_row(cur: &Vec<V3>, sd: &Vec<Real>, nrm: &Vec<V3>, alb: &Vec<V3>, w: us
         while dy < 5 {
             let yy = y.i64().plus((dy.i64().minus(2)).times(step.i64()));
             if yy >= 0 && yy < h.i64() {
-                atrous_line(cur, nrm, alb, w, x, yy.usize(), step, rl(kernel[dy]), pn, pa, pl, inv_s, &mut sum, &mut ws);
+                atrous_line(cur, nrm, alb, w, x, yy.usize(), step, rl(kernel[dy]), pn, pa, pl, inv_s, alpha, &mut sum, &mut ws);
             }
             dy += 1;
         }
