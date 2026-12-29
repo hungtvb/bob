@@ -28,7 +28,14 @@ def cases():
     parallel = PANES.replace('(5,12,18)', '(0,0,0)')
     yield 'raised', parallel + BLOCK.replace('1.95', '.08').replace('2.08', '.08'), 5
     yield 'floor-contact', parallel, 0
-    yield 'alpha-fallback', PANES.replace('ior=', 'alpha=.57,ior='), 0
+    yield 'alpha-glass', PANES.replace('ior=', 'alpha=.57,ior='), 3
+    sheets = PANES.replace('transmission=.93', 'alpha=.42')
+    yield 'alpha-layers', sheets, 3
+    yield 'alpha-blocked', sheets + BLOCK, 5
+    yield 'alpha-reverse', BLOCK + sheets, 5
+    yield 'alpha-floor', sheets.replace('(5,12,18)', '(0,0,0)'), 0
+    yield 'alpha-zero', sheets.replace('alpha=.42', 'alpha=0'), 3
+    yield 'alpha-near-opaque', sheets.replace('alpha=.42', 'alpha=.999'), 3
     yield 'curved', PANES.replace('box(1.5,1.2,.045)', 'sphere(.36,12)'), 3
     yield 'smooth', 'smooth(45)\n' + PANES.replace('box(1.5,1.2,.045)', 'sphere(.36,12)'), 3
 
@@ -51,14 +58,20 @@ def check(base, candidate):
             print(name, 'OK')
         if hashes['layers'] == hashes['blocked'] or hashes['blocked'] != hashes['reverse-batches']:
             raise RuntimeError('unexpected occluder or batch ordering response')
+        if (hashes['alpha-blocked'] != hashes['alpha-reverse'] or
+                len({hashes[k] for k in ('alpha-zero', 'alpha-layers', 'alpha-blocked',
+                                         'alpha-near-opaque', 'alpha-glass')}) != 5):
+            raise RuntimeError('unexpected alpha or blocker response')
         subprocess.run(['cc', '-O2', Path(__file__).with_name('rss.c'), '-o', folder/'rss'], check=True)
         moving = PANES.replace('5,12,18', '5,12,18+frame*3').replace('.93,ior', '.93-frame*.05,ior')
-        code = moving + BLOCK + LIGHT
-        _, expected = execute(folder, base, 'base', code.replace('shared=true', 'shared=false'), 6)
-        stats, actual = execute(folder, candidate, 'candidate', code, 6)
-        if actual != expected or len(set(actual)) != 6 or stats['refits'] != 5:
-            raise RuntimeError(stats)
-        print('animated material and refit OK')
+        for name, panes in [('glass', moving),
+                            ('alpha', moving.replace('transmission=.93-frame*.05', 'alpha=.14+frame*.12'))]:
+            code = panes + BLOCK + LIGHT
+            _, expected = execute(folder, base, 'base', code.replace('shared=true', 'shared=false'), 6)
+            stats, actual = execute(folder, candidate, 'candidate', code, 6)
+            if actual != expected or len(set(actual)) != 6 or stats['refits'] != 5:
+                raise RuntimeError(stats)
+            print(name, 'animation and refit OK')
 
 
 if __name__ == '__main__':

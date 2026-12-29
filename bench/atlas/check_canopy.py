@@ -12,11 +12,16 @@ def check(binary):
         source = Path(tmp)/'tree.pipe'
         image = source.with_suffix('.png')
         hashes = set()
-        for name, prefix, transmission in [('opaque', '', 0), ('smooth', 'smooth(38)\n', 0),
-                                            ('transmission', '', .38)]:
+        cases = [('opaque', '', 0, 1), ('smooth', 'smooth(38)\n', 0, 1),
+                 ('transmission', '', .38, 1), ('alpha', '', 0, .58),
+                 ('alpha-close', '', 0, .58), ('mixed-close', '', .38, .58)]
+        for name, prefix, transmission, alpha in cases:
             expected = None
             for shared in (False, True):
-                source.write_text(prefix+scene(transmission, shared))
+                code = prefix + scene(transmission, shared, alpha)
+                if name.endswith('-close'):
+                    code = code.replace('fov=36', 'fov=10').replace('bounces=6', 'bounces=6,denoise=false')
+                source.write_text(code)
                 row = measure([Path(binary).resolve(), 'eval', '--size', '256x144', '--spp', '3',
                                '--render', image, source], image, cwd=tmp)
                 layout = tuple(row.get(k, 0) for k in ('instances', 'prototypes', 'tris'))
@@ -28,8 +33,8 @@ def check(binary):
                 expected = row['sha256']
             hashes.add(expected)
             print(name, 'OK')
-        if len(hashes) != 3:
-            raise RuntimeError('Expected three distinct images')
+        if len(hashes) != len(cases):
+            raise RuntimeError('Expected distinct test images')
 
 
 if __name__ == '__main__':

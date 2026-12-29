@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 29/12/2026 trên nhánh `perf/atlas-transmission`. Đã kiểm tra P3.19 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 29/12/2026 trên nhánh `perf/atlas-alpha`. Đã kiểm tra P3.20 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -78,7 +78,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.17 | [Đã đo CPU](../bench/atlas/GROVE-720P.md) | Tách chi phí truy vấn trên Grove | Bật dùng chung giảm thời gian 13,63% ở 720p và 77,87% ở preview |
 | P3.18 | [Đã đo CPU](../bench/atlas/CANOPY.md) | Tán cây 5 tầng, 4.900 lá | Dùng chung cho lá đục giảm thời gian từ 7,44 xuống 4,77 giây ở 720p. Lá truyền sáng vẫn mở rộng |
 | P3.19 | [Đã đo CPU](../bench/atlas/TRANSMISSION.md) | Dùng chung hình học cho lá và kính truyền sáng | Tán cây 720p giảm 33,28% thời gian và 26,92% RSS đỉnh |
-| P3.20 | Đề xuất | Thử dùng chung cho vật liệu có alpha dưới 1 | Kiểm tra bóng qua nhiều lớp bán trong suốt, viền lá và chi phí render |
+| P3.20 | [Đã đo CPU](../bench/atlas/ALPHA.md) | Hình học dùng chung cho vật liệu alpha | Tán cây alpha 0,58 giảm 39,07% thời gian và 26,94% RSS đỉnh |
+| P3.21 | Đề xuất | Giảm nhiễu khi nhiều lớp lá chồng nhau | So ảnh cận cảnh với mẫu tham chiếu nhiều tia, kiểm tra viền và thời gian render |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -104,6 +105,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 29/12/2026 | [P3.20](../bench/atlas/ALPHA.md) | Chia sẻ hình học với alpha, kiểm tra viền và chuyển động | 20 ảnh 720p khớp theo mức alpha |
 | 29/12/2026 | [P3.19](../bench/atlas/TRANSMISSION.md) | Tích lũy độ truyền sáng qua nhiều bản sao, ổn định tiếp xúc với sàn | 20 ảnh tán cây 720p khớp theo vật liệu |
 | 29/12/2026 | [P3.18](../bench/atlas/CANOPY.md) | So sánh 4 cấu hình tán cây, đo riêng bóng | 16 lượt thường và 8 lượt có đồng hồ. Giữ nguyên lõi |
 | 29/12/2026 | [P3.17](../bench/atlas/GROVE-720P.md) | Đo 64 lượt Grove, 8 lượt phân loại truy vấn | Ảnh khớp theo kích thước. Giữ thử nghiệm dừng bóng sớm ngoài lõi |

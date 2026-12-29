@@ -560,6 +560,7 @@ impl Instances {
 fn pass_through(m: &Material, ng: V3, d: V3, t: Real) -> V3 {
     let alpha = clamp(m.alpha, rl(0.0), rl(1.0));
     let tm = alpha * clamp(m.transmission, rl(0.0), rl(1.0)) * (1.0 - clamp(m.metallic, rl(0.0), rl(1.0)));
+    if tm == rl(0.0) { return V3::splat(1.0 - alpha); }
     let cos = ng.dot(d);
     let front = cos < rl(0.0);
     let ior = fmax(m.ior, rl(1.0001));
@@ -2404,12 +2405,12 @@ fn layout_key(sc: &Scene, originals: &Vec<&Mesh>) -> Vec<u64> {
     key
 }
 
-// A flat transmissive base can coincide with the automatic floor. Local
+// A flat transparent base can coincide with the automatic floor. Local
 // ray transforms change the last bit of the tie, so keep the expanded
 // intersection order in that case. A single vertex touching is harmless.
 #[inline(never)]
-fn glass_floor_contact(sc: &Scene, parts: &Vec<&Mesh>) -> bool {
-    if !sc.render.ground || !sc.prototypes.iter().any(|p| p.mat.transmission > rl(0.0)) {
+fn transparent_floor_contact(sc: &Scene, parts: &Vec<&Mesh>) -> bool {
+    if !sc.render.ground || !sc.prototypes.iter().any(|p| p.mat.alpha < rl(1.0) || p.mat.transmission > rl(0.0)) {
         return false;
     }
     let mut floor = rl(1e300);
@@ -2421,7 +2422,8 @@ fn glass_floor_contact(sc: &Scene, parts: &Vec<&Mesh>) -> bool {
             floor = z;
             flat = false;
         }
-        if flat || sc.prototypes[item.group].mat.transmission <= rl(0.0) { continue; }
+        let material = &sc.prototypes[item.group].mat;
+        if flat || (material.alpha >= rl(1.0) && material.transmission <= rl(0.0)) { continue; }
         let mut count = 0usize;
         if sc.pending.is_empty() {
             for v in &parts[i].verts {
@@ -2452,7 +2454,7 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     let t_start = clock();
     // A filtered render must keep the ordinary path.
     let shared = !sc.placements.is_empty() && sc.placements.len() == parts.len().plus(sc.pending.len()) && rs.round <= rl(0.0);
-    let expand = shared && glass_floor_contact(sc, parts);
+    let expand = shared && transparent_floor_contact(sc, parts);
     let shared = shared && !expand;
     let mut copies = Vec::new();
     if expand {

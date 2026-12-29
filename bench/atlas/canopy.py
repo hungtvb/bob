@@ -4,7 +4,9 @@ from math import atan2, cos, degrees, hypot, pi, sin
 from random import Random
 
 
-def scene(transmission=0.0, shared=False):
+def scene(transmission=0.0, shared=False, alpha=1.0):
+    if not 0 <= alpha <= 1:
+        raise ValueError("leaf alpha must be between 0 and 1")
     rng = Random(318)
     batches = [[] for _ in range(6)]
     wood, twig = batches[:2]
@@ -59,7 +61,7 @@ def scene(transmission=0.0, shared=False):
         else:
             width = [.38, .49, .43, .35][i-2]
             mesh = (f'sphere(1,8,rings=4) | scale(1,{width},.045) | '
-                    f'mat(color={greens[i-2]},roughness=.51,transmission={transmission},ior=1.38)')
+                    f'mat(color={greens[i-2]},roughness=.51,alpha={alpha},transmission={transmission},ior=1.38)')
         pos, rot, scale = map(array, zip(*batch))
         lines += [f'_p{i} = {mesh}', f'inst(_p{i},name="g{i}",at={pos},rot={rot},'
                   f'scale={scale},shared={str(shared).lower()})']
@@ -75,5 +77,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--shared', action='store_true')
     parser.add_argument('--transmit', action='store_true')
+    parser.add_argument('--alpha', type=float, default=1.0)
     args = parser.parse_args()
-    print(scene(.38 if args.transmit else 0, args.shared), end='')
+    print(scene(.38 if args.transmit else 0, args.shared, args.alpha), end='')
