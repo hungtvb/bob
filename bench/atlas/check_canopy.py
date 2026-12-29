@@ -1,4 +1,4 @@
-"""Quickly verify canopy sharing, smooth-scale limits and transmission fallback."""
+"""Quickly verify canopy sharing, smooth-scale limits and transmission."""
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -20,7 +20,7 @@ def check(binary):
                 row = measure([Path(binary).resolve(), 'eval', '--size', '256x144', '--spp', '3',
                                '--render', image, source], image, cwd=tmp)
                 layout = tuple(row.get(k, 0) for k in ('instances', 'prototypes', 'tris'))
-                active = shared and name == 'opaque'
+                active = shared and name != 'smooth'
                 if layout != ((5780, 6, 256) if active else (0, 0, 263360)):
                     raise RuntimeError((name, layout))
                 if shared and row['sha256'] != expected:

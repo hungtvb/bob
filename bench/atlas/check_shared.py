@@ -21,7 +21,7 @@ def cases():
     ]:
         yield key, mesh + batch + args + ")\n" + tail + cam, count
     for kind in ("glass", "neon"):
-        yield kind, f'_leaf = sphere(.15,12) | mat("{kind}")\n' + batch + ")\n" + cam, 0
+        yield kind, f'_leaf = sphere(.15,12) | mat("{kind}")\n' + batch + ")\n" + cam, 5 if kind == "glass" else 0
 
 
 if __name__ == "__main__":

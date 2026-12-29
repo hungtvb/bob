@@ -277,10 +277,10 @@ impl Bvh {
         (nodes, idx)
     }
 
-    /// Closest hit; with `opaque`, an any-hit query that returns a hit on an
+    /// Closest hit; with `shadow`, an any-hit query that returns a hit on an
     /// opaque triangle as soon as one is found and otherwise multiplies the
     /// transmittance of every see-through triangle into `tr` (order-free).
-    fn traverse(&self, o: V3, d: V3, tmax: Real, shadow: Option<(&Vec<bool>, &Vec<Material>)>, tr: &mut V3, stack: &mut Stack) -> Option<Hit> {
+    fn traverse(&self, o: V3, d: V3, tmax: Real, shadow: Option<&Ctx>, instance: Option<(&Placement, V3)>, tr: &mut V3, stack: &mut Stack) -> Option<Hit> {
         if self.tris.is_empty() {
             return None;
         }
@@ -313,12 +313,19 @@ impl Bvh {
                                             tbest = tt;
                                             best = Some(Hit { t: tt, u, v, tri: k });
                                         }
-                                        Some((opaque, mats)) => {
+                                        Some(ctx) => {
                                             let mi = (*self.attrs.at(k)).mat as usize;
-                                            if (*opaque.at(mi)) {
+                                            if (*ctx.opaque.at(mi)) {
                                                 return Some(Hit { t: tt, u, v, tri: k });
                                             }
-                                            *tr = tr.hadamard(pass_through(&(*mats.at(mi)), t.e1.cross(t.e2).norm(), d, tt));
+                                            // Fresnel needs a world-space unit direction and normal.
+                                            // The local ray stays unnormalized, so tt is in metres.
+                                            let ng = t.e1.cross(t.e2).norm();
+                                            let (normal, ray) = match instance {
+                                                Some((item, world)) => (world_normal(item, ng), world),
+                                                None => (ng, d),
+                                            };
+                                            *tr = tr.hadamard(pass_through(ctx.mats.at(mi), normal, ray, tt));
                                             if tr.max_comp() < rl(1e-3) {
                                                 return Some(Hit { t: tt, u, v, tri: k });
                                             }
@@ -498,14 +505,13 @@ impl Instances {
     }
 
     #[inline(never)]
-    fn trace(&self, o: V3, d: V3, tmax: Real, any: bool, stack: &mut Stack) -> Option<(Hit, usize)> {
+    fn trace(&self, o: V3, d: V3, tmax: Real, shadow: Option<&Ctx>, tr: &mut V3, stack: &mut Stack) -> Option<(Hit, usize)> {
         let inv = v3(1.0 / d.x, 1.0 / d.y, 1.0 / d.z);
         let mut limit = tmax;
         // A parallel ray on a face can produce 0 * infinity. In that
         // case skip only the extra instance culling, not the mesh query.
         let parallel = !inv.x.is_finite() || !inv.y.is_finite() || !inv.z.is_finite();
         let mut best = None;
-        let mut dummy = V3::zero();
         let mut id = 0u32;
         while id != u32::MAX {
             let node = *self.nodes.at(id as usize);
@@ -533,8 +539,8 @@ impl Instances {
                 };
                 let root = *mesh.nodes.at(0);
                 if axis || slab(root.lo, root.hi, local, ri, limit) < rl(1e300) {
-                    if let Some(h) = mesh.traverse(local, dir, limit, None, &mut dummy, stack) {
-                        if any {
+                    if let Some(h) = mesh.traverse(local, dir, limit, shadow, Some((&item, d)), tr, stack) {
+                        if shadow.is_some() {
                             return Some((h, k));
                         }
                         limit = h.t;
@@ -1641,8 +1647,8 @@ fn intersect_scene(c: &Ctx, o: V3, d: V3, tmax: Real, st: &mut Stack) -> Option<
     let mut surf: Option<Surf> = None;
     let mut dummy = V3::zero();
     let hit = match c.instances {
-        Some(top) => top.trace(o, d, tmax, false, st),
-        None => c.bvh.traverse(o, d, tmax, None, &mut dummy, st).map(|h| (h, 0usize)),
+        Some(top) => top.trace(o, d, tmax, None, &mut dummy, st),
+        None => c.bvh.traverse(o, d, tmax, None, None, &mut dummy, st).map(|h| (h, 0usize)),
     };
     if let Some((h, slot)) = hit {
         let mesh = match c.instances {
@@ -1724,9 +1730,9 @@ fn shadow(c: &Ctx, o: V3, d: V3, tmax: Real, st: &mut Stack) -> V3 {
     }
     let mut tr = V3::splat(rl(1.0));
     if let Some(top) = c.instances {
-        return if top.trace(o, d, tmax, true, st).is_some() { V3::zero() } else { tr };
+        return if top.trace(o, d, tmax, Some(c), &mut tr, st).is_some() { V3::zero() } else { tr };
     }
-    if c.bvh.traverse(o, d, tmax, Some((c.opaque, c.mats)), &mut tr, st).is_some() {
+    if c.bvh.traverse(o, d, tmax, Some(c), None, &mut tr, st).is_some() {
         return V3::zero();
     }
     tr
@@ -2398,6 +2404,40 @@ fn layout_key(sc: &Scene, originals: &Vec<&Mesh>) -> Vec<u64> {
     key
 }
 
+// A flat transmissive base can coincide with the automatic floor. Local
+// ray transforms change the last bit of the tie, so keep the expanded
+// intersection order in that case. A single vertex touching is harmless.
+#[inline(never)]
+fn glass_floor_contact(sc: &Scene, parts: &Vec<&Mesh>) -> bool {
+    if !sc.render.ground || !sc.prototypes.iter().any(|p| p.mat.transmission > rl(0.0)) {
+        return false;
+    }
+    let mut floor = rl(1e300);
+    let mut flat = false;
+    for (i, item) in sc.placements.iter().enumerate() {
+        let z = if sc.pending.is_empty() { parts[i].bbox().0.z } else { sc.copy_bounds(i).0.z };
+        if z > floor { continue; }
+        if z < floor {
+            floor = z;
+            flat = false;
+        }
+        if flat || sc.prototypes[item.group].mat.transmission <= rl(0.0) { continue; }
+        let mut count = 0usize;
+        if sc.pending.is_empty() {
+            for v in &parts[i].verts {
+                if v.z == z { count += 1; }
+            }
+        } else {
+            let entry = sc.pending.at(i);
+            for v in &sc.sources[entry.1].verts {
+                if entry.2.point(*v).z == z { count += 1; }
+            }
+        }
+        flat = count >= 3;
+    }
+    flat
+}
+
 /// `clock` gives the time in milliseconds, for the timings in `Image::stats`. Rendering does no IO of
 /// its own: the caller chooses the thread count (`sc.render.threads`) and owns the clock.
 pub fn render<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: &Vec<&Mesh>, clock: C) -> Image {
@@ -2412,6 +2452,18 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     let t_start = clock();
     // A filtered render must keep the ordinary path.
     let shared = !sc.placements.is_empty() && sc.placements.len() == parts.len().plus(sc.pending.len()) && rs.round <= rl(0.0);
+    let expand = shared && glass_floor_contact(sc, parts);
+    let shared = shared && !expand;
+    let mut copies = Vec::new();
+    if expand {
+        let mut i = 0usize;
+        while i < sc.pending.len() {
+            copies.push(sc.copy_at(i));
+            i += 1;
+        }
+    }
+    let expanded: Vec<&Mesh> = copies.iter().collect();
+    let parts = if expanded.is_empty() { parts } else { &expanded };
     let originals = parts;
     let prototypes: Vec<&Mesh> = sc.prototypes.iter().collect();
     let parts = if shared { &prototypes } else { parts };

@@ -30,6 +30,7 @@ if __name__ == '__main__':
     multi = 'smooth(40)\n' + scene(16, 0, True)
     with TemporaryDirectory() as tmp:
         for case, src in [('gap', small), ('multiple', multi),
+                          ('glass', small.replace('box(.2,.2,.2)', 'box(.2,.2,.2) | mat("glass")')),
                           ('delete', multi+'del("leaf1_1")\n'),
                           ('replace', multi+'leaf1_1 = cyl(.1,.2)\n'),
                           ('ordinary', multi.replace('shared=true,','')),

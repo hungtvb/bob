@@ -38,7 +38,7 @@ def main():
                     row = measure([exe.resolve(), 'eval', '--size', '1280x720', '--spp', '12',
                                    '--render', image, sources[i]], image, cwd=tmp)
                     layout = tuple(row.get(k, 0) for k in ('instances', 'prototypes', 'tris'))
-                    expected = (5780, 6, 256) if i == 1 else (0, 0, 263360)
+                    expected = (5780, 6, 256) if i % 2 else (0, 0, 263360)
                     if (layout != expected or row['resolution'] != '1280x720' or row['spp'] != 12
                             or hashes.setdefault(material, row['sha256']) != row['sha256']):
                         raise RuntimeError((mode, i, row))

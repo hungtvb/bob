@@ -2545,7 +2545,7 @@ impl Interp {
                 let share = a.boolean(99, "shared", false) && start == self.scene.placements.len()
                     && n > 1 && p.mat.sk == 0 && p.mat.fx.y == rl(0.0)
                     && p.mat.fx.x <= rl(0.0) && p.mat.fx.z == rl(0.0)
-                    && p.mat.alpha >= rl(1.0) && p.mat.transmission <= rl(0.0)
+                    && p.mat.alpha >= rl(1.0)
                     && p.mat.emissive.mul(p.mat.emission_strength).max_comp() == rl(0.0)
                     && p.faces.iter().any(|f| f.len() >= 3);
                 let base = a.word(99, "name", &a.word(99, "_n", "inst"));
