@@ -33,7 +33,7 @@ def measure(command, target, cwd=None):
     for line in lines:
         if line.startswith('render '):
             result.update({k: float(v) for k, v in re.findall(
-                r'\b(spp|threads|tris|instances|prototypes|bvh|trace|denoise|post|rgb|geom|tree|mean_spp)=([.\d]+)', line)})
+                r'\b(spp|threads|tris|instances|prototypes|bvh|trace|denoise|post|rgb|geom|tree|mean_spp|primary_n|indirect_n|shadow_n|primary_ms|indirect_ms|shadow_ms)=([.\d]+)', line)})
             result['resolution'] = line.split()[1]
     return result
 
