@@ -10,7 +10,7 @@ async function start() {
   const bytes = Uint8Array.from(atob(MODEL_BASE64), (c) => c.charCodeAt(0));
   const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '');
   const rig = bindHydraulics(gltf);
-  if (rig.count !== 2) throw Error('Cần hai cụm thủy lực');
+  if (rig.count !== 3) throw Error('Cần ba cụm thủy lực');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -49,7 +49,7 @@ async function start() {
   const settings = [
     ['BOOM', 'Cần chính', 'z', 9, 38, 16],
     ['STICK', 'Cần phụ', 'z', -36, 36, -7],
-    ['BUCKET', 'Gầu', 'z', -60, 60, 18],
+    ['BUCKET', 'Gầu', 'z', -80, 60, 18],
     ['UPPER_BODY', 'Xoay thân', 'y', -40, 40, 0],
   ];
   let playing = false,
@@ -87,11 +87,12 @@ async function start() {
       f.output.style.color = stop ? '#ae4100' : '';
       if (stop) warnings.push(stop.reason === 'stroke' ? 'Hết hành trình' : 'Chạm giới hạn góc');
     }
-    $('status').textContent = warnings[0] || '2 cụm thủy lực';
+    $('status').textContent = warnings[0] || '3 cụm thủy lực';
     $('status').style.color = warnings.length ? '#ffbf37' : '';
     for (const [a, b] of [
       ['LIFT', 'ROD'],
       ['EXTEND', 'EXTEND_ROD'],
+      ['CURL', 'CURL_ROD'],
     ]) {
       $(a).textContent =
         node(a).position.distanceTo(node(b).position).toFixed(3).replace('.', ',') + ' m';
@@ -149,7 +150,7 @@ async function start() {
   orbit.addEventListener('change', draw);
   window.addEventListener('resize', home);
   home();
-  $('status').textContent = '2 cụm thủy lực';
+  $('status').textContent = '3 cụm thủy lực';
 }
 start().catch((e) => {
   $('status').textContent = 'Lỗi · ' + e.message;

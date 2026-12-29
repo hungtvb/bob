@@ -36,7 +36,7 @@ button{border:0;padding:12px;border-radius:9px;font:inherit;font-weight:600;back
 <header><b>BOB X</b> Máy xúc <span id="status">Đang tải…</span></header>
 <main id="stage"><small>Kéo để xoay góc nhìn · Cuộn hoặc chụm để thu phóng</small></main>
 <aside><h2>Điều khiển khớp</h2><div id="controls"></div>
-<section>Khoảng cách hai chốt<p>Cần chính <strong id="LIFT"></strong></p><p>Cần phụ <strong id="EXTEND"></strong></p></section>
+<section>Khoảng cách hai chốt<p>Cần chính <strong id="LIFT"></strong></p><p>Cần phụ <strong id="EXTEND"></strong></p><p>Gầu <strong id="CURL"></strong></p></section>
 <footer><button id="play">Chạy thử</button><button id="reset">Đặt lại</button></footer></aside>
 <!-- ${license} --><script>${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script></html>`,
 );

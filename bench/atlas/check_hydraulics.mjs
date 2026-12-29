@@ -10,6 +10,7 @@ import { validateBytes } from 'gltf-validator';
 import { bindHydraulics } from './hydraulics.mjs';
 const [, , bob, still, clip] = process.argv;
 let worst = 0;
+const actuators = ['LIFT', 'ROD', 'EXTEND', 'EXTEND_ROD', 'CURL', 'CURL_ROD'];
 function near(a, b) {
   const e = a.distanceTo(b);
   worst = Math.max(worst, e);
@@ -24,7 +25,7 @@ async function load(path) {
 for (const file of [still, clip]) {
   const gltf = await load(file);
   const rig = bindHydraulics(gltf);
-  assert.equal(rig.count, 2);
+  assert.equal(rig.count, 3);
   const obj = (name) => gltf.scene.getObjectByName(name);
   const point = (name, x = 0, y = 0, z = 0) => obj(name).localToWorld(new Vector3(x, y, z));
   const mixer = new AnimationMixer(gltf.scene);
@@ -36,17 +37,19 @@ for (const file of [still, clip]) {
   for (let i = 0; i <= 360; i++) {
     if (file === clip) mixer.setTime(i / 60);
     else {
+      obj('BUCKET').rotation.z = (45 - 115 * i / 360) * Math.PI / 180;
       obj('UPPER_BODY').rotation.y = i * 0.027;
       obj('BOOM').rotation.z = 0.28 + 0.14 * Math.sin(i * 0.09);
       obj('STICK').rotation.z = 0.31 * Math.cos(i * 0.042);
     }
-    const before = ['LIFT', 'ROD', 'EXTEND', 'EXTEND_ROD'].map((n) => point(n, 0, 0.7));
+    const before = actuators.map((n) => point(n, 0, 0.7));
     rig.update();
     if (file === clip && i % 2 === 0) {
-      ['LIFT', 'ROD', 'EXTEND', 'EXTEND_ROD'].forEach((n, j) => near(before[j], point(n, 0, 0.7)));
+      actuators.forEach((n, j) => near(before[j], point(n, 0, 0.7)));
     }
     for (const [body, rod, a, b] of [
       ['LIFT', 'ROD', point('UPPER_BODY', 1.48, 0.33), point('BOOM', 1.74, 1.98)],
+      ['CURL', 'CURL_ROD', point('STICK', .66, -.10), point('BUCKET', .72, .28)],
       ['EXTEND', 'EXTEND_ROD', point('BOOM', 1.67, 2.51), point('STICK', -0.19, 0.57)],
     ]) {
       const length = a.distanceTo(b);
@@ -55,7 +58,11 @@ for (const file of [still, clip]) {
       near(point(body, 0, length), b);
       near(point(rod, 0, -length), a);
       near(point(body, 0, length, 0.36), point(rod, 0, 0, 0.36));
-      assert(length > 1.56 && length < 1.56 + (body === 'LIFT' ? 1.39 : 1.2));
+      if (body === 'CURL') {
+        assert(length >= 1.70 && length <= 3.04);
+        const tail = length - 1.577;
+        assert(tail > .12 && tail < 1.52);
+      } else assert(length > 1.56 && length < 1.56 + (body === 'LIFT' ? 1.39 : 1.2));
     }
   }
   if (file === still && obj('BOOM').userData.bobHinge) {
@@ -64,7 +71,7 @@ for (const file of [still, clip]) {
       ['STICK', -36, 'stroke', 2.6],
       ['STICK', 36, 'stroke', 2.1],
       ['BUCKET', 60, 'hinge', 45],
-      ['BUCKET', -60, 'hinge', -45],
+      ['BUCKET', -80, 'hinge', -70],
     ]) {
       obj(name).rotation.z = (request * Math.PI) / 180;
       rig.update();

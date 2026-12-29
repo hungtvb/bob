@@ -48,7 +48,7 @@ async function check() {
     action.play();
     const names = [];
     scene.traverse(obj => { if (obj.isMesh) names.push(obj.name); });
-    assert.equal(names.length,31);
+    assert.equal(names.length,37);
     assert(pipe.includes('(t-a)'));
     for (const frame of [0,16,45,60,90,111,136,165,180]) {
         const input = pipe.replace('(t-a)', '('+frame+'/30-a)');
@@ -65,7 +65,9 @@ async function check() {
             assert.equal(mesh.parent.name,animated.parent.name);
             compare(mesh.getWorldPosition(new Vector3()),animated.getWorldPosition(new Vector3()));
             vertices(mesh,animated);
-            vertices(mesh,baked.getObjectByName(name));
+            const reference = baked.getObjectByName(name);
+            if (reference) vertices(mesh,reference);
+            else assert(name === 'CURL' || name.startsWith('CURL_'));
         }
         // Edit a static joint directly. Its own origin stays fixed, the
         // bucket follows, and the independent tracks stay put.
@@ -93,6 +95,6 @@ motion("parent",pivot=(1,0,1),translate=(1,2,0),rotate=(0,28,41),scale=(2,1,1.5)
     const {scene: old} = await load(read('old.glb'),0);
     assert.equal(result.getObjectByName('child').parent.name,'parent');
     vertices(result.getObjectByName('child'),old.getObjectByName('child'));
-    console.log('9 poses x 31 meshes, mixed formats and direct edits passed. Max error (m)',worst);
+    console.log('9 poses x 37 meshes, mixed formats and direct edits passed. Max error (m)',worst);
 }
 try { await check(); } finally { rmSync(folder,{recursive:true,force:true}); }
