@@ -1,0 +1,47 @@
+--- a/src/render.rt
++++ b/src/render.rt
+@@ -280,7 +280,7 @@
+     /// Closest hit; with `opaque`, an any-hit query that returns a hit on an
+     /// opaque triangle as soon as one is found and otherwise multiplies the
+     /// transmittance of every see-through triangle into `tr` (order-free).
+-    fn traverse(&self, o: V3, d: V3, tmax: Real, shadow: Option<(&Vec<bool>, &Vec<Material>)>, tr: &mut V3, stack: &mut Stack) -> Option<Hit> {
++    fn traverse(&self, o: V3, d: V3, tmax: Real, any_opaque: bool, shadow: Option<(&Vec<bool>, &Vec<Material>)>, tr: &mut V3, stack: &mut Stack) -> Option<Hit> {
+         if self.tris.is_empty() {
+             return None;
+         }
+@@ -308,6 +308,8 @@
+                             if v >= rl(0.0) && u + v <= rl(1.0) {
+                                 let tt = t.e2.dot(qv) * id;
+                                 if tt > rl(1e-7) && tt < tbest {
++                                    // Shared meshes are opaque. Their shadow rays only need a blocker.
++                                    if any_opaque { return Some(Hit { t: tt, u, v, tri: k }); }
+                                     match shadow {
+                                         None => {
+                                             tbest = tt;
+@@ -533,7 +535,7 @@
+                 };
+                 let root = *mesh.nodes.at(0);
+                 if axis || slab(root.lo, root.hi, local, ri, limit) < rl(1e300) {
+-                    if let Some(h) = mesh.traverse(local, dir, limit, None, &mut dummy, stack) {
++                    if let Some(h) = mesh.traverse(local, dir, limit, any, None, &mut dummy, stack) {
+                         if any {
+                             return Some((h, k));
+                         }
+@@ -1642,7 +1644,7 @@
+     let mut dummy = V3::zero();
+     let hit = match c.instances {
+         Some(top) => top.trace(o, d, tmax, false, st),
+-        None => c.bvh.traverse(o, d, tmax, None, &mut dummy, st).map(|h| (h, 0usize)),
++        None => c.bvh.traverse(o, d, tmax, false, None, &mut dummy, st).map(|h| (h, 0usize)),
+     };
+     if let Some((h, slot)) = hit {
+         let mesh = match c.instances {
+@@ -1726,7 +1728,7 @@
+     if let Some(top) = c.instances {
+         return if top.trace(o, d, tmax, true, st).is_some() { V3::zero() } else { tr };
+     }
+-    if c.bvh.traverse(o, d, tmax, Some((c.opaque, c.mats)), &mut tr, st).is_some() {
++    if c.bvh.traverse(o, d, tmax, false, Some((c.opaque, c.mats)), &mut tr, st).is_some() {
+         return V3::zero();
+     }
+     tr

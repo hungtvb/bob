@@ -1,0 +1,95 @@
+--- a/src/render.rt
++++ b/src/render.rt
+@@ -1833,5 +1833,5 @@
+ /// Returns (radiance, denoiser albedo, denoiser normal). The guide buffers
+ /// follow mirror-like bounces so reflections and refractions stay sharp.
+-fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack) -> (V3, V3, V3) {
++fn trace(c: &Ctx, mut o: V3, mut d: V3, rng: &mut Rng, st: &mut Stack, times: &mut V3, counts: &mut V3) -> (V3, V3, V3) {
+     let mut l = V3::zero();
+     let mut beta = V3::splat(rl(1.0));
+@@ -1855,5 +1855,14 @@
+     let mut seg_t = rl(0.0);
+     loop {
++        let start_query = std::time::Instant::now();
+         let hit = intersect_scene(c, o, d, rl(1e30), st);
++        let elapsed = rl(start_query.elapsed().as_secs_f64()) * 1000.0;
++        if bounce == 0 {
++            times.x += elapsed;
++            counts.x += 1.0;
++        } else {
++            times.y += elapsed;
++            counts.y += 1.0;
++        }
+         let tmax = match &hit {
+             Some((t, _)) => *t,
+@@ -2085,5 +2094,8 @@
+                     continue;
+                 }
++                let start_shadow = std::time::Instant::now();
+                 let tr = shadow(c, po, ls.wi, ls.dist, st);
++                times.z += rl(start_shadow.elapsed().as_secs_f64()) * 1000.0;
++                counts.z += 1.0;
+                 if tr.max_comp() > rl(0.0) {
+                     let (f, pdf) = eval_opaque(&m, n, wo, ls.wi, lp);
+@@ -2104,5 +2116,8 @@
+                 let wi = c.env.sample((xi + j.f64()) / count.f64(), dx, dy);
+                 if wi.dot(sng) > rl(0.0) && n.dot(wi) > rl(0.0) {
++                    let start_shadow = std::time::Instant::now();
+                     let tr = shadow(c, po, wi, rl(1e30), st);
++                    times.z += rl(start_shadow.elapsed().as_secs_f64()) * 1000.0;
++                    counts.z += 1.0;
+                     if tr.max_comp() > rl(0.0) {
+                         let (f, pdf) = eval_opaque(&m, n, wo, wi, lp);
+@@ -2128,5 +2143,8 @@
+             if let Some((wi, dist, le, lpdf)) = sample_emitter(c, sp, rng) {
+                 if wi.dot(sng) > rl(0.0) && n.dot(wi) > rl(0.0) {
++                    let start_shadow = std::time::Instant::now();
+                     let tr = shadow(c, po, wi, dist, st);
++                    times.z += rl(start_shadow.elapsed().as_secs_f64()) * 1000.0;
++                    counts.z += 1.0;
+                     if tr.max_comp() > rl(0.0) {
+                         let (f, pdf) = eval_opaque(&m, n, wo, wi, lp);
+@@ -2629,4 +2647,6 @@
+     let aspect = rl(w.f64()) / h.f64();
+     let tol = if spp > 8 { rs.adaptive } else { rl(0.0) };
++    let mut times = V3::zero();
++    let mut counts = V3::zero();
+     let mut samples = rl(0.0);
+     // Render rows interleaved across threads.
+@@ -2645,5 +2665,7 @@
+         while y < h {
+             let r = &(*rows.at(y));
+-            samples += (*r.at(r.len().minus(1))).x;
++            samples += (*r.at(r.len().minus(3))).x;
++            times = times.add(*r.at(r.len().minus(2)));
++            counts = counts.add(*r.at(r.len().minus(1)));
+             let mut x = 0;
+             while x < w {
+@@ -2702,4 +2724,6 @@
+         cat!(stats, " refits=", cache.refits, " quality_rebuilds=", cache.rejected, " nodes_updated=", cache.updated, " refit_skips=", cache.skipped)
+     } else { stats };
++    let stats = cat!(stats, " primary_ms=", Fixed(times.x, 2), " indirect_ms=", Fixed(times.y, 2), " shadow_ms=", Fixed(times.z, 2));
++    let stats = cat!(stats, " primary_n=", Fixed(counts.x, 0), " indirect_n=", Fixed(counts.y, 0), " shadow_n=", Fixed(counts.z, 0));
+     Image { w, h, rgb, stats }
+ }
+@@ -2908,4 +2932,6 @@
+ fn render_row(ctx_ref: &Ctx, cam_ref: &Cam, seed: u64, w: usize, h: usize, spp: usize, aspect: Real, y: usize, tol: Real) -> Vec<V3> {
+     let mut rc = vec![V3::zero(); w.times(3).plus(w.plus(2) / 3).plus(1)];
++    let mut times = V3::zero();
++    let mut counts = V3::zero();
+     let mut samples = rl(0.0);
+     // BVH traversal stack, set up once per row.
+@@ -2947,5 +2973,5 @@
+                 }
+             };
+-            let (c, a, n) = trace(ctx_ref, o, d, &mut rng, &mut st);
++            let (c, a, n) = trace(ctx_ref, o, d, &mut rng, &mut st, &mut times, &mut counts);
+             let cc = if c.x.is_finite() && c.y.is_finite() && c.z.is_finite() { c } else { V3::zero() };
+             acc = acc.add(cc);
+@@ -2996,4 +3022,6 @@
+     let last = rc.len().minus(1);
+     (*rc.at_mut(last)) = V3::splat(samples);
++    rc.push(times);
++    rc.push(counts);
+     rc
+ }
