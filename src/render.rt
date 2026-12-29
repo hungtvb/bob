@@ -2690,6 +2690,9 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
         }
     }
     let t_dn = clock() - t_start;
+    drop(var);
+    drop(nrm);
+    drop(alb);
     let exp = (2.0f64).powf(rs.exposure.get());
     // Bloom: auto turns on at night (a dark world with no sun).
     let bl = if rs.bloom >= rl(0.0) { rs.bloom } else if sc.world.sun_strength <= rl(0.0) && sc.world.horizon.max_comp() * sc.world.strength < rl(0.2) { rl(0.15) } else { rl(0.0) };
@@ -2699,18 +2702,11 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
     if rs.lens > rl(0.0) {
         color = lens(&color, w, h, rs.lens, cam.tan_half, sc.render.seed);
     }
-    let mut rgb = Vec::with_capacity(w.times(h).times(3));
-    for c in &color {
-        let ag = if rs.tonemap == 1 { agx(c.mul(rl(exp))) } else { V3::zero() };
-        let mut k = 0;
-        while k < 3 {
-            let v = c.axis(k) * exp;
-            let t = tone(rs.tonemap, v, ag.axis(k));
-            rgb.push((clamp(srgb(t), rl(0.0), rl(1.0)) * 255.0 + 0.5).to_usize().min(255) as u8);
-            k += 1;
-        }
-    }
+    let t_post = clock() - t_start;
+    let rgb = encode_colors(&color, rs.tonemap, exp, threads);
+    let t_rgb = clock() - t_start;
     let stats = cat!("render ", w, 'x', h, " spp=", spp, " bounces=", rs.bounces, " tris=", ntris, " lights=", nlights, " threads=", threads, " bvh=", Fixed(t_bvh, 1), "ms trace=", Fixed(t_trace - t_bvh, 1), "ms denoise=", Fixed(t_dn - t_trace, 1), "ms geom=", Fixed(t_geom, 1), "ms tree=", Fixed(t_bvh - t_geom, 1), "ms");
+    let stats = cat!(stats, " post=", Fixed(t_post - t_dn, 1), "ms rgb=", Fixed(t_rgb - t_post, 1), "ms");
     let stats = if top.is_some() { cat!(stats, " instances=", sc.placements.len(), " prototypes=", sc.prototypes.len()) } else { stats };
     let stats = if rs.adaptive > rl(0.0) {
         cat!(stats, " mean_spp=", Fixed(samples / w.times(h).f64(), 3))
@@ -2723,6 +2719,42 @@ pub fn render_cached<C: Fn() -> Real + Unconditional + Drop>(sc: &Scene, parts: 
         cat!(stats, " refits=", cache.refits, " quality_rebuilds=", cache.rejected, " nodes_updated=", cache.updated, " refit_skips=", cache.skipped)
     } else { stats };
     Image { w, h, rgb, stats }
+}
+
+#[inline(never)]
+fn encode_chunk(color: &[V3], tm: usize, exp: f64) -> Vec<u8> {
+    let mut rgb = Vec::with_capacity(color.len().times(3));
+    for c in color {
+        let ag = if tm == 1 { agx(c.mul(rl(exp))) } else { V3::zero() };
+        let mut k = 0;
+        while k < 3 {
+            let v = c.axis(k) * exp;
+            let t = tone(tm, v, ag.axis(k));
+            rgb.push((clamp(srgb(t), rl(0.0), rl(1.0)) * 255.0 + 0.5).to_usize().min(255) as u8);
+            k += 1;
+        }
+    }
+    rgb
+}
+
+// Independent pixels. Join contiguous chunks in input order so the PNG
+// encoder sees exactly the same byte stream for all worker counts.
+fn encode_colors(color: &Vec<V3>, tm: usize, exp: f64, threads: usize) -> Vec<u8> {
+    let n = color.len();
+    let workers = threads.min(n / 32768);
+    if workers < 2 { return encode_chunk(color, tm, exp); }
+    let mut rgb = Vec::with_capacity(n.times(3));
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        let mut i = 0usize;
+        while i < workers {
+            let part = color.span(i.times(n) / workers, i.plus(1).times(n) / workers);
+            handles.push(scope.spawn(move || encode_chunk(part, tm, exp)));
+            i += 1;
+        }
+        for handle in handles { rgb.extend_from_slice(&handle.join()); }
+    });
+    rgb
 }
 
 /// Tone curve `tm` (the place of its name in `render(tonemap=)`'s list) at linear value v; `agx`
@@ -2860,38 +2892,32 @@ fn denoise(c: &Vec<V3>, alb: &Vec<V3>, nrm: &Vec<V3>, var: &Vec<Real>, w: usize,
         sd.push((vs / 9.0).sqrt() / fmax(a.lum(), rl(0.01)));
         i += 1;
     }
+    drop(lum);
     let mut cur = irr;
     let iters = 4;
     let mut it = 0;
     while it < iters {
         let step = 1usize.lsh(it.u32());
-        let mut next = vec![V3::zero(); n];
-        {
+        // Every worker returns an owned row. All reads finish before we
+        // reuse the previous pass's buffer for the next pass.
+        let rows = {
             let cr = &cur;
             let sr = &sd;
             let f = |y: usize| atrous_row(cr, sr, nrm, alb, w, h, y, step);
-            let rows = par_rows(h, threads, &f);
-            let mut y = 0;
-            while y < h {
-                next.span_mut(y.times(w), (y.plus(1)).times(w)).copy_from_slice(&(*rows.at(y)));
-                y += 1;
-            }
-        }
-        cur = next;
-        // Each pass averages ~4 effective samples: the noise halves.
-        for v in sd.iter_mut() {
-            *v *= 0.7;
+            par_rows(h, threads, &f)
+        };
+        for (y, row) in rows.iter().enumerate() {
+            cur.span_mut(y.times(w), y.plus(1).times(w)).copy_from_slice(row);
         }
         it += 1;
+        if it < iters {
+            for v in sd.iter_mut() { *v *= 0.7; }
+        }
     }
-    let mut out = Vec::with_capacity(n);
-    let mut i = 0;
-    while i < n {
-        let a = (*alb.at(i));
-        out.push(v3((*cur.at(i)).x * fmax(a.x, rl(0.01)), (*cur.at(i)).y * fmax(a.y, rl(0.01)), (*cur.at(i)).z * fmax(a.z, rl(0.01))));
-        i += 1;
+    for (pixel, a) in cur.iter_mut().zip(alb.iter()) {
+        *pixel = v3(pixel.x * fmax(a.x, rl(0.01)), pixel.y * fmax(a.y, rl(0.01)), pixel.z * fmax(a.z, rl(0.01)));
     }
-    out
+    cur
 }
 
 /// One row of the image: colour, albedo, normal and (variance, 0, 0) per pixel.

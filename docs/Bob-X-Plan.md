@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 29/12/2026 trên nhánh `perf/atlas-grove-bvh`. Đã kiểm tra P3.14 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 29/12/2026 trên nhánh `perf/atlas-720p`. Đã kiểm tra P3.15 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -73,7 +73,8 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.12 | [Đạt thử nghiệm CPU](../bench/atlas/HYDRAULICS.md) | Xi-lanh tự bám hai chốt | 361 tư thế chỉnh tay và 361 mốc phát trong Three.js |
 | P3.13 | [Đạt kiểm tra khớp](../bench/atlas/JOINT-LIMITS.md) | Giới hạn hành trình và góc khớp | Grove chậm 4,68% khi đo riêng |
 | P3.14 | [Đạt thử nghiệm CPU](../bench/atlas/GROVE-BVH.md) | Tối ưu chia BVH ba trục | Grove giảm 8,79% toàn lệnh so với P3.13 |
-| P3.15 | Đề xuất | Đo hiệu năng ở độ phân giải sản xuất | Tách thời gian dò tia và khử nhiễu ở 720p. Kiểm tra lại Bicycle và Emissive Lights |
+| P3.15 | [Đạt thử nghiệm CPU](../bench/atlas/PROFILE-720P.md) | Tái sử dụng bộ đệm khử nhiễu và chia luồng RGB | 720p, 3 mẫu mỗi pixel. Thời gian Bicycle giảm 6,08%, Emissive Lights giảm 3,17% |
+| P3.16 | Đề xuất | Phân tích dò tia ở 12 mẫu mỗi pixel | Đo chi phí truy vấn BVH, bóng và ánh sáng gián tiếp trên hai cảnh 720p |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -99,6 +100,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 29/12/2026 | [P3.15](../bench/atlas/PROFILE-720P.md) | So sánh ba bản ở 720p và kiểm tra màu | 36 ảnh đo khớp theo cảnh, 2 ảnh 12 mẫu khớp P3.14 |
 | 29/12/2026 | [P3.14](../bench/atlas/GROVE-BVH.md) | Dựng BVH và chi phí từng giai đoạn | 126 ảnh Grove và 80 cặp đối chứng khớp. Chưa tái hiện ổn định mức chậm 4,68% cũ |
 | 28/12/2026 | [P3.13](../bench/atlas/JOINT-LIMITS.md) | Giới hạn góc, hành trình và kéo qua vùng cấm | 80/80 PNG khớp, cần điều tra Grove |
 | 28/12/2026 | [P3.12](../bench/atlas/HYDRAULICS.md) | Lệnh hydraulic, liên kết GLB và demo ngoại tuyến | 80/80 PNG khớp, thời gian Grove biến động |
