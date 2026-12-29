@@ -1149,6 +1149,45 @@ fn close_sheet(mut m: Mesh, rows: usize, cols: usize, wrap: bool) -> Mesh {
     m
 }
 
+/// Closed blade, local +X from petiole to tip. Paired skins use the same
+/// XY coordinates to keep thin, twisted edges from folding over themselves.
+#[inline(never)]
+pub fn make_leaf(length: Real, width: Real, thickness: Real, bend: Real, twist: Real, segs: usize) -> Mesh {
+    let mut front = Vec::new();
+    let mut back = Vec::new();
+    let mut i = 0usize;
+    while i <= segs.plus(1) {
+        let u = if i == 0 { rl(0.0) } else { rl((i - 1).f64()) / segs.f64() };
+        let t = if i == 0 { rl(0.0) } else { 0.085 + 0.915 * u };
+        let span = fmax(rl(0.0), (PI * u).sin());
+        let profile = if i == 0 { rl(0.022) } else {
+            0.006 + 0.022 * (1.0 - u) + span.sqrt() * (1.20 - 0.54 * u)
+        };
+        let half = 0.5 * width * profile;
+        let mid = length * bend * t * (1.0 - 1.38 * t);
+        let mut upper = Vec::new();
+        let mut lower = Vec::new();
+        for v in [-1.0, -0.57, -0.06, 0.0, 0.06, 0.57, 1.0] {
+            let q = rl(v);
+            let edge = q.abs();
+            let y = half * q;
+            let roll = twist * t;
+            let ripple = 0.033 * (u * 5.0 * PI + q).sin() * edge * edge;
+            let z = mid + y * roll.sin() + half * (0.17 * edge - 0.27 * q * q + ripple);
+            let rib = if q == rl(0.0) { 0.025 * half } else { rl(0.0) };
+            let h = thickness * (0.5 - 0.24 * edge);
+            upper.push(v3(length * t, y * roll.cos(), z + h + rib));
+            lower.push(v3(length * t, y * roll.cos(), z - h - rib * 0.4));
+        }
+        front.push(upper);
+        back.push(lower);
+        i += 1;
+    }
+    let mut result = paired_sheet(&front, &back, false);
+    result.smooth = rl(48.0);
+    result
+}
+
 /// A loft section as Sculta takes it: counter-clockwise (keeping the first point) and with points
 /// added along its longest edges up to `n`, so its corners stay.
 #[inline(never)]

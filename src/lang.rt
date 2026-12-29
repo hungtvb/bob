@@ -3673,6 +3673,19 @@ fn primitive(name: &str, a: &Args) -> Result<Option<Mesh>, String> {
             orient_axis(&mut m, a.axis(99, 2)?);
             m
         }
+        "leaf" => {
+            let length = a.num(0, "length", rl(0.18))?;
+            let width = a.num(1, "width", length * 0.43)?;
+            let thickness = a.num(2, "thickness", width * 0.009)?;
+            let bend = a.num(3, "bend", rl(0.23))?;
+            let twist = a.num(4, "twist", rl(14.0))?;
+            let segs = count_of(a, 5, "segs", rl(16.0), 4.0, 128.0)?;
+            if !(length > rl(0.0) && width > rl(0.0) && thickness > rl(0.0)
+                && thickness < width && bend.abs() <= rl(1.0) && twist.abs() <= rl(75.0)) {
+                return Err(st("leaf: positive length, width and thickness < width, |bend| <= 1, |twist| <= 75 degrees"));
+            }
+            make_leaf(length, width, thickness, bend, deg(twist), segs)
+        }
         "sphere" | "uvsphere" => {
             let r = a.num(0, "r", rl(0.5))?;
             // Sculta's ranges: at least 4 segments (3 makes a lopsided prism), and rings
@@ -4047,6 +4060,7 @@ part = shape(...) | op(...) | op(...)   (a line starting with | continues; _name
 Args by position or name (also Sculta's: radius= segments= width=...).
 Shapes are centred on the origin; each takes at=(x,y,z) or a list (a copy at each), z0= (bottom at z0, then at= adds), rot=(rx,ry,rz):
  box(sx,sy=sx,sz=sy) cyl(r,h,segs=32,axis=z) cone(r0,r1,h,segs=32) sphere(r,segs=32,rings=) icosphere(r,subdiv) torus(R,r,segs=32,rings=) (in XY)
+ leaf(length=.18,width=.0774,thickness=.0007,bend=.23,twist=14,segs=16) (stem at origin, tip along +X)
  pipe(ro,ri,h,segs=32) polygon(n,r,h) plane(sx,sy) revolve([(r,z),...],segs=32) (about z, z kept; last=first makes a ring) extrude2d([(x,y),...],z0,z1,holes=)
  tube([(x,y,z),...],r=0.08|[r,...],segs=12) arc_tube(center,rx,rz=rx,start=-90,end=90,r=0.08,segs=24) sweep(profile2d,path3d,scale_end=1|scale=[...],twist=deg,closed=false)
  gear(teeth,module=1,h=1,pressure_angle=20,bore=0) (involute spur gear on z=0, tooth 0 on +x; two mesh at module*(z1+z2)/2)

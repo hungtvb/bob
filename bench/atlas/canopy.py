@@ -4,7 +4,7 @@ from math import atan2, cos, degrees, hypot, pi, sin
 from random import Random
 
 
-def scene(transmission=0.0, shared=False, alpha=1.0):
+def scene(transmission=0.0, shared=False, alpha=1.0, detail=False, blades=False):
     if not 0 <= alpha <= 1:
         raise ValueError("leaf alpha must be between 0 and 1")
     rng = Random(318)
@@ -48,6 +48,10 @@ def scene(transmission=0.0, shared=False, alpha=1.0):
                         center = step(p, yaw, size*.87*cos(tilt), size*.87*sin(tilt))
                         rot = (rng.uniform(-37, 37), -degrees(tilt), degrees(yaw))
                         shade = min(3, max(0, int((p[2]-1.6)*.94+rng.uniform(-.8, 1.3))))
+                        if blades:
+                            # Reuse smooth prototypes at 9 scales per shape.
+                            size = round(size / .009) * .009
+                            center = p
                         batches[2+shade].append((center, rot, (size,)*3))
 
     def array(values):
@@ -62,14 +66,22 @@ def scene(transmission=0.0, shared=False, alpha=1.0):
             width = [.38, .49, .43, .35][i-2]
             mesh = (f'sphere(1,8,rings=4) | scale(1,{width},.045) | '
                     f'mat(color={greens[i-2]},roughness=.51,alpha={alpha},transmission={transmission},ior=1.38)')
+            if blades:
+                bend, twist = [(.34, -19), (.20, 26), (.28, -12), (.09, 23)][i-2]
+                tone = [(.033,.126,.021), (.067,.227,.027), (.156,.367,.039), (.295,.512,.061)][i-2]
+                mesh = (f'leaf(2,{2*width},.006,{bend},{twist},segs=14) | '
+                        f'mat(color={tone},roughness=.42,clearcoat=.09,alpha={alpha},'
+                        f'transmission={transmission},ior=1.38)')
         pos, rot, scale = map(array, zip(*batch))
         lines += [f'_p{i} = {mesh}', f'inst(_p{i},name="g{i}",at={pos},rot={rot},'
                   f'scale={scale},shared={str(shared).lower()})']
+    render = ('render(bounces=6,denoise_alpha=true,adaptive=.035,spp=96,size=(2560,1440))'
+              if detail else 'render(bounces=6)')
     lines += ['ground(color=(.43,.44,.31),roughness=.94)',
               'world(top=(.43,.62,.88),horizon=(.97,.94,.82),strength=.54)',
               'light("area",at=(-4,2,8),look=(0,0,2),size=1.4,power=1750,color=(1,.88,.68))',
               'light("area",at=(2,-5,6),look=(0,0,2),size=4,power=520)',
-              'camera((3,-8.7,4.55),(0,0,2.41),fov=36)', 'render(bounces=6)']
+              'camera((3,-8.7,4.55),(0,0,2.41),fov=36)', render]
     return '\n'.join(lines)+'\n'
 
 
@@ -78,5 +90,8 @@ if __name__ == '__main__':
     parser.add_argument('--shared', action='store_true')
     parser.add_argument('--transmit', action='store_true')
     parser.add_argument('--alpha', type=float, default=1.0)
+    parser.add_argument('--detail', action='store_true',
+                        help='render at 2560x1440 with adaptive sampling up to 96 spp and alpha denoising')
+    parser.add_argument('--blades', action='store_true', help='native curved leaves with shared geometry')
     args = parser.parse_args()
-    print(scene(.38 if args.transmit else 0, args.shared, args.alpha), end='')
+    print(scene(.38 if args.transmit else 0, args.shared or args.blades, args.alpha, args.detail, args.blades), end='')
