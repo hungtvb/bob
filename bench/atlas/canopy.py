@@ -4,7 +4,7 @@ from math import atan2, cos, degrees, hypot, pi, sin
 from random import Random
 
 
-def scene(transmission=0.0, shared=False, alpha=1.0):
+def scene(transmission=0.0, shared=False, alpha=1.0, detail=False):
     if not 0 <= alpha <= 1:
         raise ValueError("leaf alpha must be between 0 and 1")
     rng = Random(318)
@@ -65,11 +65,13 @@ def scene(transmission=0.0, shared=False, alpha=1.0):
         pos, rot, scale = map(array, zip(*batch))
         lines += [f'_p{i} = {mesh}', f'inst(_p{i},name="g{i}",at={pos},rot={rot},'
                   f'scale={scale},shared={str(shared).lower()})']
+    render = ('render(bounces=6,denoise_alpha=true,adaptive=.035,spp=96,size=(2560,1440))'
+              if detail else 'render(bounces=6)')
     lines += ['ground(color=(.43,.44,.31),roughness=.94)',
               'world(top=(.43,.62,.88),horizon=(.97,.94,.82),strength=.54)',
               'light("area",at=(-4,2,8),look=(0,0,2),size=1.4,power=1750,color=(1,.88,.68))',
               'light("area",at=(2,-5,6),look=(0,0,2),size=4,power=520)',
-              'camera((3,-8.7,4.55),(0,0,2.41),fov=36)', 'render(bounces=6)']
+              'camera((3,-8.7,4.55),(0,0,2.41),fov=36)', render]
     return '\n'.join(lines)+'\n'
 
 
@@ -78,5 +80,7 @@ if __name__ == '__main__':
     parser.add_argument('--shared', action='store_true')
     parser.add_argument('--transmit', action='store_true')
     parser.add_argument('--alpha', type=float, default=1.0)
+    parser.add_argument('--detail', action='store_true',
+                        help='render at 2560x1440 with adaptive sampling up to 96 spp and alpha denoising')
     args = parser.parse_args()
-    print(scene(.38 if args.transmit else 0, args.shared, args.alpha), end='')
+    print(scene(.38 if args.transmit else 0, args.shared, args.alpha, args.detail), end='')
