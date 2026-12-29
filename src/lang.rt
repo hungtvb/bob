@@ -2899,7 +2899,11 @@ impl Interp {
             }
             11 => {
                 let l = count_of(a, 1, "levels", rl(1.0), 0.0, 4.0)?;
-                ops::subsurf(&m, l)
+                let strength = a.num(2, "strength", rl(1.0))?;
+                if !strength.is_finite() || strength < rl(0.0) || strength > rl(1.0) {
+                    return Err(st("subsurf: strength must be between 0 and 1"));
+                }
+                ops::subsurf(&m, l, strength, stack_flag(a, "smooth_boundary", false)?)
             }
             12 => {
                 let ax = a.axis(1, 2)?;
@@ -4077,7 +4081,7 @@ Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b
  grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false,surface=false,mask=[]) mask entries: ((x,y,z),radius,strength)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
  inst(part,at=[...],rot=,scale=,name=,shared=false): copies as parts name_0, name_1, ... (name defaults to the part's)
- shell(t,open_top=true) solidify(t) offset(t) subsurf(levels) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)
+ shell(t,open_top=true) solidify(t) offset(t) subsurf(levels,strength=1,smooth_boundary=false) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)
 Look: mat("preset") or mat(color=(r,g,b), metallic=, roughness=, transmission=, emissive=(r,g,b), emission=), more in materials
  presets: steel brushed_steel chrome aluminum gold brass copper glass water plastic rubber ceramic wood walnut marble concrete fabric neon
  light("area"|"point"|"spot"|"sun", at=, look=, power=W, size=, color=) camera(at, look, fov=40) render(size=(w,h), spp=32, view=iso)

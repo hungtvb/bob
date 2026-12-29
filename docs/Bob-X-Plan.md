@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 29/12/2026 trên nhánh `feat/atlas-leaf`. Đã kiểm tra P3.21 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 29/12/2026 trên nhánh `feat/atlas-motion-surface`. Đã kiểm tra P3.22, S0.2 và P4.0 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -24,7 +24,7 @@ Pino trên Bob 0.1.8 có 187.220 tam giác, 960 × 1080, 28 mẫu, 9 luồng. M�
 - [x] Bob 0.1.8 đọc OBJ qua inspect và render qua loft gần đúng. Python xuất GLB có hai morph target.
 - [x] Đối chiếu GLB với lưới NumPy tại Structure 1, Smile 0,8. Sai lệch vị trí lớn nhất 0,000015 mm. Pháp tuyến sau trộn lệch tối đa 2,28 độ.
 - [x] Build và kiểm thử `--mesh` trên [CI](https://github.com/hungtvb/bob/actions/runs/50611959227) và máy cục bộ.
-- [ ] Đối chiếu pháp tuyến bản native trên chân dung.
+- [x] [Pháp tuyến native trên chân dung](../bench/atlas/MOTION-SURFACE.md) lệch dưới 0,000003° ở 104.592 góc tam giác.
 
 ### [S0.3 · Nối mềm](../tools/atlas/SMOOTH_ADD.md)
 
@@ -82,7 +82,10 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.21 | [Đã đo CPU](../bench/atlas/ALPHA-NOISE.md) | Khử nhiễu tùy chọn cho cảnh có alpha | Cải thiện sai số màu và cạnh ở 6/6 cặp ảnh. Lọc thêm 3,95 ms ở 720p |
 | P3.21 bổ sung | [Đã kiểm tra cận cảnh](../bench/atlas/ALPHA-DETAIL.md) | Tùy chọn --detail cho tán cây | Cận cảnh 10° giảm RMSE từ 10,86 xuống 5,31 so với 12 mẫu |
 | P3.21 lá | [Đã kiểm tra CPU](../bench/atlas/LEAF-BLADE.md) | Lệnh leaf() và mẫu cành cận | Bật --blades cho tán cây. Preview tăng 36,4% |
-| P3.22 | Đề xuất | Kiểm tra nhấp nháy ở tán lá khi camera di chuyển | Đo độ ổn định theo thời gian và độ rõ viền trên chuỗi khung hình |
+| P3.22 | [Đã đo CPU](../bench/atlas/MOTION-SURFACE.md) | Camera chuyển động, 16 khung | Bật denoise_alpha giảm 43,6% sai số biến thiên ở 112 × 64 |
+| P4.0 | [Đã kiểm tra CPU](../bench/atlas/MOTION-SURFACE.md) | Chia lưới với strength và smooth_boundary | 9 GLB mặc định trùng từng byte |
+| Đợt tiếp | Đề xuất | Zoom cận tán lá, khử nhiễu và hiệu năng | Đo ở 1080p, kiểm tra viền lá, độ ổn định và thời gian mỗi khung |
+| Đợt sau | Đề xuất | S0.3 và chia lưới lớn | Bảo toàn chi tiết nối mềm, thu hẹp vùng lấy mẫu, đo preview và bản xuất |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -108,6 +111,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 29/12/2026 | [Camera, chân dung và chia lưới](../bench/atlas/MOTION-SURFACE.md) | P3.22, S0.2, P4.0 | Kiểm tra chuyển động, pháp tuyến và tương thích GLB |
 | 29/12/2026 | [Phiến lá cong](../bench/atlas/LEAF-BLADE.md) | Cuống, gân giữa và độ xoắn | Mẫu cành GLB 19 phần kín, kiểm tra 4.900 lá dùng chung |
 | 29/12/2026 | [P3.21 bổ sung](../bench/atlas/ALPHA-DETAIL.md) | Kiểm tra viền lá khi phóng lớn | Lấy mẫu thích ứng tới 96 mẫu, giữ mặc định xem nhanh |
 | 29/12/2026 | [P3.21](../bench/atlas/ALPHA-NOISE.md) | Thêm denoise_alpha cho bộ lọc à trous | Hai góc, ba seed và ảnh chuẩn 256 mẫu. Giữ mặc định cũ |

@@ -1164,19 +1164,20 @@ pub fn shell(m: &Mesh, t: Real, open_top: bool) -> Option<Mesh> {
     Some(boolean(m, &inner, Op::Subtract))
 }
 
-/// Catmull-Clark subdivision on a closed polygon mesh.
-pub fn subsurf(m: &Mesh, levels: usize) -> Mesh {
+/// Blend linear splits with Catmull-Clark per level. Open edges stay
+/// pinned unless the caller requests cubic boundary smoothing.
+pub fn subsurf(m: &Mesh, levels: usize, strength: Real, smooth_boundary: bool) -> Mesh {
     let mut cur = m.clone();
     let mut l = 0;
     while l < levels {
-        cur = catmull_clark(&cur);
+        cur = catmull_clark(&cur, strength, smooth_boundary);
         l += 1;
     }
     cur
 }
 
 #[inline(never)]
-fn catmull_clark(m: &Mesh) -> Mesh {
+fn catmull_clark(m: &Mesh, strength: Real, smooth_boundary: bool) -> Mesh {
     let nv = m.verts.len();
     // Edge table.
     let mut list: Vec<(u32, u32, usize)> = Vec::new();
@@ -1236,10 +1237,11 @@ fn catmull_clark(m: &Mesh) -> Mesh {
         let (f0, f1) = (*efaces.at(e));
         let pa = (*m.verts.at(a as usize));
         let pb = (*m.verts.at(b as usize));
-        if f1 == usize::MAX {
+        if f1 == usize::MAX || strength == rl(0.0) {
             epts.push(pa.add(pb).mul(rl(0.5)));
         } else {
-            epts.push(pa.add(pb).add((*fpts.at(f0))).add((*fpts.at(f1))).mul(rl(0.25)));
+            let cc = pa.add(pb).add((*fpts.at(f0))).add((*fpts.at(f1))).mul(rl(0.25));
+            epts.push(if strength == rl(1.0) { cc } else { pa.add(pb).mul(rl(0.5)).lerp(cc, strength) });
         }
         e += 1;
     }
@@ -1256,7 +1258,8 @@ fn catmull_clark(m: &Mesh) -> Mesh {
     }
     let mut esum = vec![V3::zero(); nv];
     let mut ecount = vec![0usize; nv];
-    let mut boundary = flags(nv, false);
+    let mut boundary = vec![0usize; nv];
+    let mut neighbors = if smooth_boundary { vec![V3::zero(); nv] } else { Vec::new() };
     let mut e = 0;
     while e < ekeys.len() {
         let (a, b) = ekeys[e];
@@ -1266,24 +1269,31 @@ fn catmull_clark(m: &Mesh) -> Mesh {
         (*ecount.at_mut(a as usize)) = (*ecount.at_mut(a as usize)).plus(1);
         (*ecount.at_mut(b as usize)) = (*ecount.at_mut(b as usize)).plus(1);
         if (*efaces.at(e)).1 == usize::MAX {
-            (*boundary.at_mut(a as usize)) = true;
-            (*boundary.at_mut(b as usize)) = true;
+            for (u, v) in [(a, b), (b, a)] {
+                let j = u as usize;
+                boundary[j] = boundary[j].plus(1);
+                if smooth_boundary { neighbors[j] = neighbors[j].add(m.verts[v as usize]); }
+            }
         }
         e += 1;
     }
     let mut out = Mesh::new();
     out.mat = m.mat.clone();
-    out.smooth = if m.smooth > rl(0.0) { m.smooth } else { rl(180.0) };
+    out.smooth = if strength == rl(0.0) || m.smooth > rl(0.0) { m.smooth } else { rl(180.0) };
     let mut i = 0;
     while i < nv {
         let p = m.verts[i];
         let n = (*fcount.at(i)).f64();
-        if (*fcount.at(i)) == 0 || (*boundary.at(i)) {
+        if smooth_boundary && boundary[i] == 2 && strength > rl(0.0) {
+            // Cubic boundary stencil (previous + 6P + next) / 8.
+            out.add_vert(p.lerp(neighbors[i].mul(rl(0.5)), strength * 0.25));
+        } else if (*fcount.at(i)) == 0 || boundary[i] > 0 || strength == rl(0.0) {
             out.add_vert(p);
         } else {
             let fa = (*fsum.at(i)).mul(rl(1.0) / n);
             let r = (*esum.at(i)).mul(rl(1.0) / (*ecount.at(i)).f64());
-            out.add_vert(fa.add(r.mul(rl(2.0))).add(p.mul(rl(n) - 3.0)).mul(rl(1.0) / n));
+            let cc = fa.add(r.mul(rl(2.0))).add(p.mul(rl(n) - 3.0)).mul(rl(1.0) / n);
+            out.add_vert(if strength == rl(1.0) { cc } else { p.lerp(cc, strength) });
         }
         i += 1;
     }
