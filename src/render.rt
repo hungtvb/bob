@@ -72,6 +72,28 @@ fn area_of(lo: V3, hi: V3) -> Real {
     2.0 * (d.x * d.y + d.y * d.z + d.z * d.x)
 }
 
+const SAH_BINS: usize = 12;
+
+#[derive(Clone, Copy)]
+struct Bin {
+    lo: V3,
+    hi: V3,
+    count: usize,
+}
+
+fn bin_scale(span: Real) -> Real {
+    if span > rl(1e-12) { (SAH_BINS as f64) / span } else { rl(0.0) }
+}
+
+fn add_bin(bins: &mut [Bin; SAH_BINS], offset: Real, scale: Real, bx: (V3, V3)) {
+    if scale == rl(0.0) { return; }
+    let b = (offset * scale).to_usize().min(SAH_BINS - 1);
+    let bin = bins.at_mut(b);
+    bin.lo = bin.lo.min(bx.0);
+    bin.hi = bin.hi.max(bx.1);
+    bin.count = bin.count.plus(1);
+}
+
 impl Bvh {
     fn build(mut tris: Vec<Tri>, mut attrs: Vec<TriAttr>) -> Bvh {
         let n = tris.len();
@@ -143,69 +165,62 @@ impl Bvh {
                 continue;
             }
             // Binned SAH.
-            const B: usize = 12;
             let mut best_cost = rl(1e300);
             let mut best_axis = 0usize;
             let mut best_split = 0usize;
+            // Read each box once for all three axes in stable input order.
+            let empty = Bin { lo: V3::splat(rl(1e300)), hi: V3::splat(rl(-1e300)), count: 0 };
+            let mut xs = [empty; SAH_BINS];
+            let mut ys = [empty; SAH_BINS];
+            let mut zs = [empty; SAH_BINS];
+            let span = chi.sub(clo);
+            let scales = v3(bin_scale(span.x), bin_scale(span.y), bin_scale(span.z));
+            let mut k = s;
+            while k < e {
+                let bx = *boxes.at(k);
+                let d = bx.0.add(bx.1).mul(rl(0.5)).sub(clo);
+                add_bin(&mut xs, d.x, scales.x, bx);
+                add_bin(&mut ys, d.y, scales.y, bx);
+                add_bin(&mut zs, d.z, scales.z, bx);
+                k += 1;
+            }
             let mut axis = 0;
             while axis < 3 {
-                let cl = clo.axis(axis);
-                let ch = chi.axis(axis);
-                if ch - cl > rl(1e-12) {
-                    let mut bc = [0usize; B];
-                    let mut bl = [V3::splat(rl(1e300)); B];
-                    let mut bh = [V3::splat(rl(-1e300)); B];
-                    let scale = (B as f64) / (ch - cl);
-                    let mut k = s;
-                    while k < e {
-                        let bx = (*boxes.at(k));
-                        let c = bx.0.add(bx.1).mul(rl(0.5));
-                        let mut b = (((c.axis(axis) - cl) * scale).to_usize());
-                        if b >= B {
-                            b = B - 1;
-                        }
-                        bc[b] = bc[b].plus(1);
-                        (*bl.at_mut(b)) = (*bl.at(b)).min(bx.0);
-                        (*bh.at_mut(b)) = (*bh.at(b)).max(bx.1);
-                        k += 1;
-                    }
-                    let mut slo = [V3::splat(rl(1e300)); B];
-                    let mut shi = [V3::splat(rl(-1e300)); B];
-                    let mut sc = [0usize; B];
+                if scales.axis(axis) > rl(0.0) {
+                    let bins = if axis == 0 { &xs } else if axis == 1 { &ys } else { &zs };
+                    // Cache only the weighted area to the right of a split.
+                    // A run of empty bins has identical costs. Evaluate its
+                    // first boundary to preserve the original strict tie rule.
+                    let mut right = [rl(0.0); SAH_BINS];
                     let mut a_lo = V3::splat(rl(1e300));
                     let mut a_hi = V3::splat(rl(-1e300));
                     let mut a_c = 0usize;
-                    let mut j = 0;
-                    while j < B {
-                        let b = B - 1 - j;
-                        j += 1;
-                        if bc[b] > 0 {
-                            a_lo = a_lo.min(bl[b]);
-                            a_hi = a_hi.max(bh[b]);
-                            a_c = a_c.plus(bc[b]);
+                    let mut j = SAH_BINS;
+                    while j > 0 {
+                        j -= 1;
+                        if bins[j].count == 0 { continue; }
+                        if a_c > 0 {
+                            right[j] = area_of(a_lo, a_hi) * a_c.f64();
                         }
-                        slo[b] = a_lo;
-                        shi[b] = a_hi;
-                        sc[b] = a_c;
+                        a_lo = a_lo.min(bins[j].lo);
+                        a_hi = a_hi.max(bins[j].hi);
+                        a_c = a_c.plus(bins[j].count);
                     }
                     let mut l_lo = V3::splat(rl(1e300));
                     let mut l_hi = V3::splat(rl(-1e300));
                     let mut lc = 0usize;
                     let mut b = 0;
-                    while b < B - 1 {
-                        let split = b + 1;
-                        if bc[b] > 0 {
-                            l_lo = l_lo.min(bl[b]);
-                            l_hi = l_hi.max(bh[b]);
-                            lc = lc.plus(bc[b]);
-                        }
-                        let rc = sc[split];
-                        if lc > 0 && rc > 0 {
-                            let cost = area_of(l_lo, l_hi) * (lc.f64()) + area_of(slo[split], shi[split]) * (rc.f64());
+                    while b < SAH_BINS - 1 {
+                        if bins[b].count > 0 {
+                            lc = lc.plus(bins[b].count);
+                            if lc == count { break; }
+                            l_lo = l_lo.min(bins[b].lo);
+                            l_hi = l_hi.max(bins[b].hi);
+                            let cost = area_of(l_lo, l_hi) * lc.f64() + right[b];
                             if cost < best_cost {
                                 best_cost = cost;
                                 best_axis = axis;
-                                best_split = split;
+                                best_split = b + 1;
                             }
                         }
                         b += 1;
@@ -231,7 +246,7 @@ impl Bvh {
                 continue;
             }
             let cl = clo.axis(best_axis);
-            let scale = (B as f64) / (chi.axis(best_axis) - cl);
+            let scale = scales.axis(best_axis);
             // Partition.
             let mut a = s;
             let mut b = e;
@@ -239,8 +254,8 @@ impl Bvh {
                 let bx = (*boxes.at(a));
                 let c = bx.0.add(bx.1).mul(rl(0.5));
                 let mut bin = (((c.axis(best_axis) - cl) * scale).to_usize());
-                if bin >= B {
-                    bin = B - 1;
+                if bin >= SAH_BINS {
+                    bin = SAH_BINS - 1;
                 }
                 if bin < best_split {
                     a += 1;
