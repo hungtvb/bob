@@ -34,7 +34,7 @@ Chạy từ thư mục gốc với BOB trỏ đến binary P3.12.
 ```sh
 tmp=$(mktemp -d)
 npm install --prefix "$tmp" three@0.180.0 gltf-validator esbuild@0.25.12
-cp tools/atlas/*hydraulic*.mjs bench/atlas/check_hydraulics.mjs "$tmp/"
+cp tools/atlas/fourbar.mjs tools/atlas/*hydraulic*.mjs bench/atlas/check_hydraulics.mjs "$tmp/"
 "$BOB" eval --scene --out "$tmp/Static.glb" bench/atlas/excavator.pipe
 "$BOB" eval --animate Dig --frames 181 --fps 30 --out "$tmp/Dig.glb" bench/atlas/excavator.pipe
 node "$tmp/check_hydraulics.mjs" "$BOB" "$tmp/Static.glb" "$tmp/Dig.glb"
@@ -57,3 +57,18 @@ Cụm CURL gắn trên STICK, ty CURL_ROD nối trực tiếp tới tai CURL_FOR
 - Góc gầu từ −45° tới 70° trong Bob, tương ứng −70° tới 45° quanh Z trong GLB.
 - Khoảng cách tâm chốt từ 1,714 tới 3,018 m trong phép quét góc. Kiểm tra ty vẫn lồng trong thân ở cả hai đầu hành trình.
 - Three.js kiểm tra 361 tư thế và 361 mốc phát clip Dig. Sai số lớn nhất dưới 0,27 µm. Kiểm tra thêm 9 tư thế với 37 mesh, trong đó 31 mesh cũ được đối chiếu với cảnh trước khi thêm xi-lanh gầu.
+
+## Gầu bốn khâu · 30/12/2026
+
+[fourbar.pipe](fourbar.pipe) là biến thể riêng cho chu kỳ Quarry 8,4 giây. Cần phụ giữ hai trục cố định. Gầu, đòn lắc vàng dài 0,86 m và thanh nối xanh dài 0,51 m tạo vòng kín. Bob-Pipe tìm giao điểm hai đường tròn trong mặt phẳng XZ của cần phụ rồi tính góc của hai thanh. Xi-lanh bám vào chốt chung trên đòn lắc. Mô hình nhận góc gầu làm đầu vào, chưa mô phỏng áp suất, lực và va chạm toàn máy.
+
+Để xuất GLB và kiểm tra, dùng thư mục tạm và các gói npm ở mục dựng demo. Đặt BOB thành đường dẫn tuyệt đối tới binary.
+
+```sh
+cp tools/atlas/fourbar.mjs tools/atlas/*hydraulic*.mjs bench/atlas/check_fourbar.mjs "$tmp/"
+"$BOB" eval --animate Quarry --frames 505 --fps 60 --out "$tmp/Quarry.glb" bench/atlas/fourbar.pipe
+node "$tmp/check_fourbar.mjs" "$tmp/Quarry.glb"
+node "$tmp/build-hydraulic-demo.mjs" "$tmp/Quarry.glb" "$tmp/Quarry.html"
+```
+
+Khi chỉnh góc trong Three.js, gọi bindFourBar(gltf) một lần rồi gọi update() sau khi thay đổi góc BUCKET hoặc cập nhật mixer. Với GLB phát độc lập, sai lệch chốt lớn nhất đo được là 0,125 mm ở các điểm giữa hai mẫu. Kiểm tra thêm 1.351 lần chỉnh góc thủ công, gồm cả kéo quá giới hạn.

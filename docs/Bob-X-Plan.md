@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 29/12/2026 trên nhánh `fix/atlas-bucket-ram`. Đã kiểm tra P3.22, S0.2 và P4.0 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 30/12/2026 trên nhánh `feat/atlas-fourbar`. Đã kiểm tra P3.22, S0.2 và P4.0 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -111,6 +111,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 30/12/2026 | [Cơ cấu gầu bốn khâu](../bench/atlas/HYDRAULICS.md) | Đòn lắc, thanh nối và điều khiển Three.js | Kiểm tra 1.009 mốc phát và 1.351 tư thế chỉnh tay |
 | 29/12/2026 | [Máy xúc](../bench/atlas/HYDRAULICS.md) | Bổ sung xi-lanh, ty piston và tai chốt gầu | 3 cụm thủy lực, 37 mesh, thử giới hạn góc và độ lồng ty |
 | 29/12/2026 | [Camera, chân dung và chia lưới](../bench/atlas/MOTION-SURFACE.md) | P3.22, S0.2, P4.0 | Kiểm tra chuyển động, pháp tuyến và tương thích GLB |
 | 29/12/2026 | [Phiến lá cong](../bench/atlas/LEAF-BLADE.md) | Cuống, gân giữa và độ xoắn | Mẫu cành GLB 19 phần kín, kiểm tra 4.900 lá dùng chung |

@@ -4,12 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { bindHydraulics } from './hydraulics.mjs';
+import { bindFourBar } from './fourbar.mjs';
 
 const $ = (id) => document.getElementById(id);
 async function start() {
   const bytes = Uint8Array.from(atob(MODEL_BASE64), (c) => c.charCodeAt(0));
   const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '');
-  const rig = bindHydraulics(gltf);
+  const rig = gltf.scene.getObjectByName('ROCKER') ? bindFourBar(gltf) : bindHydraulics(gltf);
   if (rig.count !== 3) throw Error('Cần ba cụm thủy lực');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -44,7 +45,7 @@ async function start() {
   const orbit = new OrbitControls(camera, renderer.domElement);
   orbit.maxPolarAngle = Math.PI * 0.49;
   orbit.maxDistance = 40;
-  orbit.minDistance = 5;
+  orbit.minDistance = 2;
   const node = (name) => gltf.scene.getObjectByName(name);
   const settings = [
     ['BOOM', 'Cần chính', 'z', 9, 38, 16],
