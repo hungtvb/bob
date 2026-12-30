@@ -1194,34 +1194,37 @@ fn catmull_clark(m: &Mesh, strength: Real, smooth_boundary: bool) -> Mesh {
         }
         fi += 1;
     }
+    // Resolve the edge index once per corner in sort order. When more
+    // than two faces share an edge keep the old lower-bound lookup rule.
+    let mut corner_edge = vec![0u32; list.len()];
+    let mut ekeys: Vec<(u32, u32)> = Vec::new();
+    let mut efaces: Vec<(usize, usize)> = Vec::new();
     {
         let mut ks: Vec<u64> = Vec::with_capacity(list.len());
         for x in &list {
             ks.push(pkey(x.0, x.1));
         }
         let ord = sort_order(&ks);
-        let mut s = Vec::with_capacity(list.len());
-        for i in &ord {
-            s.push((*list.at(*i)));
-        }
-        list = s;
-    }
-    // Unique edges with up to two faces.
-    let mut ekeys: Vec<(u32, u32)> = Vec::new();
-    let mut efaces: Vec<(usize, usize)> = Vec::new();
-    let mut i = 0;
-    while i < list.len() {
-        let (a, b, f0) = list[i];
-        if i + 1 < list.len() && list[i + 1].0 == a && list[i + 1].1 == b {
-            ekeys.push((a, b));
-            efaces.push((f0, list[i + 1].2));
-            i += 2;
-        } else {
-            ekeys.push((a, b));
-            efaces.push((f0, usize::MAX));
-            i += 1;
+        let mut i = 0;
+        while i < ord.len() {
+            let key = ks[ord[i]];
+            let first = ekeys.len().u32();
+            while i < ord.len() && ks[ord[i]] == key {
+                let (a, b, f0) = list[ord[i]];
+                corner_edge[ord[i]] = first;
+                i += 1;
+                let mut f1 = usize::MAX;
+                if i < ord.len() && ks[ord[i]] == key {
+                    f1 = list[ord[i]].2;
+                    corner_edge[ord[i]] = first;
+                    i += 1;
+                }
+                ekeys.push((a, b));
+                efaces.push((f0, f1));
+            }
         }
     }
+    drop(list);
     let mut fpts: Vec<V3> = Vec::with_capacity(m.faces.len());
     for f in &m.faces {
         let mut c = V3::zero();
@@ -1305,34 +1308,20 @@ fn catmull_clark(m: &Mesh, strength: Real, smooth_boundary: bool) -> Mesh {
     for p in &epts {
         out.add_vert(*p);
     }
-    let find_edge = |a: u32, b: u32| -> u32 {
-        let key = if a < b { (a, b) } else { (b, a) };
-        let mut lo = 0usize;
-        let mut hi = ekeys.len();
-        while lo < hi {
-            let mid = (lo.plus(hi)) / 2;
-            if (*ekeys.at(mid)) < key {
-                lo = mid.plus(1);
-            } else {
-                hi = mid;
-            }
-        }
-        lo.u32()
-    };
+    let mut offset = 0usize;
     let mut fi = 0;
     while fi < m.faces.len() {
         let f = &m.faces[fi];
         let k = f.len();
         let mut i = 0;
         while i < k {
-            let prev = f[(i + k - 1) % k];
             let cur = f[i];
-            let next = f[(i + 1) % k];
-            let e_prev = ebase.plus(find_edge(prev, cur));
-            let e_next = ebase.plus(find_edge(cur, next));
+            let e_prev = ebase.plus(corner_edge[offset + (i + k - 1) % k]);
+            let e_next = ebase.plus(corner_edge[offset + i]);
             out.quad(cur, e_next, fbase.plus(fi.u32()), e_prev);
             i += 1;
         }
+        offset += k;
         fi += 1;
     }
     out

@@ -1203,8 +1203,20 @@ struct Func {
     body: Expr,
 }
 
+// One opt-in entry, owned by this interpreter and its frame sequence.
+// Compare the input geometry directly so a hash collision cannot reuse a mesh.
+#[derive(Drop)]
+struct BlendCache {
+    base: Mesh,
+    tool: Mesh,
+    radius: Real,
+    res: usize,
+    result: Mesh,
+}
+
 #[derive(Drop)]
 pub struct Interp {
+    blend_cache: Option<BlendCache>,
     pub scene: Scene,
     pub preview: bool,
     vars: Vec<(String, Value)>,
@@ -1907,9 +1919,15 @@ pub fn axis_index(s: &str) -> usize {
 }
 
 impl Interp {
+    pub fn reset_frame(&mut self) {
+        let cache = self.blend_cache.take();
+        *self = Interp::new();
+        self.blend_cache = cache;
+    }
+
     #[inline(never)]
     pub fn new() -> Interp {
-        Interp { scene: Scene::new(), preview: false, vars: Vec::new(), funcs: Vec::new(), depth: 0, eval_depth: 0, line: 0, loose: None, err_at: None, time: [rl(0.0), rl(1.0), rl(30.0)] }
+        Interp { blend_cache: None, scene: Scene::new(), preview: false, vars: Vec::new(), funcs: Vec::new(), depth: 0, eval_depth: 0, line: 0, loose: None, err_at: None, time: [rl(0.0), rl(1.0), rl(30.0)] }
     }
 
     /// Bind a CLI-supplied mesh without exposing filesystem access to scripts.
@@ -2405,7 +2423,11 @@ impl Interp {
                 let mut pos = vec![mesh];
                 for v in &m.args { pos.push(v.clone()); }
                 let args = Args { pos, kw: m.kw.clone(), fname: st(&m.op), asked: Cell::new(st(" ")), used: Cell::new(0), npos: Cell::new(0) };
-                mesh = self.op(&m.op, &args).and_then(|v| args.unknown().map(|_| v))
+                let saved_preview = self.preview;
+                self.preview = preview;
+                let applied = self.op(&m.op, &args);
+                self.preview = saved_preview;
+                mesh = applied.and_then(|v| args.unknown().map(|_| v))
                     .map_err(|e| cat!("stack [", m.id, "] ", e))?;
             }
             if stop == Some(slot) { break; }
@@ -2467,7 +2489,48 @@ impl Interp {
                 if !n.is_finite() || n < rl(16.0) || n > rl(96.0) || n.floor() != n {
                     return Err(cat!("smooth_add: res must be an integer from 16 to 96"));
                 }
-                Ok(mesh_val(smooth_add(&base, &tool, r, n.to_usize())?))
+                let preview = a.num(99, "preview_res", n)?;
+                if !preview.is_finite() || preview < rl(16.0) || preview > n || preview.floor() != preview {
+                    return Err(cat!("smooth_add: preview_res must be an integer from 16 to res"));
+                }
+                let res = if self.preview { preview } else { n };
+                let mut size = res.to_usize();
+                // Use the same padded domain as smooth_add. A preview may
+                // deliberately trade detail for speed when explicitly requested.
+                let cell = a.num(99, "max_cell", rl(0.0))?;
+                if !cell.is_finite() || cell < rl(0.0) {
+                    return Err(st("smooth_add: max_cell must be finite and nonnegative"));
+                }
+                if cell > rl(0.0) && r > rl(0.0) && r.is_finite() && !(self.preview && preview < n)
+                    && !base.faces.is_empty() && !tool.faces.is_empty() {
+                    let (al, ah) = base.bbox();
+                    let (bl, bh) = tool.bbox();
+                    if boxes_overlap(al, ah, bl, bh, r * 0.5) {
+                        let span = ah.max(bh).sub(al.min(bl)).max_comp() + r * 0.5;
+                        let required = (span / cell).ceil();
+                        if !required.is_finite() || required > rl(96.0) {
+                            return Err(st("smooth_add: max_cell requires res above 96"));
+                        }
+                        size = size.max(required.to_usize());
+                    }
+                }
+                let reuse = stack_flag(a, "reuse", false)? && r > rl(0.0);
+                if reuse {
+                    if let Some(saved) = &self.blend_cache {
+                        if saved.res == size && saved.radius == r && saved.base.smooth == base.smooth
+                            && saved.base.verts == base.verts && saved.tool.verts == tool.verts
+                            && saved.base.faces == base.faces && saved.tool.faces == tool.faces {
+                            let mut result = saved.result.clone();
+                            result.mat = base.mat.clone();
+                            return Ok(mesh_val(result));
+                        }
+                    }
+                }
+                let result = smooth_add(&base, &tool, r, size)?;
+                if reuse {
+                    self.blend_cache = Some(BlendCache { base, tool, radius: r, res: size, result: result.clone() });
+                }
+                Ok(mesh_val(result))
             }
             "add" | "union" => {
                 if a.pos.len() == 1 && a.kw("at").is_none() {
@@ -2903,7 +2966,12 @@ impl Interp {
                 if !strength.is_finite() || strength < rl(0.0) || strength > rl(1.0) {
                     return Err(st("subsurf: strength must be between 0 and 1"));
                 }
-                ops::subsurf(&m, l, strength, stack_flag(a, "smooth_boundary", false)?)
+                let preview = a.num(99, "preview_levels", rl(l.f64()))?;
+                if !preview.is_finite() || preview < rl(0.0) || preview > rl(l.f64()) || preview.floor() != preview {
+                    return Err(st("subsurf: preview_levels must be an integer from 0 to levels"));
+                }
+                let levels = if self.preview { preview.to_usize() } else { l };
+                ops::subsurf(&m, levels, strength, stack_flag(a, "smooth_boundary", false)?)
             }
             12 => {
                 let ax = a.axis(1, 2)?;
@@ -4072,7 +4140,7 @@ Shapes are centred on the origin; each takes at=(x,y,z) or a list (a copy at eac
 Modifier stack: modifier("id","operation",...,enabled=true,preview=true,final=true)
  stack(part,[modifiers],order=["id",...],disable=["id"],replace=[modifier],until="id",preview=true)
  The order lists every id once. until includes the named step. Preview defaults to --preview.
-Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
+Ops: smooth_add(b,radius=,res=48,preview_res=,max_cell=0,reuse=false) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b a*b) mirror(x|y|z) array(n,step) radial(n,r=,axis=)
  move(x,y,z) rot(rx,ry,rz,origin=) scale(s|sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)
  bevel(vertical|top_rim|bottom_rim|outer_rim|rim|convex|all,w,segs=1) (segs=1 chamfers; vertical rounds a prism's inner corners too) fillet(same,segs=4)
  Brush paths: replace center with path=[(x,y,z),...], taper=0, pressure=[(0,1),(1,1)] and name all other arguments
@@ -4081,7 +4149,7 @@ Ops: smooth_add(b,radius=,res=48) add(b,at=) cut(b,at=) intersect(b) (or a+b a-b
  grab(center=(x,y,z),radius=r,delta=(dx,dy,dz),mirror=false,surface=false,mask=[]) mask entries: ((x,y,z),radius,strength)
  deform(bend|twist|taper,axis=z,angle=45,factor=0.5,subdivs=) deform(curve,path=[(x,y,z),...],axis=z,subdivs=) deform(lattice,corners=[8 pts in (x,y,z) bit order])
  inst(part,at=[...],rot=,scale=,name=,shared=false): copies as parts name_0, name_1, ... (name defaults to the part's)
- shell(t,open_top=true) solidify(t) offset(t) subsurf(levels,strength=1,smooth_boundary=false) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)
+ shell(t,open_top=true) solidify(t) offset(t) subsurf(levels,strength=1,smooth_boundary=false,preview_levels=) smooth(angle=35) flat() units("mm") del("name") section(part,z) clearance(a,b) volume(p) bbox(p) print(...)
 Look: mat("preset") or mat(color=(r,g,b), metallic=, roughness=, transmission=, emissive=(r,g,b), emission=), more in materials
  presets: steel brushed_steel chrome aluminum gold brass copper glass water plastic rubber ceramic wood walnut marble concrete fabric neon
  light("area"|"point"|"spot"|"sun", at=, look=, power=W, size=, color=) camera(at, look, fov=40) render(size=(w,h), spp=32, view=iso)

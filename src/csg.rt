@@ -2966,8 +2966,8 @@ fn sdf_sample(m: &Mesh, n: usize, lo: V3, h: Real, band: Real) -> Vec<Real> {
         let p = lower.sub(pad);
         let q = upper.add(pad);
         let x0 = cell_of(p.x, lo.x, h, n);
-        let y0 = cell_of(p.y, lo.y, h, n);
         let x1 = cell_of(q.x, lo.x, h, n);
+        let y0 = cell_of(p.y, lo.y, h, n);
         let y1 = cell_of(q.y, lo.y, h, n);
         let z1 = cell_of(q.z, lo.z, h, n);
         let mut z = cell_of(p.z, lo.z, h, n);
@@ -2979,6 +2979,11 @@ fn sdf_sample(m: &Mesh, n: usize, lo: V3, h: Real, band: Real) -> Vec<Real> {
                 let dy = fmax(rl(0.0), fmax(lower.y - origin.y, origin.y - upper.y));
                 let dz = fmax(rl(0.0), fmax(lower.z - origin.z, origin.z - upper.z));
                 let yz = dy * dy + dz * dz;
+                // The entire row is outside the distance band.
+                if yz >= band * band {
+                    y += 1;
+                    continue;
+                }
                 let mut x = x0;
                 while x <= x1 {
                     let i = row.plus(x);
@@ -3000,9 +3005,12 @@ fn sdf_sample(m: &Mesh, n: usize, lo: V3, h: Real, band: Real) -> Vec<Real> {
             z += 1;
         }
     }
+    let (low, high) = m.bbox();
     let mut i = 0;
     while i < field.len() {
-        if grid.inside(sdf_pos(i, n, lo, h)) {
+        let at = sdf_pos(i, n, lo, h);
+        let ray = v3(at.x, at.y + grid.off.0, at.z + grid.off.1);
+        if boxes_overlap(low, high, ray, ray, h) && grid.inside(at) {
             let d = *field.at(i);
             *field.at_mut(i) = -d;
         }

@@ -339,7 +339,7 @@ fn write_file(path: &str, data: &Vec<u8>) -> Result<(), String> {
 /// size and samples.
 #[inline(never)]
 fn eval_at(it: &mut Interp, src: &str, o: &Opts, f: usize, n: usize, fps: usize, local: bool) -> Result<(), String> {
-    *it = Interp::new();
+    it.reset_frame();
     it.time = [rl(f.f64()), rl(n.f64()), rl(fps.f64())];
     if let Some(m) = &o.input_mesh {
         it.bind_input_mesh(m);

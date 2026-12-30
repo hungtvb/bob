@@ -13,7 +13,7 @@ The operator samples signed distances from triangles with bounding-box and plane
 
 ## Limits
 
-The entire combined domain is resampled for nearby shapes. Fine details can vanish, disconnected pieces can merge and even a closed output can have the wrong topology. Check the silhouette and component count. Keep several cells across the smallest feature. Existing UVs and per-part materials are not transferred. Use ordinary add for sharp machining edges. No automatic cache or animation reuse yet.
+The entire combined domain is resampled for nearby shapes. Fine details can vanish, disconnected pieces can merge and even a closed output can have the wrong topology. Check the silhouette and component count. Keep several cells across the smallest feature. Existing UVs and per-part materials are not transferred. Use ordinary add for sharp machining edges. Reuse is opt-in as described below.
 
 ## Measurement · 2026-12-23
 
@@ -26,3 +26,14 @@ Five independent CLI calls per case with the two spheres from smooth_add.pipe, o
 | smooth_add radius .55 res 48 | 240 | 5604 | 6.096 |
 
 All three reported one closed component of genus zero. No renderer speedup is claimed. The next optimization is to restrict field evaluation to the junction and reuse unchanged geometry. The release-style build skips proofs.
+
+## Preview, grid spacing and reuse · 2026-12-30
+
+```
+p = box(2) | smooth_add(box(.115,.115,.6),.08,res=32,preview_res=20,max_cell=.04,at=(.55,0,1),reuse=true)
+q = sphere(1,48) | subsurf(3,preview_levels=1) | move(3,0,0)
+```
+
+- `max_cell` in scene units raises the final resolution to at least ceil((longest span + radius/2) / max_cell). Zero disables the limit. If more than 96 cells are required, Bob reports an error. The example resolves to 59. A fine grid does not guarantee topology.
+- `preview_res` ranges from 16 to res. A lower explicit preview bypasses max_cell. `preview_levels` ranges from zero to the requested subdivision depth. Both options respect --preview and the effective stack preview flag.
+- `reuse=true` keeps the last requested positive-radius blend in one interpreter across frames. Hits compare the input vertex and face arrays, base smoothing, radius and effective resolution. A hit clones the stored mesh and reapplies the current base material. This consumes additional memory. Multiple different blends may evict one another. Keep reuse off for continuously deforming inputs.

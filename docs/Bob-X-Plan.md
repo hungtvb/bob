@@ -1,6 +1,6 @@
 # Bob X · Theo dõi phát triển
 
-Cập nhật ngày 30/12/2026 trên nhánh `feat/atlas-fourbar`. Đã kiểm tra P3.22, S0.2 và P4.0 trên CPU Linux. Chưa phát hành trên `main`.
+Cập nhật ngày 30/12/2026 trên nhánh `feat/atlas-quality-modeling`. Đã kiểm tra P3.22, S0.2 và P4.0 trên CPU Linux. Chưa phát hành trên `main`.
 
 ## Nguyên tắc phát triển Bob X
 
@@ -29,7 +29,8 @@ Pino trên Bob 0.1.8 có 187.220 tam giác, 960 × 1080, 28 mẫu, 9 luồng. M�
 ### [S0.3 · Nối mềm](../tools/atlas/SMOOTH_ADD.md)
 
 - [x] `smooth_add` tùy chọn, kiểm tra lưới kín, đo thời gian và xuất GLB.
-- [ ] Bảo toàn chi tiết nhỏ, giảm vùng lấy mẫu và tái sử dụng hình học qua các khung.
+- [x] Giới hạn bước lưới, bỏ qua hàng xa bề mặt và tái sử dụng một kết quả nối mềm qua nhiều khung.
+- [ ] Kiểm tra bảo toàn chi tiết trên nhiều dạng lưới và chỉ lấy mẫu gần chỗ nối.
 
 ## Kiểm tra P1.2 · [Báo cáo vật liệu](../tools/atlas/BRUSH.md)
 
@@ -84,8 +85,9 @@ Mỗi mốc cần có bằng chứng ở cột cuối và kết quả kiểm th�
 | P3.21 lá | [Đã kiểm tra CPU](../bench/atlas/LEAF-BLADE.md) | Lệnh leaf() và mẫu cành cận | Bật --blades cho tán cây. Preview tăng 36,4% |
 | P3.22 | [Đã đo CPU](../bench/atlas/MOTION-SURFACE.md) | Camera chuyển động, 16 khung | Bật denoise_alpha giảm 43,6% sai số biến thiên ở 112 × 64 |
 | P4.0 | [Đã kiểm tra CPU](../bench/atlas/MOTION-SURFACE.md) | Chia lưới với strength và smooth_boundary | 9 GLB mặc định trùng từng byte |
-| Đợt tiếp | Đề xuất | Zoom cận tán lá, khử nhiễu và hiệu năng | Đo ở 1080p, kiểm tra viền lá, độ ổn định và thời gian mỗi khung |
-| Đợt sau | Đề xuất | S0.3 và chia lưới lớn | Bảo toàn chi tiết nối mềm, thu hẹp vùng lấy mẫu, đo preview và bản xuất |
+| P3.23 | [Đã đo CPU](../bench/atlas/QUALITY-MODELING.md) | Zoom 1080p, ba góc | RMSE màu vùng giữa giảm 29,3% khi bật denoise_alpha |
+| P4.1 | [Đã đo CPU](../bench/atlas/QUALITY-MODELING.md) | Subdivision, S0.3, preview và cache | 20 lượt mỗi chế độ, 40/40 ảnh cache khớp |
+| Đợt tiếp | Đề xuất | Ghép biên NURBS và chia lưới thích ứng | Kiểm tra khe hở và liên tục tiếp tuyến trên biên khác mật độ |
 
 
 Mục tiêu thời gian tham khảo cho Meridian là 1–3 giây khi xem nhanh, 10–30 giây cho ảnh sản xuất. Chế độ điện ảnh ưu tiên chất lượng. Chưa xác nhận các mục tiêu này trên mọi cảnh.
@@ -111,6 +113,7 @@ Sau mỗi mốc, cập nhật trạng thái, đánh dấu các việc đã kiể
 
 | Ngày | Phiên bản | Kiểm tra | Kết quả và việc tiếp theo |
 |---|---|---|---|
+| 30/12/2026 | [P3.23 và P4.1](../bench/atlas/QUALITY-MODELING.md) | Zoom và tạo hình | Còn đo chuỗi dài, vùng ngoài tâm và chi phí RAM |
 | 30/12/2026 | [Cơ cấu gầu bốn khâu](../bench/atlas/HYDRAULICS.md) | Đòn lắc, thanh nối và điều khiển Three.js | Kiểm tra 1.009 mốc phát và 1.351 tư thế chỉnh tay |
 | 29/12/2026 | [Máy xúc](../bench/atlas/HYDRAULICS.md) | Bổ sung xi-lanh, ty piston và tai chốt gầu | 3 cụm thủy lực, 37 mesh, thử giới hạn góc và độ lồng ty |
 | 29/12/2026 | [Camera, chân dung và chia lưới](../bench/atlas/MOTION-SURFACE.md) | P3.22, S0.2, P4.0 | Kiểm tra chuyển động, pháp tuyến và tương thích GLB |
